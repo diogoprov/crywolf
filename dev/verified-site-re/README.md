@@ -14,6 +14,9 @@ many 1 of 6).
   `fp_priors()`. Its generated quantities give the Freeman–Tukey PPC of the
   verified detections, as `fp_ppc(method = "verified")`.
 - `pilot.R`, `pilot.rds`: the pilot below.
+- `grid.R`, `run-grid.sh`: the grid below; one file per replicate in `grid/`
+  (not in git). `grid_summary.R` gathers them in `grid_results.rds` and
+  summarises them in `grid_summary.rds`.
 
 ## Pilot (01/12/2026)
 
@@ -63,16 +66,86 @@ ESS 973, about 1 s per fit.
   sigma_ver. The counts alone do not separate the two; the months of the
   detections do.
 
-## Next step (to decide)
+## Grid (01/12/2026)
 
-A grid with replicates, for bias and coverage of sigma_ver and psi: the
-cells above, plus a weaker automated method (p11 = 0.2) and a bimodal
-phenology scenario. Then a multispecies version (one SD shared by species)
-in the size of the Bocaina data.
+`grid.R` crossed the pilot design with a weaker automated method (p11 = 0.2
+against 0.5) and replaced the uniform phenology by a bimodal one: at each
+occupied site the verified stage is present in all 6 occasions or in only 1,
+with probability 0.5 each, and r11 = 0.5 when present. 12, 30 or 100 sites,
+100 replicates per cell, each fitted with and without the site effect: 4800
+fits, 8.4 min on 10 workers. Summary in `grid_summary.rds`
+(`grid_summary.R`).
+
+**Convergence.** In every cell, at least 98% of the fits had R-hat at most
+1.01 and bulk ESS of at least 400; at most 1% had a divergence.
+
+**sigma_ver** (model with the effect; mean of the posterior means, and
+coverage of the 90% interval):
+
+| Sites | True SD 1, p11 0.5 / 0.2 | True SD 2, p11 0.5 / 0.2 | True SD 0: lower bound > 0.1 |
+|---|---|---|---|
+| 12 | 0.87 (0.98) / 0.97 (0.97) | 1.33 (0.71) / 1.29 (0.67) | 19% / 11% |
+| 30 | 0.95 (0.92) / 0.99 (0.96) | 1.68 (0.84) / 1.68 (0.88) | 7% / 8% |
+| 100 | 0.97 (0.88) / 1.00 (0.89) | 1.86 (0.93) / 1.87 (0.89) | 9% / 7% |
+
+- With SD 1, sigma_ver was recovered at every size. With SD 2, it was
+  shrunk toward the half-Normal(0, 1) prior: by a third with 12 sites
+  (coverage 0.67–0.71), by about 0.3 with 30 sites and by about 0.15 with
+  100 sites.
+- With no heterogeneity, the posterior stayed off zero (means 0.30–0.63), as
+  a half-Normal prior does, but its lower bound passed 0.1 in only 7–19% of
+  the fits.
+
+**PPC of the verified detections** (share of fits with p_B < 0.05):
+
+| Scenario | Base model, 12 / 30 / 100 sites | With the effect |
+|---|---|---|
+| SD 0 | 0.02–0.07 | 0 |
+| SD 1 | 0.20–0.25 / 0.45–0.47 / 0.81–0.89 | 0 |
+| SD 2 | 0.51–0.65 / 0.91–0.92 / 1.00 | 0 |
+| Bimodal phenology | 0.20–0.27 / 0.43–0.50 / 0.83–0.88 | 0 |
+
+**Occupancy.** psi was close to the truth in every cell, with or without the
+effect: largest absolute bias 0.036 (base model, SD 2, 30 sites, p11 = 0.2;
+0.018 with the effect). The coverage of the 90% interval of psi was 0.80 to
+0.95 in both models. Even with p11 = 0.2, where 6 automated occasions miss an
+occupied site with probability 0.26, ignoring the heterogeneity did not bias
+psi in this design.
+
+**Phenology.** The bimodal phenology looked like detection heterogeneity to
+both checks: the base PPC failed as often as with SD 1, and the model with
+the effect estimated sigma_ver at 0.88–1.10, with the lower bound above 0.1
+in 97–98% of the fits with 100 sites. psi was unaffected, but r11 was 0.25 to
+0.32 (0.5 when the stage is present), because it averages over the occasions
+without the stage.
+
+### What this means for the roadmap item
+
+- The effect fixes the verified PPC in every scenario tested, and costs
+  nothing in psi when there is no heterogeneity.
+- In this design, the heterogeneity did not bias psi, so the effect is a
+  matter of model adequacy (an honest PPC, and r11 read as a median over
+  sites) more than of occupancy estimates. Other designs (fewer verified
+  occasions, false positives, covariates on psi) were not tested.
+- With 12 sites, a large SD is underestimated; in a single species of the
+  Bocaina data the effect would be weakly identified.
+- The effect cannot tell detection heterogeneity from phenology. Where the
+  verified method is a life stage, the documentation must say that sigma_ver
+  and r11 then absorb the phenology.
+- Not yet tested: the multispecies version (one SD shared by the species)
+  in the size of the Bocaina data.
 
 ## Run
 
 ```
 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 \
   Rscript dev/verified-site-re/pilot.R
+sh dev/verified-site-re/run-grid.sh     # about 10 min; resumes where it stopped
+Rscript dev/verified-site-re/grid_summary.R
 ```
+
+`grid.R` uses `mclapply()` with prescheduled workers. With one forked process
+per replicate (`mc.preschedule = FALSE`), the run was killed (SIGKILL) about
+2 minutes after each start, three times, with nothing in the R log or the
+system log; with 10 fixed workers it ran to the end. The cause was not
+found.

@@ -788,6 +788,42 @@ semanas no total, extrapolada do `fp_occu_dyn()` e do multiespécies):**
 A versão de contagem (minutos com detecção por manhã, com mistura de minutos
 verdadeiros e falsos) somaria cerca de uma semana.
 
+## Itens novos (decididos pelo Diogo em 01/12/2026, sem data)
+
+### Efeito aleatório de sítio na detecção verificada
+
+**Origem:** relato da sessão da Bocaina (girinos como método verificado,
+machos em vocalização como automático; 16 espécies × 12 poças, 6 ocasiões
+mensais, `fp_occu_ms(fp = NULL, by_species = "ver")`). O `fp_ppc(method =
+"verified")` reprova (p_B = 0). As detecções de girinos por poça × espécie
+são bimodais: muitas com 6 de 6 meses e muitas com 1 de 6.
+
+**Estado atual:** nenhuma função tem esse termo. O `random_det` existe só no
+`fp_occu()` e age na detecção verdadeira do método automático; o
+`fp_occu_ms()` não aceita `random_det`.
+
+**Cuidado de interpretação:** com ocasiões mensais, o padrão bimodal pode ser
+fenologia (girinos presentes em poucos meses em algumas poças), ou seja,
+falha do fechamento no método verificado, e não heterogeneidade de
+detecção. O efeito aleatório absorveria os dois; a documentação deve dizer
+isso.
+
+**Primeiro passo:** simulação fora do pacote, em `dev/`, para ver se o desvio
+padrão do efeito é recuperável com poucas ocasiões verificadas por sítio, e
+decidir em quais funções entra (`fp_occu()`, `fp_occu_ms()`).
+
+### Modelo multiespécies dinâmico (MSO multiestação)
+
+Juntar o `fp_occu_dyn()` e o `fp_occu_ms()`: ψ1, colonização e extinção por
+espécie, com estrutura hierárquica entre espécies como a da ocupação no
+`fp_occu_ms()`, mantendo os falsos positivos por espécie e os dados
+verificados.
+
+**Primeiro passo:** definir o escopo (quais termos variam por espécie, quais
+opções do `fp_occu_ms()` e do `fp_occu_dyn()` entram) e medir o custo num
+protótipo em `dev/`, porque os dois modelos já são os mais caros do pacote.
+Implementação só depois dessa decisão.
+
 ## 2.3.0 (preparada em 19/11/2026)
 
 Multiespécies estável (#46), `fp_occu_mc()` multiespécies (#48), correções do

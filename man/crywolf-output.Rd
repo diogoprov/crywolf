@@ -193,6 +193,10 @@ slopes of each species are \verb{det_<term>[species]} and \verb{fp_<term>[specie
 with standard deviations \verb{sd_det_<term>} and \verb{sd_fp_<term>}, and the
 verified method of each species is \code{verified_(Intercept)[species]} and
 \code{p_verified[species]}, with standard deviation \code{sd_verified_(Intercept)}.
+The standard deviations of its random effects are \code{sd_fp_group}
+(\code{fp_group}), \code{sd_fp_site} (\code{random_fp}) and \code{sd_verified_site}
+(\code{random_ver}, on the logit of the verified detection probability, which
+\code{p_verified} then gives at the median site).
 It has no \code{p10_bar}.
 \code{log_lik[i]} is the log-likelihood of unit \code{i}, site
 \code{(i - 1) \%/\% nspecies + 1} and species \code{(i - 1) \%\% nspecies + 1}.

@@ -346,9 +346,10 @@ test_that("the outputs of fp_occu_ms() use the likelihood of each species", {
                        a_bio = 0.5, ngroup = 8, sd_fp_group = 0.5, seed = 1)
   s1$data$verified$listener <- stats::rnorm(nrow(s1$data$verified))
   m1 <- fit(s1, fp = ~ aci, ver = ~ listener, by_species = c("det", "fp", "ver"),
-            fp_group = "group", random_fp = TRUE)
+            fp_group = "group", random_fp = TRUE, random_ver = TRUE)
   s2 <- simulate_fp_ms(nspecies = 3, nsite = 40, nocc = 6, frac_confirmed = 0.4, seed = 2)
-  m2 <- fit(s2, fp = ~ x, random_recorder = FALSE, by_species = c("det", "fp"))
+  m2 <- fit(s2, fp = ~ x, random_recorder = FALSE, by_species = c("det", "fp"),
+            random_ver = TRUE)
   expect_lt(gap(m1), 1e-10, label = "multiple methods, R vs Stan")
   expect_lt(gap(m2), 1e-10, label = "observation confirmation, R vs Stan")
 
@@ -529,4 +530,67 @@ test_that("simulate_fp_ms(psi_rare) sets the occupancy of the first species", {
   expect_equal(unname(b$truth$pars["occ_(Intercept)[sp1]"]), qlogis(0.05))
   expect_equal(b$truth$pars["occ_x[sp1]"], a$truth$pars["occ_x[sp1]"])
   expect_equal(b$truth$pars["occ_(Intercept)[sp2]"], a$truth$pars["occ_(Intercept)[sp2]"])
+})
+
+test_that("random_ver is a per-unit offset on logit(r11), checked, named and simulated", {
+  skip_if_no_cmdstan()
+  gq <- function(pars, stan_data) {
+    out <- tempfile("gq")
+    dir.create(out)
+    g <- crywolf:::.compile_model("fp_occu_ms")$generate_quantities(
+      fitted_params = posterior::as_draws_array(pars), data = stan_data, seed = 1,
+      sig_figs = 18, threads_per_chain = 1, output_dir = out)
+    unclass(posterior::as_draws_matrix(g$draws("log_lik")))
+  }
+  s <- simulate_fp_ms(nspecies = 2, nsite = 30, nocc = 5, seed = 3)
+  m <- suppressWarnings(fp_occu_ms(s$data, by_species = "ver", random_recorder = FALSE,
+                                   chains = 1, iter_warmup = 100, iter_sampling = 20,
+                                   threads_per_chain = 1, seed = 3, refresh = 0,
+                                   show_messages = FALSE, sig_figs = 18))
+  keep <- "^(mu_beta|sigma_beta|zb|alpha|sigma_alpha|za|mu_gap|sigma_gap|zg|u_raw|sigma_u|delta0|sigma_ver|zv)(\\[|$)"
+  pv <- posterior::as_draws_df(m$fit$draws())
+  pv <- pv[, c(grep(keep, names(pv), value = TRUE), ".chain", ".iteration", ".draw")]
+  # the same deviation of every site of a species: its verified intercept
+  pw <- pv
+  pw[["sigma_w[1]"]] <- pv[["sigma_ver[1]"]]
+  for (i in 1:30) for (sp in 1:2) pw[[sprintf("w_raw[%d]", (i - 1) * 2 + sp)]] <- pv[[sprintf("zv[%d]", sp)]]
+  pw[["sigma_ver[1]"]] <- 1
+  pw[c("zv[1]", "zv[2]")] <- list(0, 0)
+  build <- function(...) crywolf:::.build_ms_stan_data(s$data, ~ 1, ~ 1, ~ 1, FALSE,
+                                                       fp_priors(), by_species = "ver",
+                                                       ...)$stan_data
+  ll_v <- gq(pv, build())
+  ll_w <- gq(pw, build(random_ver = TRUE))
+  expect_lt(max(abs(ll_v - ll_w) / pmax(1, abs(ll_v))), 1e-12)
+  # centred: w_raw holds w
+  pc <- pw
+  for (v in grep("^w_raw", names(pc), value = TRUE)) pc[[v]] <- pc[[v]] * pc[["sigma_w[1]"]]
+  # (without recorder effects u is not centred; zv, za and zg hold the
+  # verified intercepts, detection intercepts and log gaps of the species)
+  for (k in 1:2) {
+    pc[[sprintf("zv[%d]", k)]] <- pw$delta0
+    pc[[sprintf("za[%d]", k)]] <- pw[["alpha[1]"]] + pw$sigma_alpha * pw[[sprintf("za[%d]", k)]]
+    pc[[sprintf("zg[%d]", k)]] <- log(pw$mu_gap) + pw$sigma_gap * pw[[sprintf("zg[%d]", k)]]
+  }
+  ll_c <- gq(pc, build(random_ver = TRUE, centered = TRUE))
+  expect_lt(max(abs(ll_w - ll_c) / pmax(1, abs(ll_w))), 1e-12, label = "centred random_ver")
+
+  expect_error(fp_occu_ms(s$data, random_ver = NA), "TRUE or FALSE")
+  nover <- s$data
+  nover$verified <- nover$verified[0, ]
+  expect_error(fp_occu_ms(nover, random_ver = TRUE), "needs verified occasions")
+  r <- suppressWarnings(fp_occu_ms(s$data, random_ver = TRUE, random_recorder = FALSE,
+                                   chains = 1, iter_warmup = 100, iter_sampling = 50,
+                                   threads_per_chain = 1, seed = 3, refresh = 0,
+                                   show_messages = FALSE))
+  expect_true("sd_verified_site" %in% posterior::variables(r$draws))
+  expect_false(any(grepl("^w_raw", posterior::variables(r$draws))))
+  expect_true(r$random_ver)
+  expect_output(print(r), "(1 | site:species)", fixed = TRUE)
+  new <- simulate(r, nsim = 1, seed = 1)
+  expect_equal(nrow(new[[1]]$data$verified), nrow(s$data$verified))
+  sim <- simulate_fp_ms(nspecies = 2, nsite = 30, nocc = 5, sd_ver_site = 1, seed = 3)
+  expect_equal(unname(sim$truth$pars["sd_verified_site"]), 1)
+  # the parameters of the species do not depend on the verified effects
+  expect_identical(sim$truth$pars[names(s$truth$pars)], s$truth$pars)
 })

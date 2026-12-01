@@ -41,6 +41,26 @@
 #' differ among physical sites, and `random_fp` among months of the same
 #' site as well.
 #'
+#' `random_ver = TRUE` adds a random effect on the logit of the verified
+#' detection probability for each site and species,
+#' \eqn{w_{is} \sim N(0, \sigma_w)}, with one standard deviation shared by
+#' the species and the half-Normal prior of `fp_priors(det_site_sd = )`. It
+#' lets the reviewer, or a second method such as dip-netting tadpoles, detect
+#' a species more easily at some sites than at others, which makes the
+#' verified detections of a site and species more often all or none than a
+#' single verified detection probability allows; `fp_ppc(method = "verified")`
+#' then fails. `p_verified` is then the verified detection probability at the
+#' median site. When the verified method samples a life stage present only
+#' in some occasions (tadpoles in some months), the site effects and
+#' `p_verified` also absorb that phenology. In simulations of 16 species at
+#' 12 sites with 6 automated and 6 verified occasions and no false positives
+#' (50 datasets per scenario), the effect made the verified check pass and
+#' recovered a standard deviation of 1 or 2 (estimated at 1.00 and 1.89),
+#' and the occupancy estimates were the same with or without it. A stage
+#' present in all or in one of the 6 occasions gave the same counts as
+#' heterogeneity in detection, and `p_verified` was underestimated (0.24
+#' against 0.5).
+#'
 #' The species are those of the data (`fp_data(species = )`), and a species
 #' is never assumed to be absent from the list: there is no data
 #' augmentation for species never detected.
@@ -62,8 +82,12 @@
 #' @param fp_group Optional name of a column of the sites table that groups
 #'   the sites; adds a random effect on the logit of the false-positive rate
 #'   for each group and species. See Details.
+#' @param random_ver Add a random effect on the logit of the verified
+#'   detection probability for each site and species? Needs verified
+#'   occasions. See Details.
 #' @param centered Use the centred parametrization of the detection
-#'   intercepts, gaps, recorder effects and the terms of `by_species`?
+#'   intercepts, gaps, recorder effects, the terms of `by_species` and the
+#'   random effects?
 #'   `TRUE`, `FALSE` or `"auto"` (the default). The model is the same; only
 #'   the sampling changes. The centred form suits data with much
 #'   information on each species: many sites, or thousands of occasions per
@@ -87,7 +111,7 @@
 #'
 #' @return An object of class `fp_occu_ms`, a list with `fit`, `draws`
 #'   (readable names: see Details), `stan_data`, `formulas`, `design`,
-#'   `data`, `by_species`, `random_fp`, `fp_group`, `random_recorder`,
+#'   `data`, `by_species`, `random_fp`, `fp_group`, `random_ver`, `random_recorder`,
 #'   `priors`, `sampler`,
 #'   `diagnostics` and `call`.
 #'
@@ -103,7 +127,8 @@
 #' adds `sd_verified_(Intercept)`, `verified_(Intercept)[species]` and
 #' `p_verified[species]`. The standard deviations of the random effects on
 #' the false-positive rate are `sd_fp_group` (`fp_group`) and `sd_fp_site`
-#' (`random_fp`).
+#' (`random_fp`), and that of the effect on the verified detection is
+#' `sd_verified_site` (`random_ver`).
 #'
 #' **Time and threads.** Each gradient evaluates the likelihood of every
 #' pair of site and species, so its cost grows with the number of species.
@@ -132,7 +157,8 @@ fp_occu_ms <- function(data, occ = ~ 1, det = ~ 1, fp = ~ 1,
                        centered_occ = "auto",
                        chains = 4, parallel_chains = chains, threads_per_chain = "auto",
                        iter_warmup = 1000, iter_sampling = 1000,
-                       adapt_delta = 0.95, seed = NULL, refresh = NULL, ...) {
+                       adapt_delta = 0.95, seed = NULL, refresh = NULL,
+                       random_ver = FALSE, ...) {
   if (!inherits(data, "fp_data") || is.null(data$species)) {
     stop("`data` must be an `fp_data` object with a species column; see ",
          "`fp_data(species = )`.", call. = FALSE)
@@ -154,6 +180,7 @@ fp_occu_ms <- function(data, occ = ~ 1, det = ~ 1, fp = ~ 1,
   }
   by_species <- .check_by_species(by_species, data)
   .check_fp_effects(random_fp, fp_group, fp, data)
+  .check_ver_effect(random_ver, data)
   na <- intersect(names(list(...)), c("markov", "random_det"))
   if (length(na)) {
     stop("`", paste(na, collapse = "` and `"), "` ",
@@ -173,7 +200,8 @@ fp_occu_ms <- function(data, occ = ~ 1, det = ~ 1, fp = ~ 1,
   sd_list <- .build_ms_stan_data(data, occ, det, fp, random_recorder, priors, ver = ver,
                                  centered = centered, centered_occ = centered_occ,
                                  by_species = by_species,
-                                 random_fp = random_fp, fp_group = fp_group)
+                                 random_fp = random_fp, fp_group = fp_group,
+                                 random_ver = random_ver)
   if (is.null(refresh)) {
     refresh <- if (interactive()) max(1, round((iter_warmup + iter_sampling) / 10)) else 0
   }
@@ -196,6 +224,7 @@ fp_occu_ms <- function(data, occ = ~ 1, det = ~ 1, fp = ~ 1,
          formulas = list(occ = occ, det = det, fp = fp, ver = ver),
          design = sd_list$design, data = data, by_species = by_species,
          random_fp = isTRUE(random_fp), fp_group = fp_group,
+         random_ver = isTRUE(random_ver),
          random_recorder = isTRUE(sd_list$stan_data$estimate_re == 1),
          priors = priors,
          sampler = list(chains = chains, parallel_chains = parallel_chains,
@@ -232,9 +261,10 @@ print.fp_occu_ms <- function(x, digits = 3, ...) {
               if (!is.null(x$fp_group)) sprintf("+ (1 | %s:species)", x$fp_group) else "",
               if (isTRUE(x$random_fp)) "+ (1 | site:species)" else ""),
       "\n")
-  if (by("ver") || (!is.null(f$ver) && length(all.vars(f$ver)))) {
+  if (by("ver") || isTRUE(x$random_ver) || (!is.null(f$ver) && length(all.vars(f$ver)))) {
     cat("  verified:         ", .fmt_formula(f$ver),
-        if (by("ver")) "(intercept by species)" else "", "\n")
+        if (by("ver")) "(intercept by species)" else "",
+        if (isTRUE(x$random_ver)) "+ (1 | site:species)" else "", "\n")
   }
   cat(sprintf("  data:              %d species at %d sites, %d automated and %d verified occasions\n\n",
               sd$nspecies, sd$nsite, sum(sd$n2) + sd$N3, sd$N1))
@@ -274,12 +304,12 @@ as_draws_df.fp_occu_ms <- function(x, ...) {
 .build_ms_stan_data <- function(data, occ, det, fp, random_recorder, priors, ver = ~ 1,
                                 centered = FALSE, centered_occ = FALSE,
                                 by_species = character(), random_fp = FALSE,
-                                fp_group = NULL) {
+                                fp_group = NULL, random_ver = FALSE) {
   units <- .ms_units(data)
   sl <- .build_stan_data(units, occ, det, fp, random_recorder, priors, ver = ver)
   nsp <- length(data$species_names)
   sd <- sl$stan_data
-  sd[c("estimate_det_re", "det_site_sd")] <- NULL
+  sd$estimate_det_re <- NULL
   sd$nunit <- sd$nsite
   sd$nsite <- nrow(data$sites)
   sd$nspecies <- nsp
@@ -298,6 +328,8 @@ as_draws_df.fp_occu_ms <- function(x, ...) {
   sd$ngroup <- max(groups)
   sd$group_site <- groups
   sd$estimate_fp_re <- as.integer(isTRUE(random_fp))
+  # random effect on logit(r11) per unit, with the prior of det_site_sd
+  sd$estimate_ver_re <- as.integer(isTRUE(random_ver))
   sl$stan_data <- sd
   sl$design$species <- data$species_names
   sl
@@ -344,6 +376,18 @@ as_draws_df.fp_occu_ms <- function(x, ...) {
   if ((isTRUE(random_fp) || !is.null(fp_group)) && is.null(fp)) {
     stop("`random_fp` and `fp_group` need a false-positive process; do not use ",
          "`fp = NULL`.", call. = FALSE)
+  }
+  invisible(NULL)
+}
+
+#' the random effect on logit(r11) of fp_occu_ms(), checked
+#' @noRd
+.check_ver_effect <- function(random_ver, data) {
+  if (!isTRUE(random_ver) && !isFALSE(random_ver)) {
+    stop("`random_ver` must be TRUE or FALSE.", call. = FALSE)
+  }
+  if (isTRUE(random_ver) && (is.null(data$verified) || nrow(data$verified) == 0)) {
+    stop("`random_ver = TRUE` needs verified occasions.", call. = FALSE)
   }
   invisible(NULL)
 }
@@ -420,7 +464,8 @@ as_draws_df.fp_occu_ms <- function(x, ...) {
                by_sp("delta_sp", "verified_(Intercept)"), by_sp("r11_sp", "p_verified"))
            },
            if (isTRUE(sd$estimate_fp_group == 1)) c("sigma_v[1]" = "sd_fp_group"),
-           if (isTRUE(sd$estimate_fp_re == 1)) c("sigma_t[1]" = "sd_fp_site"))
+           if (isTRUE(sd$estimate_fp_re == 1)) c("sigma_t[1]" = "sd_fp_site"),
+           if (isTRUE(sd$estimate_ver_re == 1)) c("sigma_w[1]" = "sd_verified_site"))
   dr <- posterior::as_draws_df(fit$draws(variables = unique(sub("\\[.*", "", names(map)))))
   dr <- posterior::subset_draws(dr, variable = names(map))
   posterior::variables(dr) <- unname(map[posterior::variables(dr)])

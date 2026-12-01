@@ -1,5 +1,15 @@
 # crywolf (development version)
 
+* `fp_occu_ms(random_ver = TRUE)` adds a random effect on the logit of the
+  verified detection probability for each site and species, with one
+  standard deviation shared by the species (`sd_verified_site`, with the
+  prior of `fp_priors(det_site_sd = )`). It is for verified detections of a
+  site and species that are more often all or none than one detection
+  probability allows, which makes `fp_ppc(method = "verified")` fail.
+  `fp_ppc()`, `fp_sites()`, `fp_richness()`, `fp_state_draws()` and
+  `simulate()` include the effect, and `simulate_fp_ms()` gains
+  `sd_ver_site` to simulate it.
+
 * `vignette("multispecies")` has a section on passing the state draws of
   `fp_state_draws()` to a joint species distribution model, with the
   simulations that check how well 'gllvm' and 'Hmsc' recover the residual

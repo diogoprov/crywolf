@@ -519,7 +519,9 @@ fp_occu <- function(data, occ = ~ 1, det = ~ 1, fp = ~ 1,
 #'   (`fp_occu(random_fp = TRUE)`).
 #' @param det_site_sd Scale of the half-Normal(0, sd) prior on the standard
 #'   deviation of the site random intercept on true detection
-#'   (`fp_occu(random_det = TRUE)`).
+#'   (`fp_occu(random_det = TRUE)`), and of the site random intercept on the
+#'   verified detection of the multispecies model
+#'   (`fp_occu_ms(random_ver = TRUE)`).
 #' @param species_sd Scale of the half-Normal(0, sd) priors on the standard
 #'   deviations among species of the multispecies model ([fp_occu_ms()]):
 #'   those of the occupancy coefficients and of the detection intercept, on

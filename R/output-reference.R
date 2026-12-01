@@ -169,6 +169,10 @@
 #' with standard deviations `sd_det_<term>` and `sd_fp_<term>`, and the
 #' verified method of each species is `verified_(Intercept)[species]` and
 #' `p_verified[species]`, with standard deviation `sd_verified_(Intercept)`.
+#' The standard deviations of its random effects are `sd_fp_group`
+#' (`fp_group`), `sd_fp_site` (`random_fp`) and `sd_verified_site`
+#' (`random_ver`, on the logit of the verified detection probability, which
+#' `p_verified` then gives at the median site).
 #' It has no `p10_bar`.
 #' `log_lik[i]` is the log-likelihood of unit `i`, site
 #' `(i - 1) %/% nspecies + 1` and species `(i - 1) %% nspecies + 1`.

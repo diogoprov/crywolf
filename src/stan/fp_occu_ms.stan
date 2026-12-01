@@ -42,11 +42,17 @@
 //
 //   logit(p10_ik) = alpha_s - gap_s + v_cell(i) + t_i + Xfp_ik gamma_fp
 //
+// With estimate_ver_re = 1, a random effect on the logit of the verified
+// detection probability for each unit, w_i ~ Normal(0, sigma_w), with one sd
+// shared by the species, is added to d_ver:
+//
+//   logit(r11_im) = delta0 + delta_dev_s + w_i + X1s_im delta_s
+//
 // With centered = 1 the same model has another parametrization, for species
 // and recorders with many occasions, whose narrow posteriors make the
 // non-centred one take very small steps: za holds alpha_s, zg holds
 // log(gap_s), u_raw holds u, zds, zfs and zv hold the slopes and verified
-// intercepts of the species, and v_raw and t_raw hold v and t. With
+// intercepts of the species, and v_raw, t_raw and w_raw hold v, t and w. With
 // centered_occ = 1, zb holds beta_s: the occupancy coefficients are informed
 // by the number of sites, not of occasions, so they have their own switch.
 // The sum over units runs with reduce_sum(), as over sites in fp_occu.stan.
@@ -162,6 +168,8 @@ data {
   array[nsite] int<lower=1, upper=ngroup> group_site;  // group of each site
   int<lower=0, upper=1> estimate_fp_re;      // effect on logit(p10) per unit
   real<lower=0> fp_site_sd;                  // half-Normal(0, fp_site_sd) on sigma_v and sigma_t
+  int<lower=0, upper=1> estimate_ver_re;     // effect on logit(r11) per unit
+  real<lower=0> det_site_sd;                 // half-Normal(0, det_site_sd) on sigma_w
 }
 
 transformed data {
@@ -172,6 +180,9 @@ transformed data {
   if ((estimate_fp_group == 1 || estimate_fp_re == 1) && estimate_fp == 0) {
     reject("random effects on p10 need a false-positive process (estimate_fp = 1)");
   }
+  if (estimate_ver_re == 1 && N1 == 0) reject("random effects on r11 need verified occasions");
+  // deviations of each unit from delta0 on logit(r11): by species and/or by unit
+  int nd_ver = (by_ver == 1 || estimate_ver_re == 1) ? nunit : 0;
   // cell (group of sites x species) of each unit
   int ncell = ngroup * nspecies;
   array[nunit] int cell_unit;
@@ -286,6 +297,8 @@ parameters {
   vector[estimate_fp_group == 1 ? ncell : 0] v_raw;
   vector<lower=0>[estimate_fp_re] sigma_t;      // sd of the effects of the units on logit(p10)
   vector[estimate_fp_re == 1 ? nunit : 0] t_raw;
+  vector<lower=0>[estimate_ver_re] sigma_w;     // sd of the effects of the units on logit(r11)
+  vector[estimate_ver_re == 1 ? nunit : 0] w_raw;
 }
 
 transformed parameters {
@@ -348,6 +361,11 @@ model {
     if (centered == 1) t_raw ~ normal(0, sigma_t[1]);
     else t_raw ~ std_normal();
   }
+  sigma_w        ~ normal(0, det_site_sd);
+  if (estimate_ver_re == 1) {
+    if (centered == 1) w_raw ~ normal(0, sigma_w[1]);
+    else w_raw ~ std_normal();
+  }
   if (centered == 1) {
     if (Kds > 0) to_vector(zds) ~ normal(to_vector(rep_matrix(alpha[2:Kalpha], nspecies)),
                                          to_vector(rep_matrix(sigma_det_s, nspecies)));
@@ -365,8 +383,9 @@ model {
     vector[nunit] e_fp = (alpha_sp - alpha[1] - gap_sp + mu_gap)[sp_unit];
     if (estimate_fp_group == 1) e_fp += (centered == 1 ? v_raw : sigma_v[1] * v_raw)[cell_unit];
     if (estimate_fp_re == 1) e_fp += centered == 1 ? t_raw : sigma_t[1] * t_raw;
-    vector[nsv > 0 ? nunit : 0] d_ver;
-    if (nsv > 0) d_ver = delta_dev[sp_unit];
+    vector[nd_ver] d_ver = rep_vector(0, nd_ver);
+    if (nsv > 0) d_ver += delta_dev[sp_unit];
+    if (estimate_ver_re == 1) d_ver += centered == 1 ? w_raw : sigma_w[1] * w_raw;
     target += reduce_sum(partial_loglik, unit_index, 1, lpsi, alpha, gamma0, gamma_fp,
                          e_fp, u, d_det, delta0, delta_s, alpha_dev, gamma_dev, d_ver,
                          sp_unit, design, automated, verified, confirmed, options);
@@ -403,8 +422,9 @@ generated quantities {
     vector[nunit] e_fp = (alpha_sp - alpha[1] - gap_sp + mu_gap)[sp_unit];
     if (estimate_fp_group == 1) e_fp += (centered == 1 ? v_raw : sigma_v[1] * v_raw)[cell_unit];
     if (estimate_fp_re == 1) e_fp += centered == 1 ? t_raw : sigma_t[1] * t_raw;
-    vector[nsv > 0 ? nunit : 0] d_ver;
-    if (nsv > 0) d_ver = delta_dev[sp_unit];
+    vector[nd_ver] d_ver = rep_vector(0, nd_ver);
+    if (nsv > 0) d_ver += delta_dev[sp_unit];
+    if (estimate_ver_re == 1) d_ver += centered == 1 ? w_raw : sigma_w[1] * w_raw;
     log_lik = unit_loglik(1, nunit, lpsi, alpha, gamma0, gamma_fp, e_fp, u, d_det, delta0,
                           delta_s, alpha_dev, gamma_dev, d_ver, sp_unit, design,
                           automated, verified, confirmed, options);

@@ -38,7 +38,9 @@ deviation of the site random intercept on the false-positive rate
 
 \item{det_site_sd}{Scale of the half-Normal(0, sd) prior on the standard
 deviation of the site random intercept on true detection
-(\code{fp_occu(random_det = TRUE)}).}
+(\code{fp_occu(random_det = TRUE)}), and of the site random intercept on the
+verified detection of the multispecies model
+(\code{fp_occu_ms(random_ver = TRUE)}).}
 
 \item{species_sd}{Scale of the half-Normal(0, sd) priors on the standard
 deviations among species of the multispecies model (\code{\link[=fp_occu_ms]{fp_occu_ms()}}):

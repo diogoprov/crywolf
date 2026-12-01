@@ -27,7 +27,8 @@ simulate_fp_ms(
   sd_fp_group = 0,
   sd_fp_site = 0,
   psi_rare = NULL,
-  seed = NULL
+  seed = NULL,
+  sd_ver_site = 0
 )
 }
 \arguments{
@@ -72,6 +73,10 @@ mean of \code{x}, in place of its draw from the community, to make it rare
 (its slope is still drawn).}
 
 \item{seed}{Optional integer seed.}
+
+\item{sd_ver_site}{Standard deviation of a random effect on the logit of
+the verified detection probability for each site and species, as
+\code{fp_occu_ms(random_ver = TRUE)} estimates. 0 by default.}
 }
 \value{
 A list of class \code{fp_sim_ms} with \code{data} (an \code{fp_data} object with

@@ -14,6 +14,8 @@ many 1 of 6).
   `fp_priors()`. Its generated quantities give the Freeman–Tukey PPC of the
   verified detections, as `fp_ppc(method = "verified")`.
 - `pilot.R`, `pilot.rds`: the pilot below.
+- `fp_occu_ms_ver_re.stan`, `pilot_ms.R`, `pilot_ms.rds`: the multispecies
+  pilot below.
 - `grid.R`, `run-grid.sh`: the grid below; one file per replicate in `grid/`
   (not in git). `grid_summary.R` gathers them in `grid_results.rds` and
   summarises them in `grid_summary.rds`.
@@ -132,8 +134,58 @@ without the stage.
 - The effect cannot tell detection heterogeneity from phenology. Where the
   verified method is a life stage, the documentation must say that sigma_ver
   and r11 then absorb the phenology.
-- Not yet tested: the multispecies version (one SD shared by the species)
-  in the size of the Bocaina data.
+- The multispecies version is tested in the next section.
+
+## Multispecies pilot (01/12/2026)
+
+`fp_occu_ms_ver_re.stan` is the multispecies version: random species effects
+on occupancy, automated detection and verified detection (as `fp_occu_ms()`
+with `by_det = TRUE` and `by_ver = TRUE`), no false positives, and one effect
+per site x species cell on logit(r11), d_si ~ Normal(0, sigma_vs), with one
+SD shared by all species. Size of the Bocaina data: 16 species x 12 sites,
+6 automated and 6 verified occasions. Species vary: logit(psi_s) ~
+Normal(0, 1), logit(p11_s) ~ Normal(0, 0.5), logit of the median r11_s ~
+Normal(0, 0.5). Scenarios as in the grid: SD of the cell effect 0, 1 or 2, or
+the bimodal phenology. `pilot_ms.R`: 50 datasets per scenario, each fitted
+with and without the effect (400 fits, 14 min on 10 workers; median 7 to
+36 s per fit); results in `pilot_ms.rds`.
+
+**Convergence.** All base fits had R-hat at most 1.01 and bulk ESS of at
+least 400. With the effect, 88–100% did; the others had R-hat of 1.02 at
+most (one fit with ESS 373). At most 6% of the fits had a divergence. The
+check covers the community parameters, sigma_vs and the species effects on
+occupancy and automated detection, not the species and cell deviations of
+the verified intercept.
+
+| Scenario | sigma_vs: mean (mean 90% interval), coverage | Lower bound > 0.1 | Base PPC p_B < 0.05: overall / species per fit | With the effect |
+|---|---|---|---|---|
+| SD 0 | 0.24 (0.02–0.51) | 2% | 2% / 0.3 of 16 | 0% / 0.2 of 16 |
+| SD 1 | 1.00 (0.71–1.30), 0.94 | 100% | 94% / 3.1 of 16 | 0% / 0.02 of 16 |
+| SD 2 | 1.89 (1.51–2.32), 0.88 | 100% | 100% / 8.5 of 16 | 0% / 0 of 16 |
+| Bimodal phenology | 1.21 (0.89–1.55) | 100% | 98% / 3.4 of 16 | 0% / 0 of 16 |
+
+- **Recovery.** With the SD shared by the species, the 192 cells identify
+  it: an SD of 2 was estimated at 1.89 (coverage 0.88), against 1.3 with 12
+  sites of one species in the grid. With no heterogeneity, the lower bound
+  passed 0.1 in only 1 of 50 fits.
+- **PPC.** Without the effect, the overall verified PPC failed in 94–100% of
+  the datasets with heterogeneity or phenology, as in the Bocaina data, and
+  3 to 9 of the 16 species failed on their own. With the effect, the overall
+  PPC never failed, and at most 2 species of a dataset failed (SD 0, about
+  what 16 tests at 0.05 give).
+- **Occupancy.** psi_s was the same with and without the effect: mean bias
+  -0.006 to 0.004, RMSE 0.12 in every scenario. The 90% intervals of psi_s
+  covered the truth for 86–88% of the species in both models; the effect did
+  not change this.
+- **Phenology.** As in the grid, the bimodal phenology was read as
+  heterogeneity (sigma_vs 1.21, lower bound above 0.1 in every fit), and r11
+  fell to 0.24 (0.28 in the base model; 0.5 when the stage is present).
+
+The multispecies results agree with the single-species grid, with one
+difference: the SD shared by the species is well identified at the size of
+the Bocaina data. Not tested: false positives, covariates on psi or on
+detection, fewer verified occasions, and an effect per site shared by the
+species (in place of one per site x species cell).
 
 ## Run
 
@@ -142,6 +194,8 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 \
   Rscript dev/verified-site-re/pilot.R
 sh dev/verified-site-re/run-grid.sh     # about 10 min; resumes where it stopped
 Rscript dev/verified-site-re/grid_summary.R
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 \
+  REPS=50 Rscript dev/verified-site-re/pilot_ms.R   # about 15 min
 ```
 
 `grid.R` uses `mclapply()` with prescheduled workers. With one forked process

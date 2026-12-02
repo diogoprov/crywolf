@@ -395,13 +395,15 @@ simulate.fp_occu_ms <- function(object, nsim = 1, seed = NULL,
   })
 }
 
-#' the posterior means as one draw; the random effects on logit(p10), whose
+#' the posterior means as one draw; the random effects on logit(p10) and
+#' logit(r11), whose
 #' means are shrunk towards zero, drawn anew from their distributions with the
 #' posterior mean of their standard deviation, as simulate.fp_occu() does
 #' @noRd
 .ms_mean_row <- function(dm, sd) {
   row <- matrix(colMeans(dm), 1, dimnames = list(NULL, colnames(dm)))
-  for (re in list(c("v_raw", "sigma_v[1]"), c("t_raw", "sigma_t[1]"))) {
+  for (re in list(c("v_raw", "sigma_v[1]"), c("t_raw", "sigma_t[1]"),
+                 c("w_raw", "sigma_w[1]"))) {
     j <- grep(paste0("^", re[1], "\\["), colnames(row))
     if (length(j)) {
       row[, j] <- stats::rnorm(length(j), 0,
@@ -490,7 +492,8 @@ simulate.fp_occu_ms <- function(object, nsim = 1, seed = NULL,
             if (fl$fp && sd$Kfp > 0) "gamma_fp", if (fl$det) "alpha_sp_s",
             if (fl$fp_s) "gamma_sp", if (fl$ver) "delta_sp",
             if (isTRUE(sd$Kver_s > 0)) "delta_s",
-            if (fl$group) c("sigma_v", "v_raw"), if (fl$unit) c("sigma_t", "t_raw"))
+            if (fl$group) c("sigma_v", "v_raw"), if (fl$unit) c("sigma_t", "t_raw"),
+            if (fl$ver_re) c("sigma_w", "w_raw"))
   dm <- unclass(posterior::as_draws_matrix(object$fit$draws(variables = vars)))
   if (!is.null(ndraws) && ndraws < nrow(dm)) {
     dm <- dm[sort(sample.int(nrow(dm), ndraws)), , drop = FALSE]
@@ -507,7 +510,8 @@ simulate.fp_occu_ms <- function(object, nsim = 1, seed = NULL,
        fp_s = isTRUE(sd$by_fp == 1) && fp && sd$Kfp > 0,
        ver = isTRUE(sd$by_ver == 1),
        group = isTRUE(sd$estimate_fp_group == 1),
-       unit = isTRUE(sd$estimate_fp_re == 1))
+       unit = isTRUE(sd$estimate_fp_re == 1),
+       ver_re = isTRUE(sd$estimate_ver_re == 1))
 }
 
 #' the parameters of species s in the format of .ppc_pars(), from the draws
@@ -548,7 +552,8 @@ simulate.fp_occu_ms <- function(object, nsim = 1, seed = NULL,
     gamma0 = if (fl$fp) dm[, sprintf("alpha_sp[%d]", s)] - dm[, sprintf("gap_sp[%d]", s)],
     gamma_fp = if (fl$fp_s) by_sp("gamma_sp", seq_len(sd$Kfp)) else
       if (fl$fp && sd$Kfp > 0) cols("gamma_fp") else matrix(0, S, 0),
-    e_fp = .ms_fp_effects(dm, sd, s, fl)
+    e_fp = .ms_fp_effects(dm, sd, s, fl),
+    d_ver = if (fl$ver_re) .ms_unit_effect(dm, sd, s, "w_raw", "sigma_w")
   )
 }
 
@@ -559,14 +564,20 @@ simulate.fp_occu_ms <- function(object, nsim = 1, seed = NULL,
   if (!fl$group && !fl$unit) return(NULL)
   nsp <- sd$nspecies
   site <- seq_len(sd$nsite)
-  scaled <- function(raw, sigma, idx) {
-    m <- dm[, sprintf("%s[%d]", raw, idx), drop = FALSE]
-    if (sd$centered == 1) m else m * dm[, sprintf("%s[1]", sigma)]
-  }
   e <- 0
-  if (fl$group) e <- e + scaled("v_raw", "sigma_v", (sd$group_site[site] - 1L) * nsp + s)
-  if (fl$unit) e <- e + scaled("t_raw", "sigma_t", (site - 1L) * nsp + s)
+  if (fl$group) e <- e + .ms_unit_effect(dm, sd, s, "v_raw", "sigma_v",
+                                         (sd$group_site[site] - 1L) * nsp + s)
+  if (fl$unit) e <- e + .ms_unit_effect(dm, sd, s, "t_raw", "sigma_t")
   unname(e)
+}
+
+#' a random effect of the sites of species s (S draws x nsite), from its raw
+#' values raw[idx] (by default those of the units of species s) and its sd
+#' @noRd
+.ms_unit_effect <- function(dm, sd, s, raw, sigma,
+                            idx = (seq_len(sd$nsite) - 1L) * sd$nspecies + s) {
+  m <- dm[, sprintf("%s[%d]", raw, idx), drop = FALSE]
+  unname(if (sd$centered == 1) m else m * dm[, sprintf("%s[1]", sigma)])
 }
 
 #' each species with its generator and its parameters in the same draws

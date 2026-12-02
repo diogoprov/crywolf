@@ -356,5 +356,7 @@ print.fp_ppc <- function(x, digits = 3, ...) {
 .eta_verified <- function(sd, pars) {
   eta <- matrix(pars$delta0, length(pars$delta0), sd$N1)
   if (isTRUE(sd$Kver_s > 0)) eta <- eta + pars$delta_s %*% t(sd$X1s)
+  # site effects on the verified detection, S x nsite (fp_occu_ms(random_ver = TRUE))
+  if (!is.null(pars$d_ver)) eta <- eta + pars$d_ver[, sd$site1, drop = FALSE]
   eta
 }

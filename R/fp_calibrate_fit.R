@@ -315,6 +315,8 @@ fp_calibrate_fit <- function(fit, models = list(fitted = fit$formulas$fp),
     if (isTRUE(sd$Kver_s > 0)) {
       eta[oc$verified_order] <- p$delta0 + drop(oc$X1s %*% p$delta_s)
     }
+    # site effects on the verified detection (fp_occu_ms(random_ver = TRUE))
+    if (!is.null(p$d_ver)) eta <- eta + p$d_ver[vs]
     p_ver <- if (rn) -expm1(N[vs] * stats::plogis(-eta, log.p = TRUE)) else
       z[vs] * stats::plogis(eta)
     verified[[d$y]] <- stats::rbinom(nrow(verified), 1, p_ver)

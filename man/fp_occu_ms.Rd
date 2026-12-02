@@ -28,6 +28,7 @@ fp_occu_ms(
   adapt_delta = 0.95,
   seed = NULL,
   refresh = NULL,
+  random_ver = FALSE,
   ...
 )
 
@@ -61,7 +62,8 @@ the sites; adds a random effect on the logit of the false-positive rate
 for each group and species. See Details.}
 
 \item{centered}{Use the centred parametrization of the detection
-intercepts, gaps, recorder effects and the terms of \code{by_species}?
+intercepts, gaps, recorder effects, the terms of \code{by_species} and the
+random effects?
 \code{TRUE}, \code{FALSE} or \code{"auto"} (the default). The model is the same; only
 the sampling changes. The centred form suits data with much
 information on each species: many sites, or thousands of occasions per
@@ -84,6 +86,10 @@ without. Other designs, for example 10 species, were not simulated.}
 (\code{markov}) and site effects on true detection (\code{random_det}) are not
 available.}
 
+\item{random_ver}{Add a random effect on the logit of the verified
+detection probability for each site and species? Needs verified
+occasions. See Details.}
+
 \item{x, object}{An \code{fp_occu_ms} object.}
 
 \item{digits}{Number of digits to print.}
@@ -93,7 +99,7 @@ available.}
 \value{
 An object of class \code{fp_occu_ms}, a list with \code{fit}, \code{draws}
 (readable names: see Details), \code{stan_data}, \code{formulas}, \code{design},
-\code{data}, \code{by_species}, \code{random_fp}, \code{fp_group}, \code{random_recorder},
+\code{data}, \code{by_species}, \code{random_fp}, \code{fp_group}, \code{random_ver}, \code{random_recorder},
 \code{priors}, \code{sampler},
 \code{diagnostics} and \code{call}.
 
@@ -143,6 +149,26 @@ are site-months, \code{fp_group} lets the false-positive rate of a species
 differ among physical sites, and \code{random_fp} among months of the same
 site as well.
 
+\code{random_ver = TRUE} adds a random effect on the logit of the verified
+detection probability for each site and species,
+\eqn{w_{is} \sim N(0, \sigma_w)}, with one standard deviation shared by
+the species and the half-Normal prior of \code{fp_priors(det_site_sd = )}. It
+lets the reviewer, or a second method such as dip-netting tadpoles, detect
+a species more easily at some sites than at others, which makes the
+verified detections of a site and species more often all or none than a
+single verified detection probability allows; \code{fp_ppc(method = "verified")}
+then fails. \code{p_verified} is then the verified detection probability at the
+median site. When the verified method samples a life stage present only
+in some occasions (tadpoles in some months), the site effects and
+\code{p_verified} also absorb that phenology. In simulations of 16 species at
+12 sites with 6 automated and 6 verified occasions and no false positives
+(50 datasets per scenario), the effect made the verified check pass and
+recovered a standard deviation of 1 or 2 (estimated at 1.00 and 1.89),
+and the occupancy estimates were the same with or without it. A stage
+present in all or in one of the 6 occasions gave the same counts as
+heterogeneity in detection, and \code{p_verified} was underestimated (0.24
+against 0.5).
+
 The species are those of the data (\code{fp_data(species = )}), and a species
 is never assumed to be absent from the list: there is no data
 augmentation for species never detected.
@@ -158,7 +184,8 @@ of each species carry its name in brackets: \verb{occ_*[species]},
 adds \code{sd_verified_(Intercept)}, \code{verified_(Intercept)[species]} and
 \code{p_verified[species]}. The standard deviations of the random effects on
 the false-positive rate are \code{sd_fp_group} (\code{fp_group}) and \code{sd_fp_site}
-(\code{random_fp}).
+(\code{random_fp}), and that of the effect on the verified detection is
+\code{sd_verified_site} (\code{random_ver}).
 
 \strong{Time and threads.} Each gradient evaluates the likelihood of every
 pair of site and species, so its cost grows with the number of species.

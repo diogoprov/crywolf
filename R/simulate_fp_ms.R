@@ -44,6 +44,9 @@
 #'   logit of the false-positive rate for each group and species (needs
 #'   `ngroup`) and for each site and species, as in [fp_occu_ms()]. 0 by
 #'   default.
+#' @param sd_ver_site Standard deviation of a random effect on the logit of
+#'   the verified detection probability for each site and species, as
+#'   `fp_occu_ms(random_ver = TRUE)` estimates. 0 by default.
 #' @param psi_rare Optional occupancy probability of the first species at the
 #'   mean of `x`, in place of its draw from the community, to make it rare
 #'   (its slope is still drawn).
@@ -67,13 +70,13 @@ simulate_fp_ms <- function(nspecies = 5, nsite = 100, nocc = 10,
                            a_bio = 0, r11 = 0.6, frac_verified = 0.3, nver = 3,
                            sd_recorder = 0, nrec = 5, frac_confirmed = 0,
                            ngroup = NULL, sd_fp_group = 0, sd_fp_site = 0, psi_rare = NULL,
-                           seed = NULL) {
+                           seed = NULL, sd_ver_site = 0) {
   args <- list(nspecies = nspecies, nsite = nsite, nocc = nocc, psi = psi,
                sd_psi = sd_psi, b1 = b1, sd_b1 = sd_b1, p11 = p11, sd_p11 = sd_p11,
                p10 = p10, sd_gap = sd_gap, a_bio = a_bio, r11 = r11,
                frac_verified = frac_verified, nver = nver, sd_recorder = sd_recorder,
                nrec = nrec, frac_confirmed = frac_confirmed, sd_fp_group = sd_fp_group,
-               sd_fp_site = sd_fp_site)
+               sd_fp_site = sd_fp_site, sd_ver_site = sd_ver_site)
   if (!is.null(ngroup)) args$ngroup <- ngroup
   if (!is.null(psi_rare)) args$psi_rare <- psi_rare
   bad <- names(args)[!vapply(args, function(v) is.numeric(v) && length(v) == 1 &&
@@ -84,7 +87,7 @@ simulate_fp_ms <- function(nspecies = 5, nsite = 100, nocc = 10,
   }
   stopifnot(nspecies >= 1, psi > 0, psi < 1, p11 > 0, p11 < 1, p10 > 0, p10 < p11,
             r11 > 0, r11 < 1, sd_psi >= 0, sd_b1 >= 0, sd_p11 >= 0, sd_gap >= 0,
-            sd_recorder >= 0, sd_fp_group >= 0, sd_fp_site >= 0,
+            sd_recorder >= 0, sd_fp_group >= 0, sd_fp_site >= 0, sd_ver_site >= 0,
             is.null(ngroup) || (ngroup >= 1 && ngroup <= nsite),
             is.null(psi_rare) || (psi_rare > 0 && psi_rare < 1))
   if (sd_fp_group > 0 && is.null(ngroup)) stop("`sd_fp_group` needs `ngroup`.", call. = FALSE)
@@ -117,12 +120,14 @@ simulate_fp_ms <- function(nspecies = 5, nsite = 100, nocc = 10,
     e_fp <- e_fp + v[template$sites$group, , drop = FALSE]
   }
   if (sd_fp_site > 0) e_fp <- e_fp + stats::rnorm(nsite * nspecies, 0, sd_fp_site)
+  # random effects on logit(r11), drawn last for the same reason
+  d_ver <- if (sd_ver_site > 0) matrix(stats::rnorm(nsite * nspecies, 0, sd_ver_site), nsite)
   gen$data <- template
 
   res <- purrr::map(seq_len(nspecies), function(s) {
     p <- list(beta = beta[, s], alpha = c(alpha[s], a_bio), gamma0 = alpha[s] - gap[s],
               gamma_fp = numeric(0), delta0 = delta0, delta_s = numeric(0), u = u,
-              e_fp = if (any(e_fp != 0)) e_fp[, s])
+              e_fp = if (any(e_fp != 0)) e_fp[, s], d_ver = d_ver[, s])
     r <- .simulate_from(gen, p)
     tag <- function(df) {
       if (is.null(df)) return(NULL)
@@ -144,6 +149,7 @@ simulate_fp_ms <- function(nspecies = 5, nsite = 100, nocc = 10,
             if (use_re) c(sd_recorder = sd_recorder),
             if (sd_fp_group > 0) c(sd_fp_group = sd_fp_group),
             if (sd_fp_site > 0) c(sd_fp_site = sd_fp_site),
+            if (sd_ver_site > 0) c(sd_verified_site = sd_ver_site),
             stats::setNames(as.vector(beta), sprintf("%s[%s]", occ, rep(sp, each = 2))),
             stats::setNames(alpha, sprintf("det_(Intercept)[%s]", sp)),
             stats::setNames(gap, sprintf("fp_gap[%s]", sp)),

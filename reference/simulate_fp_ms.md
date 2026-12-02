@@ -34,7 +34,8 @@ simulate_fp_ms(
   sd_fp_group = 0,
   sd_fp_site = 0,
   psi_rare = NULL,
-  seed = NULL
+  seed = NULL,
+  sd_ver_site = 0
 )
 ```
 
@@ -110,6 +111,12 @@ simulate_fp_ms(
 - seed:
 
   Optional integer seed.
+
+- sd_ver_site:
+
+  Standard deviation of a random effect on the logit of the verified
+  detection probability for each site and species, as
+  `fp_occu_ms(random_ver = TRUE)` estimates. 0 by default.
 
 ## Value
 

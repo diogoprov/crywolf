@@ -43,6 +43,7 @@ fp_occu_ms(
   adapt_delta = 0.95,
   seed = NULL,
   refresh = NULL,
+  random_ver = FALSE,
   ...
 )
 
@@ -96,13 +97,13 @@ as_draws_df(x, ...)
 - centered:
 
   Use the centred parametrization of the detection intercepts, gaps,
-  recorder effects and the terms of `by_species`? `TRUE`, `FALSE` or
-  `"auto"` (the default). The model is the same; only the sampling
-  changes. The centred form suits data with much information on each
-  species: many sites, or thousands of occasions per species in passive
-  acoustic monitoring, where the non-centred form takes very small steps
-  and reaches the maximum tree depth. With few sites the centred form
-  samples worse.
+  recorder effects, the terms of `by_species` and the random effects?
+  `TRUE`, `FALSE` or `"auto"` (the default). The model is the same; only
+  the sampling changes. The centred form suits data with much
+  information on each species: many sites, or thousands of occasions per
+  species in passive acoustic monitoring, where the non-centred form
+  takes very small steps and reaches the maximum tree depth. With few
+  sites the centred form samples worse.
 
 - centered_occ:
 
@@ -126,6 +127,11 @@ as_draws_df(x, ...)
   Runs of detections (`markov`) and site effects on true detection
   (`random_det`) are not available.
 
+- random_ver:
+
+  Add a random effect on the logit of the verified detection probability
+  for each site and species? Needs verified occasions. See Details.
+
 - x, object:
 
   An `fp_occu_ms` object.
@@ -142,8 +148,8 @@ as_draws_df(x, ...)
 
 An object of class `fp_occu_ms`, a list with `fit`, `draws` (readable
 names: see Details), `stan_data`, `formulas`, `design`, `data`,
-`by_species`, `random_fp`, `fp_group`, `random_recorder`, `priors`,
-`sampler`, `diagnostics` and `call`.
+`by_species`, `random_fp`, `fp_group`, `random_ver`, `random_recorder`,
+`priors`, `sampler`, `diagnostics` and `call`.
 
 [`summary()`](https://rdrr.io/r/base/summary.html) returns an object of
 class `summary.fp_occu`, as for
@@ -185,6 +191,26 @@ are site-months, `fp_group` lets the false-positive rate of a species
 differ among physical sites, and `random_fp` among months of the same
 site as well.
 
+`random_ver = TRUE` adds a random effect on the logit of the verified
+detection probability for each site and species, \\w\_{is} \sim N(0,
+\sigma_w)\\, with one standard deviation shared by the species and the
+half-Normal prior of `fp_priors(det_site_sd = )`. It lets the reviewer,
+or a second method such as dip-netting tadpoles, detect a species more
+easily at some sites than at others, which makes the verified detections
+of a site and species more often all or none than a single verified
+detection probability allows; `fp_ppc(method = "verified")` then fails.
+`p_verified` is then the verified detection probability at the median
+site. When the verified method samples a life stage present only in some
+occasions (tadpoles in some months), the site effects and `p_verified`
+also absorb that phenology. In simulations of 16 species at 12 sites
+with 6 automated and 6 verified occasions and no false positives (50
+datasets per scenario), the effect made the verified check pass and
+recovered a standard deviation of 1 or 2 (estimated at 1.00 and 1.89),
+and the occupancy estimates were the same with or without it. A stage
+present in all or in one of the 6 occasions gave the same counts as
+heterogeneity in detection, and `p_verified` was underestimated (0.24
+against 0.5).
+
 The species are those of the data (`fp_data(species = )`), and a species
 is never assumed to be absent from the list: there is no data
 augmentation for species never detected.
@@ -201,7 +227,8 @@ of each species carry its name in brackets: `occ_*[species]`,
 adds `sd_verified_(Intercept)`, `verified_(Intercept)[species]` and
 `p_verified[species]`. The standard deviations of the random effects on
 the false-positive rate are `sd_fp_group` (`fp_group`) and `sd_fp_site`
-(`random_fp`).
+(`random_fp`), and that of the effect on the verified detection is
+`sd_verified_site` (`random_ver`).
 
 **Time and threads.** Each gradient evaluates the likelihood of every
 pair of site and species, so its cost grows with the number of species.
@@ -233,12 +260,12 @@ m <- fp_occu_ms(s$data, occ = ~ x, det = ~ bio, random_recorder = FALSE,
 #> Parametrization (4 species at 60 sites): centered = FALSE, centered_occ = FALSE; see ?fp_occu_ms.
 #> Running MCMC with 2 parallel chains, with 1 thread(s) per chain...
 #> 
-#> Chain 1 finished in 100.3 seconds.
-#> Chain 2 finished in 106.0 seconds.
+#> Chain 1 finished in 132.7 seconds.
+#> Chain 2 finished in 141.2 seconds.
 #> 
 #> Both chains finished successfully.
-#> Mean chain execution time: 103.1 seconds.
-#> Total execution time: 106.1 seconds.
+#> Mean chain execution time: 137.0 seconds.
+#> Total execution time: 141.3 seconds.
 #> 
 #> Warning: Largest R-hat is 1.013 (> 1.01); run longer chains.
 m

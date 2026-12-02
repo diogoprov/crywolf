@@ -204,9 +204,13 @@ brackets: `occ_<term>[species]`, `det_(Intercept)[species]`,
 `fp_<term>[species]`, with standard deviations `sd_det_<term>` and
 `sd_fp_<term>`, and the verified method of each species is
 `verified_(Intercept)[species]` and `p_verified[species]`, with standard
-deviation `sd_verified_(Intercept)`. It has no `p10_bar`. `log_lik[i]`
-is the log-likelihood of unit `i`, site `(i - 1) %/% nspecies + 1` and
-species `(i - 1) %% nspecies + 1`.
+deviation `sd_verified_(Intercept)`. The standard deviations of its
+random effects are `sd_fp_group` (`fp_group`), `sd_fp_site`
+(`random_fp`) and `sd_verified_site` (`random_ver`, on the logit of the
+verified detection probability, which `p_verified` then gives at the
+median site). It has no `p10_bar`. `log_lik[i]` is the log-likelihood of
+unit `i`, site `(i - 1) %/% nspecies + 1` and species
+`(i - 1) %% nspecies + 1`.
 
 ## Royle-Nichols model
 
@@ -313,12 +317,12 @@ fit <- fp_occu(sim$data, occ = ~ x, fp = ~ 1, random_recorder = FALSE,
                threads_per_chain = 1, refresh = 0)
 #> Running MCMC with 2 parallel chains, with 1 thread(s) per chain...
 #> 
-#> Chain 2 finished in 2.2 seconds.
-#> Chain 1 finished in 2.7 seconds.
+#> Chain 2 finished in 3.4 seconds.
+#> Chain 1 finished in 4.1 seconds.
 #> 
 #> Both chains finished successfully.
-#> Mean chain execution time: 2.4 seconds.
-#> Total execution time: 2.8 seconds.
+#> Mean chain execution time: 3.7 seconds.
+#> Total execution time: 4.2 seconds.
 #> 
 #> Warning: Largest R-hat is 1.012 (> 1.01); run longer chains.
 # readable coefficient names, shared by coef(), summary() and the draws

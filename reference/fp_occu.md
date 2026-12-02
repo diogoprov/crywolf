@@ -399,24 +399,24 @@ m0 <- fp_occu(sim$data, occ = ~ x, fp = ~ 1, random_recorder = FALSE,
               chains = 2, threads_per_chain = 1)
 #> Running MCMC with 2 parallel chains, with 1 thread(s) per chain...
 #> 
-#> Chain 1 finished in 15.6 seconds.
-#> Chain 2 finished in 17.2 seconds.
+#> Chain 1 finished in 22.5 seconds.
+#> Chain 2 finished in 25.5 seconds.
 #> 
 #> Both chains finished successfully.
-#> Mean chain execution time: 16.4 seconds.
-#> Total execution time: 17.3 seconds.
+#> Mean chain execution time: 24.0 seconds.
+#> Total execution time: 25.6 seconds.
 #> 
 # false-positive rate that tracks the occupancy covariate
 m1 <- fp_occu(sim$data, occ = ~ x, fp = ~ x, random_recorder = FALSE,
               chains = 2, threads_per_chain = 1)
 #> Running MCMC with 2 parallel chains, with 1 thread(s) per chain...
 #> 
-#> Chain 2 finished in 19.5 seconds.
-#> Chain 1 finished in 19.8 seconds.
+#> Chain 1 finished in 28.7 seconds.
+#> Chain 2 finished in 29.4 seconds.
 #> 
 #> Both chains finished successfully.
-#> Mean chain execution time: 19.7 seconds.
-#> Total execution time: 19.9 seconds.
+#> Mean chain execution time: 29.1 seconds.
+#> Total execution time: 29.5 seconds.
 #> 
 
 coef(m0)["occ_x"]; coef(m1)["occ_x"]   # truth: -0.8

@@ -103,7 +103,8 @@ development</strong>, as <code><a href="fp_occu_ms.html">fp_occu_ms()</a></code>
 <span>  sd_fp_group <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>  sd_fp_site <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>  psi_rare <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  seed <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  seed <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  sd_ver_site <span class="op">=</span> <span class="fl">0</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -179,6 +180,12 @@ mean of <code>x</code>, in place of its draw from the community, to make it rare
 
 <dt id="arg-seed">seed<a class="anchor" aria-label="anchor" href="#arg-seed"></a></dt>
 <dd><p>Optional integer seed.</p></dd>
+
+
+<dt id="arg-sd-ver-site">sd_ver_site<a class="anchor" aria-label="anchor" href="#arg-sd-ver-site"></a></dt>
+<dd><p>Standard deviation of a random effect on the logit of
+the verified detection probability for each site and species, as
+<code>fp_occu_ms(random_ver = TRUE)</code> estimates. 0 by default.</p></dd>
 
 </dl></div>
     <div class="section level2">

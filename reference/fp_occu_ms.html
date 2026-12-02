@@ -107,6 +107,7 @@ species), <code><a href="fp_ppc.html">fp_ppc()</a></code>, <a href="simulate.fp_
 <span>  adapt_delta <span class="op">=</span> <span class="fl">0.95</span>,</span>
 <span>  seed <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  refresh <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  random_ver <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span>
 <span></span>
@@ -158,7 +159,8 @@ for each group and species. See Details.</p></dd>
 
 <dt id="arg-centered">centered<a class="anchor" aria-label="anchor" href="#arg-centered"></a></dt>
 <dd><p>Use the centred parametrization of the detection
-intercepts, gaps, recorder effects and the terms of <code>by_species</code>?
+intercepts, gaps, recorder effects, the terms of <code>by_species</code> and the
+random effects?
 <code>TRUE</code>, <code>FALSE</code> or <code>"auto"</code> (the default). The model is the same; only
 the sampling changes. The centred form suits data with much
 information on each species: many sites, or thousands of occasions per
@@ -186,6 +188,12 @@ without. Other designs, for example 10 species, were not simulated.</p></dd>
 available.</p></dd>
 
 
+<dt id="arg-random-ver">random_ver<a class="anchor" aria-label="anchor" href="#arg-random-ver"></a></dt>
+<dd><p>Add a random effect on the logit of the verified
+detection probability for each site and species? Needs verified
+occasions. See Details.</p></dd>
+
+
 <dt id="arg-x-object">x, object<a class="anchor" aria-label="anchor" href="#arg-x-object"></a></dt>
 <dd><p>An <code>fp_occu_ms</code> object.</p></dd>
 
@@ -202,7 +210,7 @@ available.</p></dd>
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>An object of class <code>fp_occu_ms</code>, a list with <code>fit</code>, <code>draws</code>
 (readable names: see Details), <code>stan_data</code>, <code>formulas</code>, <code>design</code>,
-<code>data</code>, <code>by_species</code>, <code>random_fp</code>, <code>fp_group</code>, <code>random_recorder</code>,
+<code>data</code>, <code>by_species</code>, <code>random_fp</code>, <code>fp_group</code>, <code>random_ver</code>, <code>random_recorder</code>,
 <code>priors</code>, <code>sampler</code>,
 <code>diagnostics</code> and <code>call</code>.</p>
 <p><code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> returns an object of class <code>summary.fp_occu</code>, as for
@@ -241,6 +249,25 @@ each site and species, \(t_{is} \sim N(0, \sigma_t)\). With sites that
 are site-months, <code>fp_group</code> lets the false-positive rate of a species
 differ among physical sites, and <code>random_fp</code> among months of the same
 site as well.</p>
+<p><code>random_ver = TRUE</code> adds a random effect on the logit of the verified
+detection probability for each site and species,
+\(w_{is} \sim N(0, \sigma_w)\), with one standard deviation shared by
+the species and the half-Normal prior of <code>fp_priors(det_site_sd = )</code>. It
+lets the reviewer, or a second method such as dip-netting tadpoles, detect
+a species more easily at some sites than at others, which makes the
+verified detections of a site and species more often all or none than a
+single verified detection probability allows; <code>fp_ppc(method = "verified")</code>
+then fails. <code>p_verified</code> is then the verified detection probability at the
+median site. When the verified method samples a life stage present only
+in some occasions (tadpoles in some months), the site effects and
+<code>p_verified</code> also absorb that phenology. In simulations of 16 species at
+12 sites with 6 automated and 6 verified occasions and no false positives
+(50 datasets per scenario), the effect made the verified check pass and
+recovered a standard deviation of 1 or 2 (estimated at 1.00 and 1.89),
+and the occupancy estimates were the same with or without it. A stage
+present in all or in one of the 6 occasions gave the same counts as
+heterogeneity in detection, and <code>p_verified</code> was underestimated (0.24
+against 0.5).</p>
 <p>The species are those of the data (<code>fp_data(species = )</code>), and a species
 is never assumed to be absent from the list: there is no data
 augmentation for species never detected.</p>
@@ -255,7 +282,8 @@ of each species carry its name in brackets: <code>occ_*[species]</code>,
 adds <code>sd_verified_(Intercept)</code>, <code>verified_(Intercept)[species]</code> and
 <code>p_verified[species]</code>. The standard deviations of the random effects on
 the false-positive rate are <code>sd_fp_group</code> (<code>fp_group</code>) and <code>sd_fp_site</code>
-(<code>random_fp</code>).</p>
+(<code>random_fp</code>), and that of the effect on the verified detection is
+<code>sd_verified_site</code> (<code>random_ver</code>).</p>
 <p><strong>Time and threads.</strong> Each gradient evaluates the likelihood of every
 pair of site and species, so its cost grows with the number of species.
 The likelihood of each chain is summed
@@ -282,12 +310,12 @@ way. See <code><a href="../articles/multispecies.html">vignette("multispecies", 
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Parametrization (4 species at 60 sites): centered = FALSE, centered_occ = FALSE; see ?fp_occu_ms.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Running MCMC with 2 parallel chains, with 1 thread(s) per chain...</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Chain 1 finished in 100.3 seconds.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Chain 2 finished in 106.0 seconds.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Chain 1 finished in 132.7 seconds.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Chain 2 finished in 141.2 seconds.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Both chains finished successfully.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Mean chain execution time: 103.1 seconds.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Total execution time: 106.1 seconds.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Mean chain execution time: 137.0 seconds.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Total execution time: 141.3 seconds.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Largest R-hat is 1.013 (&gt; 1.01); run longer chains.</span>
 <span class="r-in"><span><span class="va">m</span></span></span>

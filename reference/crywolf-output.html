@@ -218,6 +218,10 @@ slopes of each species are <code>det_&lt;term&gt;[species]</code> and <code>fp_&
 with standard deviations <code>sd_det_&lt;term&gt;</code> and <code>sd_fp_&lt;term&gt;</code>, and the
 verified method of each species is <code>verified_(Intercept)[species]</code> and
 <code>p_verified[species]</code>, with standard deviation <code>sd_verified_(Intercept)</code>.
+The standard deviations of its random effects are <code>sd_fp_group</code>
+(<code>fp_group</code>), <code>sd_fp_site</code> (<code>random_fp</code>) and <code>sd_verified_site</code>
+(<code>random_ver</code>, on the logit of the verified detection probability, which
+<code>p_verified</code> then gives at the median site).
 It has no <code>p10_bar</code>.
 <code>log_lik[i]</code> is the log-likelihood of unit <code>i</code>, site
 <code>(i - 1) %/% nspecies + 1</code> and species <code>(i - 1) %% nspecies + 1</code>.</p>
@@ -305,12 +309,12 @@ their field names and raw Stan names are implementation details.</p>
 <span class="r-in"><span>               threads_per_chain <span class="op">=</span> <span class="fl">1</span>, refresh <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Running MCMC with 2 parallel chains, with 1 thread(s) per chain...</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Chain 2 finished in 2.2 seconds.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Chain 1 finished in 2.7 seconds.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Chain 2 finished in 3.4 seconds.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Chain 1 finished in 4.1 seconds.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Both chains finished successfully.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Mean chain execution time: 2.4 seconds.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Total execution time: 2.8 seconds.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Mean chain execution time: 3.7 seconds.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Total execution time: 4.2 seconds.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Largest R-hat is 1.012 (&gt; 1.01); run longer chains.</span>
 <span class="r-in"><span><span class="co"># readable coefficient names, shared by coef(), summary() and the draws</span></span></span>

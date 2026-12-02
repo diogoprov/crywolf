@@ -2,6 +2,22 @@
 
 ## crywolf (development version)
 
+- `fp_occu_ms(random_ver = TRUE)` adds a random effect on the logit of
+  the verified detection probability for each site and species, with one
+  standard deviation shared by the species (`sd_verified_site`, with the
+  prior of `fp_priors(det_site_sd = )`). It is for verified detections
+  of a site and species that are more often all or none than one
+  detection probability allows, which makes
+  `fp_ppc(method = "verified")` fail.
+  [`fp_ppc()`](https://provetelab.org/crywolf/reference/fp_ppc.md),
+  [`fp_sites()`](https://provetelab.org/crywolf/reference/fp_sites.md),
+  [`fp_richness()`](https://provetelab.org/crywolf/reference/fp_richness.md),
+  [`fp_state_draws()`](https://provetelab.org/crywolf/reference/fp_state_draws.md)
+  and [`simulate()`](https://rdrr.io/r/stats/simulate.html) include the
+  effect, and
+  [`simulate_fp_ms()`](https://provetelab.org/crywolf/reference/simulate_fp_ms.md)
+  gains `sd_ver_site` to simulate it.
+
 - [`vignette("multispecies")`](https://provetelab.org/crywolf/articles/multispecies.md)
   has a section on passing the state draws of
   [`fp_state_draws()`](https://provetelab.org/crywolf/reference/fp_state_draws.md)

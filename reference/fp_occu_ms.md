@@ -203,10 +203,18 @@ detection probability allows; `fp_ppc(method = "verified")` then fails.
 site. When the verified method samples a life stage present only in some
 occasions (tadpoles in some months), the site effects and `p_verified`
 also absorb that phenology. In simulations of 16 species at 12 sites
-with 6 automated and 6 verified occasions and no false positives (50
-datasets per scenario), the effect made the verified check pass and
-recovered a standard deviation of 1 or 2 (estimated at 1.00 and 1.89),
-and the occupancy estimates were the same with or without it. A stage
+with 6 automated and 6 verified occasions (50 datasets per scenario, no
+false positives), the effect made the verified check pass and recovered
+a standard deviation of 1 or 2 (estimated at 1.00 and 1.89). With false
+positives (p10 = 0.05) and covariates on occupancy and detection (20
+datasets per scenario), a standard deviation of 1 was estimated at 1.00.
+Without the effect, the verified check failed in 90% of these datasets
+and the false-positive rate was overestimated by 0.016; with it, the
+check never failed. With 2 verified occasions per site, the standard
+deviation was poorly identified (90% interval 0.23 to 1.54 on average),
+and the check rarely detected the heterogeneity. One effect per site
+shared by the species was absorbed by the effect per site and species
+(estimated at 0.94). The occupancy estimates changed little. A stage
 present in all or in one of the 6 occasions gave the same counts as
 heterogeneity in detection, and `p_verified` was underestimated (0.24
 against 0.5).
@@ -260,12 +268,12 @@ m <- fp_occu_ms(s$data, occ = ~ x, det = ~ bio, random_recorder = FALSE,
 #> Parametrization (4 species at 60 sites): centered = FALSE, centered_occ = FALSE; see ?fp_occu_ms.
 #> Running MCMC with 2 parallel chains, with 1 thread(s) per chain...
 #> 
-#> Chain 1 finished in 161.8 seconds.
-#> Chain 2 finished in 174.6 seconds.
+#> Chain 1 finished in 131.7 seconds.
+#> Chain 2 finished in 142.2 seconds.
 #> 
 #> Both chains finished successfully.
-#> Mean chain execution time: 168.2 seconds.
-#> Total execution time: 174.7 seconds.
+#> Mean chain execution time: 136.9 seconds.
+#> Total execution time: 142.3 seconds.
 #> 
 #> Warning: Largest R-hat is 1.013 (> 1.01); run longer chains.
 m

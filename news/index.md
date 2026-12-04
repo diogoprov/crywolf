@@ -16,7 +16,11 @@
   and [`simulate()`](https://rdrr.io/r/stats/simulate.html) include the
   effect, and
   [`simulate_fp_ms()`](https://provetelab.org/crywolf/reference/simulate_fp_ms.md)
-  gains `sd_ver_site` to simulate it.
+  gains `sd_ver_site` to simulate it. In simulations with false
+  positives and covariates, the effect recovered its standard deviation
+  and made the verified check pass; with 2 verified occasions per site,
+  the standard deviation was poorly identified
+  (`dev/verified-site-re/README.md`).
 
 - [`vignette("multispecies")`](https://provetelab.org/crywolf/articles/multispecies.md)
   has a section on passing the state draws of

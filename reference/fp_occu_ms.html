@@ -261,13 +261,20 @@ then fails. <code>p_verified</code> is then the verified detection probability a
 median site. When the verified method samples a life stage present only
 in some occasions (tadpoles in some months), the site effects and
 <code>p_verified</code> also absorb that phenology. In simulations of 16 species at
-12 sites with 6 automated and 6 verified occasions and no false positives
-(50 datasets per scenario), the effect made the verified check pass and
-recovered a standard deviation of 1 or 2 (estimated at 1.00 and 1.89),
-and the occupancy estimates were the same with or without it. A stage
-present in all or in one of the 6 occasions gave the same counts as
-heterogeneity in detection, and <code>p_verified</code> was underestimated (0.24
-against 0.5).</p>
+12 sites with 6 automated and 6 verified occasions (50 datasets per
+scenario, no false positives), the effect made the verified check pass and
+recovered a standard deviation of 1 or 2 (estimated at 1.00 and 1.89). With
+false positives (p10 = 0.05) and covariates on occupancy and detection (20
+datasets per scenario), a standard deviation of 1 was estimated at 1.00.
+Without the effect, the verified check failed in 90% of these datasets and
+the false-positive rate was overestimated by 0.016; with it, the check
+never failed. With 2 verified occasions per site, the standard deviation
+was poorly identified (90% interval 0.23 to 1.54 on average), and the
+check rarely detected the heterogeneity. One effect per site shared by the
+species was absorbed by the effect per site and species (estimated at
+0.94). The occupancy estimates changed little. A stage present in all or
+in one of the 6 occasions gave the same counts as heterogeneity in
+detection, and <code>p_verified</code> was underestimated (0.24 against 0.5).</p>
 <p>The species are those of the data (<code>fp_data(species = )</code>), and a species
 is never assumed to be absent from the list: there is no data
 augmentation for species never detected.</p>
@@ -310,12 +317,12 @@ way. See <code><a href="../articles/multispecies.html">vignette("multispecies", 
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Parametrization (4 species at 60 sites): centered = FALSE, centered_occ = FALSE; see ?fp_occu_ms.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Running MCMC with 2 parallel chains, with 1 thread(s) per chain...</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Chain 1 finished in 161.8 seconds.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Chain 2 finished in 174.6 seconds.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Chain 1 finished in 131.7 seconds.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Chain 2 finished in 142.2 seconds.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Both chains finished successfully.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Mean chain execution time: 168.2 seconds.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Total execution time: 174.7 seconds.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Mean chain execution time: 136.9 seconds.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Total execution time: 142.3 seconds.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Largest R-hat is 1.013 (&gt; 1.01); run longer chains.</span>
 <span class="r-in"><span><span class="va">m</span></span></span>

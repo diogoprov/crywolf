@@ -824,6 +824,13 @@ opções do `fp_occu_ms()` e do `fp_occu_dyn()` entram) e medir o custo num
 protótipo em `dev/`, porque os dois modelos já são os mais caros do pacote.
 Implementação só depois dessa decisão.
 
+**Escopo aprovado em 03/12/2026** (`dev/proposal-ms-dyn.md`): função nova
+`fp_occu_ms_dyn()`; `psi1`, `col` e `ext` com todos os coeficientes por
+espécie, hierárquicos e sem LKJ; observação igual à do `fp_occu_ms()`; sem
+`markov` e `random_det`. Próximo passo: protótipo em `dev/ms-dyn/`, com o
+desenho pequeno no Mac e o da curiango na AWS depois de o custo ser aprovado.
+Continua se o desenho pequeno custar até 2× o `fp_occu_ms()` equivalente.
+
 ## 2.3.0 (preparada em 19/11/2026)
 
 Multiespécies estável (#46), `fp_occu_mc()` multiespécies (#48), correções do

@@ -8,6 +8,8 @@
 //   z_ist1 ~ Bernoulli(psi1_s),  z_ist ~ Bernoulli(z_is,t-1 (1 - eps_s) + (1 - z_is,t-1) gam_s)
 //   logit(psi1_s) = mu_psi1 + sigma_psi1 zp_s, logit(gam_s) = mu_col + sigma_col zc_s,
 //   logit(eps_s)  = mu_ext + sigma_ext ze_s,   zp, zc, ze ~ Normal(0, 1)
+// (non-centred; with centered_occ = 1, zp, zc and ze are the logits
+// themselves, drawn from Normal(mu, sigma), the centred parametrisation)
 //
 // The data are those of fp_occu_ms.stan with each site-season as a site:
 // units are numbered ((site - 1) * nseason + season - 1) * nspecies + species,
@@ -144,7 +146,7 @@ data {
   real<lower=0> recorder_sd;                 // half-Normal(0, recorder_sd) on sigma_u
   real<lower=0> species_sd;                  // half-Normal(0, species_sd) on the sds among species
   int<lower=0, upper=1> centered;            // parametrization of alpha_sp, gap_sp, u and the species slopes
-  int<lower=0, upper=1> centered_occ;        // parametrization of beta_sp
+  int<lower=0, upper=1> centered_occ;        // parametrization of logit psi1, col and ext of the species
   int<lower=0, upper=1> by_det;              // detection slopes by species
   int<lower=0, upper=1> by_fp;               // false-positive slopes by species
   int<lower=0, upper=1> by_ver;              // verified intercept by species
@@ -296,9 +298,10 @@ parameters {
 transformed parameters {
   vector[nrec] u = centered == 1 && estimate_re == 1 ? u_raw : sigma_u * u_raw;
   real gamma0 = alpha[1] - mu_gap;
-  vector[nspecies] lpsi1 = mu_psi1 + sigma_psi1 * zp;
-  vector[nspecies] lcol = mu_col + sigma_col * zc;
-  vector[nspecies] lext = mu_ext + sigma_ext * ze;
+  // with centered_occ = 1, zp, zc and ze hold the species values themselves
+  vector[nspecies] lpsi1 = centered_occ == 1 ? zp : mu_psi1 + sigma_psi1 * zp;
+  vector[nspecies] lcol = centered_occ == 1 ? zc : mu_col + sigma_col * zc;
+  vector[nspecies] lext = centered_occ == 1 ? ze : mu_ext + sigma_ext * ze;
   vector[nspecies] alpha_sp = centered == 1 ? za : alpha[1] + sigma_alpha * za;
   vector[nspecies] gap_sp = centered == 1 ? exp(zg) : mu_gap * exp(sigma_gap * zg);
   // deviations of the species from the community slopes and verified
@@ -324,9 +327,15 @@ model {
   sigma_psi1     ~ normal(0, species_sd);
   sigma_col      ~ normal(0, species_sd);
   sigma_ext      ~ normal(0, species_sd);
-  zp             ~ std_normal();
-  zc             ~ std_normal();
-  ze             ~ std_normal();
+  if (centered_occ == 1) {
+    zp ~ normal(mu_psi1, sigma_psi1);
+    zc ~ normal(mu_col, sigma_col);
+    ze ~ normal(mu_ext, sigma_ext);
+  } else {
+    zp ~ std_normal();
+    zc ~ std_normal();
+    ze ~ std_normal();
+  }
   alpha[1]       ~ normal(0, prior_sd_int);
   if (Kalpha > 1) alpha[2:Kalpha] ~ normal(0, prior_sd_slope);
   sigma_alpha    ~ normal(0, species_sd);

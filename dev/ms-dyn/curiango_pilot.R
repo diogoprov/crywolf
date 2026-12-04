@@ -21,7 +21,11 @@ pkgload::load_all(".", quiet = TRUE)
 # ============================================================================
 smoke <- nzchar(Sys.getenv("SMOKE"))
 nsp <- if (smoke) 3 else 20
-pilot_warmup <- if (smoke) 30 else 150      # short chains: enough to adapt step size roughly
+# centred parametrisation of the species-level parameters (observation and
+# psi1, col, ext): TRUE for the second pilot (04/12/2026); the first pilot
+# ran non-centred with 150 warmup iterations (curiango_pilot.rds)
+centered <- TRUE
+pilot_warmup <- if (smoke) 30 else if (centered) 300 else 150   # 300: room to adapt the metric
 pilot_sampling <- if (smoke) 30 else 100
 full_iters <- 1000                          # warmup and sampling of the projected full fit
 chains <- 4
@@ -30,7 +34,8 @@ seed <- 51                                  # data and sampler seed
 truth_comm <- list(mu_psi1 = 0, sigma_psi1 = 1, mu_col = -1.5, sigma_col = 0.7,
                    mu_ext = -1.5, sigma_ext = 0.7, alpha = 0.4, sigma_alpha = 0.7,
                    mu_gap = 3, sigma_gap = 0.3, r11 = 0.8)
-out_file <- if (smoke) file.path(tempdir(), "curiango_pilot.rds") else "dev/ms-dyn/curiango_pilot.rds"
+out_name <- if (centered) "curiango_pilot_centered.rds" else "curiango_pilot.rds"
+out_file <- if (smoke) file.path(tempdir(), out_name) else file.path("dev/ms-dyn", out_name)
 stamp <- function() format(Sys.time(), "%Y-%m-%d %H:%M:%S %Z", tz = "America/Campo_Grande")
 
 # 1. Design from curiango ----
@@ -96,7 +101,8 @@ sites <- data.frame(site = key(ss$i, ss$t))
 d <- suppressWarnings(fp_data(auto, sites, verified, species = "species"))
 stopifnot(identical(as.character(d$sites$site), sites$site))
 sd <- .build_ms_stan_data(d, occ = ~ 1, det = ~ 1, fp = ~ 1, random_recorder = FALSE,
-                          priors = fp_priors())$stan_data
+                          priors = fp_priors(), centered = centered,
+                          centered_occ = centered)$stan_data
 sd <- modifyList(sd, list(nseason = nseason, nsite_phys = nsite,
                           grainsize = .grainsize(nsite, threads_per_chain)))
 cat(stamp(), "🐸 simulated:", nsp, "species;", sum(auto$y), "automated detections;",
@@ -135,5 +141,6 @@ saveRDS(list(secs = secs, sec_step = sec_step, steps_iter = steps_iter, warm_rat
              times = times, n_auto = sum(obs$n_auto), n_ver = sum(obs$n_ver), nunit = sd$nunit,
              settings = list(nsp = nsp, nsite = nsite, nseason = nseason,
                              pilot_warmup = pilot_warmup, pilot_sampling = pilot_sampling,
-                             threads_per_chain = threads_per_chain, seed = seed)), out_file)
+                             threads_per_chain = threads_per_chain, seed = seed,
+                             centered = centered)), out_file)
 cat(stamp(), "💾 saved", out_file, "\n")

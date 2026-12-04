@@ -92,6 +92,7 @@ one_rep <- function(seed) {
   sd <- .build_ms_stan_data(d, occ = ~ 1, det = ~ 1, fp = ~ 1, random_recorder = FALSE,
                             priors = fp_priors())$stan_data
   sd <- modifyList(sd, list(nseason = nseason, nsite_phys = nsite, grainsize = .grainsize(nsite)))
+  stopifnot(sd$centered_occ == 0)            # species values below are mu + sigma * z
 
   # what the data hold for each species: occupied site-seasons (true),
   # automated detections that are true or false, verified detections

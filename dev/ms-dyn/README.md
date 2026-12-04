@@ -19,7 +19,7 @@ Nothing here is exported or tested by the package; `dev/` is in `.Rbuildignore`.
 | `run-cost-small.sh` | Runs `cost_small.R` on the Mac after the random_ver grid, with `caffeinate -w`. Log: `cost_small.log`. |
 | `grainsize_test.R` | Gradient cost of both models with grainsize 1 and with a single slice (historical: ran before PR #83 and no longer matches the models). |
 | `rare_species.R` | Recovery of two rare species (6 replicates). Writes `rare_species/` and `rare_species.rds`; log `rare_species.log`. |
-| `curiango_pilot.R` | Short-chain pilot of 20 simulated species on the design of `curiango`, projecting the time of a full fit. Writes `curiango_pilot.rds`; log `curiango_pilot.log`. |
+| `curiango_pilot.R` | Short-chain pilot of 20 simulated species on the design of `curiango`, projecting the time of a full fit. Setting `centered`: `FALSE` wrote `curiango_pilot.rds` (log `curiango_pilot.log`), `TRUE` writes `curiango_pilot_centered.rds` (log `curiango_pilot_centered.log`). |
 
 ## Equivalence (03/12/2026)
 
@@ -146,6 +146,30 @@ Two causes are likely and neither has been tested:
   identified, the case where the non-centred parameterisation (the default
   of `.build_ms_stan_data()`, and fixed for `zp`, `zc`, `ze` in the
   prototype) gives a hard geometry and the centred one is usually better.
+
+### Centred pilot (04/12/2026)
+
+The prototype now takes `centered_occ` for `psi1`, `col` and `ext`: with 1,
+`zp`, `zc` and `ze` are the species logits, drawn from `Normal(mu, sigma)`
+(the equivalence checks, run non-centred, still pass). Second pilot, same
+data and seed, with `centered = centered_occ = TRUE` and 300 + 100 iterations:
+
+| Pilot | Wall time | ms per leapfrog step (sampling) | Steps per sampling iteration | Max treedepth | Divergences |
+|---|---|---|---|---|---|
+| non-centred, 150 + 100 | 42.8 min | 12.6 | 812 | 10 (44% of iterations) | 0 |
+| centred, 300 + 100 | 23.5 min | 10.9 | 28 | 5 | 0 |
+
+With the centred parametrisation the sampler takes about 30 times fewer
+steps per iteration; the 100 sampling iterations took 23-44 s per chain.
+Almost all of the pilot's time is warmup (1,228-1,386 s per chain), and
+most of it is likely spent in the first iterations, before the step size
+and metric adapt. The script's projection for 1000 + 1000, 1.3 h per chain,
+charges every warmup iteration the pilot's average warmup cost, so it is an
+upper bound. If the warmup cost after the first 300 iterations falls to
+that of sampling (my inference, not measured), a full fit would take about
+30 min per chain (8 cores). Either way a full fit stays under 2 h on the
+Mac. The pilot's 100 draws per chain are too few to judge convergence or
+recovery.
 
 ## Run
 

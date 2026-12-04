@@ -1,0 +1,14 @@
+Fri Dec  4 00:33:53 -04 2026: start
+2026-12-04 00:33:55 -04 🐸 simulated: 12 species x 80 sites x 5 seasons; 10059 automated detections
+2026-12-04 00:43:12 -04 ⏱️ ms_dyn 9.2 min; max R-hat 1.011 ; min ESS bulk 723 ; divergences 0 
+2026-12-04 02:05:48 -04 ⏱️ ms 82.3 min; max R-hat 1.004 ; min ESS bulk 1086 ; divergences 0 
+2026-12-04 02:05:48 -04 📏 time ratio ms_dyn / ms: 0.11 ✅ within the 2x criterion 
+       param truth   mean     q5    q95
+1    mu_psi1   0.0  0.302 -0.250  0.844
+2 sigma_psi1   1.0  1.126  0.770  1.603
+3     mu_col  -1.5 -1.606 -1.979 -1.226
+4  sigma_col   0.7  0.722  0.479  1.070
+5     mu_ext  -1.5 -1.430 -1.784 -1.088
+6  sigma_ext   0.7  0.708  0.470  1.021
+2026-12-04 02:05:48 -04 💾 saved dev/ms-dyn/cost_small.rds 
+Fri Dec  4 02:05:48 -04 2026: R exited with status 0

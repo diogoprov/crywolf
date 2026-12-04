@@ -53,13 +53,20 @@
 #' median site. When the verified method samples a life stage present only
 #' in some occasions (tadpoles in some months), the site effects and
 #' `p_verified` also absorb that phenology. In simulations of 16 species at
-#' 12 sites with 6 automated and 6 verified occasions and no false positives
-#' (50 datasets per scenario), the effect made the verified check pass and
-#' recovered a standard deviation of 1 or 2 (estimated at 1.00 and 1.89),
-#' and the occupancy estimates were the same with or without it. A stage
-#' present in all or in one of the 6 occasions gave the same counts as
-#' heterogeneity in detection, and `p_verified` was underestimated (0.24
-#' against 0.5).
+#' 12 sites with 6 automated and 6 verified occasions (50 datasets per
+#' scenario, no false positives), the effect made the verified check pass and
+#' recovered a standard deviation of 1 or 2 (estimated at 1.00 and 1.89). With
+#' false positives (p10 = 0.05) and covariates on occupancy and detection (20
+#' datasets per scenario), a standard deviation of 1 was estimated at 1.00.
+#' Without the effect, the verified check failed in 90% of these datasets and
+#' the false-positive rate was overestimated by 0.016; with it, the check
+#' never failed. With 2 verified occasions per site, the standard deviation
+#' was poorly identified (90% interval 0.23 to 1.54 on average), and the
+#' check rarely detected the heterogeneity. One effect per site shared by the
+#' species was absorbed by the effect per site and species (estimated at
+#' 0.94). The occupancy estimates changed little. A stage present in all or
+#' in one of the 6 occasions gave the same counts as heterogeneity in
+#' detection, and `p_verified` was underestimated (0.24 against 0.5).
 #'
 #' The species are those of the data (`fp_data(species = )`), and a species
 #' is never assumed to be absent from the list: there is no data

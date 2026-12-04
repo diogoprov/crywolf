@@ -183,9 +183,54 @@ the verified intercept.
 
 The multispecies results agree with the single-species grid, with one
 difference: the SD shared by the species is well identified at the size of
-the Bocaina data. Not tested: false positives, covariates on psi or on
+the Bocaina data. Not tested here: false positives, covariates on psi or on
 detection, fewer verified occasions, and an effect per site shared by the
-species (in place of one per site x species cell).
+species (in place of one per site x species cell); see the package grid
+below.
+
+## Package grid (04/12/2026)
+
+`package_ms.R` fits `fp_occu_ms(random_ver = FALSE)` ("base") and
+`fp_occu_ms(random_ver = TRUE)` to data from `simulate_fp_ms()`: 16 species
+x 12 sites, 6 automated occasions, verified occasions at every site, false
+positives (community p10 = 0.05), occupancy `~ x` (slope -0.5) and true
+detection `~ bio` (slope 0.5), r11 = 0.5, no recorder effect. Scenarios:
+`unit0` and `unit1` (SD of the effect per site x species 0 or 1, 6 verified
+occasions), `unit1_nver2` (SD 1, 2 verified occasions), and `site1` (one
+effect per site shared by the species, SD 1, fitted with the per-unit
+effect). 20 datasets per scenario, 4 chains of 1000 + 1000. 160 fits in 56
+min on 10 workers (median 2.7 to 4.8 min per fit); results in
+`package_ms.rds` (`summarise_package_ms.R`).
+
+| Scenario | Model | Converged | SD of the effect: mean (mean 90% interval), coverage | Verified PPC p < 0.05 | Bias of p10 | Bias of occupancy intercepts (logit), coverage |
+|---|---|---|---|---|---|---|
+| SD 0 | base | 100% | | 0% | 0.001 | 0.04, 0.88 |
+| SD 0 | effect | 100% | 0.25 (0.03–0.51) | 0% | 0.000 | 0.05, 0.87 |
+| SD 1 | base | 100% | | 90% | 0.016 | -0.15, 0.88 |
+| SD 1 | effect | 100% | 1.00 (0.71–1.30), 0.90 | 0% | 0.003 | -0.05, 0.91 |
+| SD 1, 2 verified | base | 100% | | 5% | 0.013 | -0.05, 0.88 |
+| SD 1, 2 verified | effect | 95% | 0.87 (0.23–1.54), 0.90 | 0% | 0.006 | 0.02, 0.87 |
+| Shared by site | base | 100% | | 70% | 0.019 | -0.06, 0.87 |
+| Shared by site | effect | 100% | 0.94 (0.64–1.25) | 0% | 0.005 | 0.04, 0.85 |
+
+Converged: R-hat at most 1.02 and no divergence. The one fit that failed
+had R-hat 1.023 and no divergence. The automated PPC failed in 0–5% of
+the fits in every row. Biases of the occupancy and detection slopes were at
+most 0.055 in absolute value in every row.
+
+- **False positives and covariates.** With SD 1, the effect was recovered as
+  well as without false positives (1.00, coverage 0.90). Ignoring it made the
+  verified check fail in 90% of the datasets and inflated p10 by 0.016
+  (truth 0.05): the base model reads the cells where the verified method
+  missed the species as false positives.
+- **Two verified occasions.** The SD was poorly identified (interval 0.23 to
+  1.54), and the base check failed in only 5% of the datasets: with two
+  occasions per site, all-or-none patterns are common even without
+  heterogeneity. The effect did no harm.
+- **Effect shared by site.** The per-unit effect absorbed it (0.94) and the
+  check passed. A separate per-site term is not needed for this.
+- **No heterogeneity.** The SD stayed near 0 (0.25, interval from 0.03) and
+  nothing else changed; the fit was about 25% slower.
 
 ## Run
 
@@ -196,6 +241,8 @@ sh dev/verified-site-re/run-grid.sh     # about 10 min; resumes where it stopped
 Rscript dev/verified-site-re/grid_summary.R
 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 \
   REPS=50 Rscript dev/verified-site-re/pilot_ms.R   # about 15 min
+sh dev/verified-site-re/run-package-ms.sh            # at 01:00; START=now to start now (about 1 h)
+Rscript dev/verified-site-re/summarise_package_ms.R
 ```
 
 `grid.R` uses `mclapply()` with prescheduled workers. With one forked process

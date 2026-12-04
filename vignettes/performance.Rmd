@@ -117,5 +117,6 @@ detect.
 * **Longer warm-up or a higher `adapt_delta`** with `random_fp = TRUE` took
   longer without a clear gain: 2 and 3 of 20 fits had an R-hat above 1.01,
   against 3 of 20 with the defaults.
-* Earlier: a larger `grainsize` for `reduce_sum()` (no gain), and moving
-  the computation to another language (the time is spent inside CmdStan).
+* Earlier: a larger `grainsize` for `reduce_sum()` without site effects
+  (no gain), and moving the computation to another language (the time is
+  spent inside CmdStan).

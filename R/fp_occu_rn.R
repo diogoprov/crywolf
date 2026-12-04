@@ -149,6 +149,7 @@ fp_occu_rn <- function(data, occ = ~ 1, det = ~ 1, fp = ~ 1,
   sd$estimate_abund_re <- as.integer(random_abund)
   sd$abund_site_sd <- if (is.null(priors$abund_site_sd)) 1 else priors$abund_site_sd
   sd$prior_only <- as.integer(prior_only)
+  sd$grainsize <- .grainsize(sd$nsite, cores$threads_per_chain)
   # fields of fp_occu.stan that this program does not declare
   sd[c("fp_by_row", "Xfp2", "Xfp3")] <- NULL
   sd_list$stan_data <- sd

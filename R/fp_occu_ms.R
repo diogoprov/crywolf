@@ -202,6 +202,7 @@ fp_occu_ms <- function(data, occ = ~ 1, det = ~ 1, fp = ~ 1,
                                  by_species = by_species,
                                  random_fp = random_fp, fp_group = fp_group,
                                  random_ver = random_ver)
+  sd_list$stan_data$grainsize <- .grainsize(sd_list$stan_data$nunit, threads_per_chain)
   if (is.null(refresh)) {
     refresh <- if (interactive()) max(1, round((iter_warmup + iter_sampling) / 10)) else 0
   }

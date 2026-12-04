@@ -337,6 +337,7 @@ fp_occu <- function(data, occ = ~ 1, det = ~ 1, fp = ~ 1,
   }
   .check_flag(prior_only, "prior_only")
   sd_list$stan_data$prior_only <- as.integer(prior_only)
+  sd_list$stan_data$grainsize <- .grainsize(sd_list$stan_data$nsite, threads_per_chain)
   fit <- run_sampler(data = sd_list$stan_data, chains = chains,
                      parallel_chains = parallel_chains,
                      threads_per_chain = threads_per_chain,
@@ -390,6 +391,17 @@ fp_occu <- function(data, occ = ~ 1, det = ~ 1, fp = ~ 1,
     parallel_chains <- max(1L, min(parallel_chains, 2L %/% threads_per_chain))
   }
   list(threads_per_chain = threads_per_chain, parallel_chains = parallel_chains)
+}
+
+#' sites (units in fp_occu_ms()) per slice of reduce_sum(): two slices per
+#' thread. Each slice copies the site-length parameter vectors it shares, so
+#' grainsize 1 made the cost of a gradient grow with the square of the number
+#' of sites (16 times the single-slice cost with 4,800 units, in
+#' dev/profile/benchmark-grainsize.R); one slice per thread was fastest, and
+#' two leave room for slices of unequal cost.
+#' @noRd
+.grainsize <- function(n, threads = 1L) {
+  as.integer(max(1, ceiling(n / (2 * threads))))
 }
 
 #' a name for CmdStan's output files that no other fit in any session shares,
@@ -798,7 +810,9 @@ print.fp_priors <- function(x, ...) {
     fp_site_sd = if (is.null(priors$fp_site_sd)) 1 else priors$fp_site_sd,
     estimate_det_re = as.integer(isTRUE(random_det)),
     det_site_sd = if (is.null(priors$det_site_sd)) 1 else priors$det_site_sd,
-    prior_only = 0L
+    prior_only = 0L,
+    # one thread; the fitting functions set it from threads_per_chain
+    grainsize = .grainsize(nsite)
   )
   design <- list(occ = d_occ, det = d_det, fp = d_fp, ver = d_ver,
                  occ_names = colnames(d_occ$X), det_names = colnames(d_det$X),

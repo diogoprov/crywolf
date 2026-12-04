@@ -89,6 +89,10 @@ are added to its linear predictor; with the option off, `e_raw` and
 detection, with `sigma_det[1] * d_raw` added to the logit of $p_{11}$. The
 likelihood receives the site effects that are off as a data vector of
 zeros (`zero_site`), so that `reduce_sum()` does not differentiate them.
+Each slice of `reduce_sum()` copies the site effects that are on, so these
+calls take slices of `grainsize` sites, two per thread (set by `fp_occu()`
+from `threads_per_chain`). With slices of one site, the copies made the cost
+of a gradient grow with the square of the number of sites.
 
 The false-positive intercept is not a parameter of its own:
 `gamma0 = alpha[1] - fp_gap`, with `fp_gap` constrained to be positive.

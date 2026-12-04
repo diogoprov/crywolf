@@ -165,6 +165,7 @@ object as <code>m$stan_data</code>. The data block declares it:</p>
   int&lt;lower=0, upper=1&gt; estimate_det_re;     // site random effect on logit(p11)
   real&lt;lower=0&gt; det_site_sd;                 // half-Normal(0, det_site_sd) on sigma_det
   int&lt;lower=0, upper=1&gt; prior_only;          // 1: sample from the priors alone
+  int&lt;lower=1&gt; grainsize;                    // sites per reduce_sum() slice (set from the threads in R)
 }</code></pre>
 <p>The occupancy design <code>X</code>, the detection design
 <code>Z</code>, and the false-positive design <code>Xfp</code> are model
@@ -231,7 +232,12 @@ the same for true detection, with <code>sigma_det[1] * d_raw</code>
 added to the logit of <span class="math inline">p_{11}</span>. The
 likelihood receives the site effects that are off as a data vector of
 zeros (<code>zero_site</code>), so that <code>reduce_sum()</code> does
-not differentiate them.</p>
+not differentiate them. Each slice of <code>reduce_sum()</code> copies
+the site effects that are on, so these calls take slices of
+<code>grainsize</code> sites, two per thread (set by
+<code><a href="../reference/fp_occu.html">fp_occu()</a></code> from <code>threads_per_chain</code>). With slices
+of one site, the copies made the cost of a gradient grow with the square
+of the number of sites.</p>
 <p>The false-positive intercept is not a parameter of its own:
 <code>gamma0 = alpha[1] - fp_gap</code>, with <code>fp_gap</code>
 constrained to be positive. Because column 1 of <code>Z</code> is the
@@ -400,21 +406,22 @@ of physical cores.</p>
     // The four calls differ only in the site effects on the false-positive
     // and true-detection rates: parameters when estimated, otherwise the data
     // vector zero_site, which reduce_sum() neither copies nor differentiates
-    // for each slice.
+    // for each slice. Only the calls with parameters take slices of
+    // grainsize sites; the last keeps slices of one site.
     if (estimate_fp_re == 1 &amp;&amp; estimate_det_re == 1) {
       vector[nsite] e_fp = sigma_fp[1] * e_raw;
       vector[nsite] d_det = sigma_det[1] * d_raw;
-      target += reduce_sum(partial_loglik, site_index, 1, beta, alpha, gamma0, gamma_fp,
+      target += reduce_sum(partial_loglik, site_index, grainsize, beta, alpha, gamma0, gamma_fp,
                            e_fp, u, d_det, delta0, delta_s, design, automated, verified,
                            confirmed, options);
     } else if (estimate_fp_re == 1) {
       vector[nsite] e_fp = sigma_fp[1] * e_raw;
-      target += reduce_sum(partial_loglik, site_index, 1, beta, alpha, gamma0, gamma_fp,
+      target += reduce_sum(partial_loglik, site_index, grainsize, beta, alpha, gamma0, gamma_fp,
                            e_fp, u, zero_site, delta0, delta_s, design, automated, verified,
                            confirmed, options);
     } else if (estimate_det_re == 1) {
       vector[nsite] d_det = sigma_det[1] * d_raw;
-      target += reduce_sum(partial_loglik, site_index, 1, beta, alpha, gamma0, gamma_fp,
+      target += reduce_sum(partial_loglik, site_index, grainsize, beta, alpha, gamma0, gamma_fp,
                            zero_site, u, d_det, delta0, delta_s, design, automated, verified,
                            confirmed, options);
     } else {

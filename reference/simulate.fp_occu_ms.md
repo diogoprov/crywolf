@@ -70,31 +70,30 @@ m <- fp_occu_ms(s$data, occ = ~ x, det = ~ bio, random_recorder = FALSE,
 #> Parametrization (4 species at 60 sites): centered = FALSE, centered_occ = FALSE; see ?fp_occu_ms.
 #> Running MCMC with 2 parallel chains, with 1 thread(s) per chain...
 #> 
-#> Chain 1 finished in 131.9 seconds.
-#> Chain 2 finished in 141.5 seconds.
+#> Chain 1 finished in 23.7 seconds.
+#> Chain 2 finished in 25.5 seconds.
 #> 
 #> Both chains finished successfully.
-#> Mean chain execution time: 136.7 seconds.
-#> Total execution time: 141.6 seconds.
+#> Mean chain execution time: 24.6 seconds.
+#> Total execution time: 25.6 seconds.
 #> 
-#> Warning: Largest R-hat is 1.013 (> 1.01); run longer chains.
 new <- simulate(m, nsim = 2, seed = 1)
 new[[1]]$truth$pars
 #>      occ_(Intercept)[sp1]                occ_x[sp1]      det_(Intercept)[sp1] 
-#>               0.440132908              -0.104310404              -0.798581731 
+#>               0.437149600              -0.096903932              -0.799111196 
 #>              det_bio[sp1] verified_(Intercept)[sp1]       fp_(Intercept)[sp1] 
-#>               0.009752225               0.365604973              -3.119346576 
+#>               0.007528058               0.369513546              -3.132966624 
 #>      occ_(Intercept)[sp2]                occ_x[sp2]      det_(Intercept)[sp2] 
-#>              -0.256445254               0.169746561              -0.202209963 
+#>              -0.246220164               0.174904455              -0.207910943 
 #>              det_bio[sp2] verified_(Intercept)[sp2]       fp_(Intercept)[sp2] 
-#>               0.009752225               0.365604973              -2.402080349 
+#>               0.007528058               0.369513546              -2.403050456 
 #>      occ_(Intercept)[sp3]                occ_x[sp3]      det_(Intercept)[sp3] 
-#>              -0.274142055              -0.069720873               0.656982628 
+#>              -0.279519859              -0.073255577               0.658988566 
 #>              det_bio[sp3] verified_(Intercept)[sp3]       fp_(Intercept)[sp3] 
-#>               0.009752225               0.365604973              -1.845296964 
+#>               0.007528058               0.369513546              -1.850198956 
 #>      occ_(Intercept)[sp4]                occ_x[sp4]      det_(Intercept)[sp4] 
-#>              -0.041047102               0.008685685              -0.078655141 
+#>              -0.043882135               0.007850408              -0.081531870 
 #>              det_bio[sp4] verified_(Intercept)[sp4]       fp_(Intercept)[sp4] 
-#>               0.009752225               0.365604973              -5.663891029 
+#>               0.007528058               0.369513546              -5.761926624 
 # }
 ```

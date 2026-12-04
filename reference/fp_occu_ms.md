@@ -268,14 +268,13 @@ m <- fp_occu_ms(s$data, occ = ~ x, det = ~ bio, random_recorder = FALSE,
 #> Parametrization (4 species at 60 sites): centered = FALSE, centered_occ = FALSE; see ?fp_occu_ms.
 #> Running MCMC with 2 parallel chains, with 1 thread(s) per chain...
 #> 
-#> Chain 1 finished in 131.7 seconds.
-#> Chain 2 finished in 142.2 seconds.
+#> Chain 1 finished in 23.4 seconds.
+#> Chain 2 finished in 24.2 seconds.
 #> 
 #> Both chains finished successfully.
-#> Mean chain execution time: 136.9 seconds.
-#> Total execution time: 142.3 seconds.
+#> Mean chain execution time: 23.8 seconds.
+#> Total execution time: 24.3 seconds.
 #> 
-#> Warning: Largest R-hat is 1.013 (> 1.01); run longer chains.
 m
 #> Multispecies Bayesian false-positive occupancy model (multiple-methods design)
 #> 
@@ -284,24 +283,24 @@ m
 #>   false positive:    ~1 (gap by species)   
 #>   data:              4 species at 60 sites, 2400 automated and 276 verified occasions
 #> 
-#>              variable     mean     sd    lower  upper rhat ess_bulk ess_tail
-#>       occ_(Intercept) -0.02792 0.3459 -0.69571  0.715 1.00      990      967
-#>                 occ_x  0.00629 0.2721 -0.56296  0.574 1.00     1044      790
-#>       det_(Intercept) -0.10870 0.3840 -0.91817  0.656 1.00      739      955
-#>               det_bio  0.00975 0.0623 -0.10939  0.134 1.00     2966     1414
-#>  verified_(Intercept)  0.36560 0.1786  0.01120  0.720 1.01     3422     1350
-#>            p_verified  0.58971 0.0429  0.50280  0.673 1.01     3422     1350
-#>               p11_ref  0.47379 0.0908  0.28533  0.658 1.00      739      955
-#>        fp_(Intercept) -2.94096 0.7629 -4.50989 -1.466 1.00      832     1055
-#>                fp_gap  2.83226 0.6600  1.58060  4.279 1.00      885      959
-#>               p10_ref  0.06242 0.0443  0.01088  0.187 1.00      832     1055
-#>    sd_occ_(Intercept)  0.54855 0.3535  0.03238  1.414 1.01      461      341
-#>              sd_occ_x  0.32705 0.3045  0.00911  1.193 1.00      716      868
-#>    sd_det_(Intercept)  0.76610 0.3368  0.32544  1.628 1.00     1065     1239
-#>         sd_log_fp_gap  0.56797 0.3111  0.19801  1.340 1.00      922      956
+#>              variable     mean     sd   lower  upper rhat ess_bulk ess_tail
+#>       occ_(Intercept) -0.04602 0.3571 -0.7928  0.667    1     1210     1210
+#>                 occ_x  0.00386 0.2724 -0.5323  0.555    1     1072      904
+#>       det_(Intercept) -0.10856 0.4014 -0.8936  0.688    1      865     1134
+#>               det_bio  0.00753 0.0645 -0.1213  0.132    1     2833     1279
+#>  verified_(Intercept)  0.36951 0.1775  0.0266  0.717    1     2189     1521
+#>            p_verified  0.59065 0.0426  0.5066  0.672    1     2189     1521
+#>               p11_ref  0.47397 0.0951  0.2904  0.666    1      865     1134
+#>        fp_(Intercept) -2.95978 0.7574 -4.5318 -1.623    1      922     1176
+#>                fp_gap  2.85122 0.6504  1.7147  4.225    1      966     1135
+#>               p10_ref  0.06112 0.0421  0.0106  0.165    1      922     1176
+#>    sd_occ_(Intercept)  0.53905 0.3723  0.0388  1.510    1      543      765
+#>              sd_occ_x  0.32348 0.2994  0.0107  1.132    1      770     1042
+#>    sd_det_(Intercept)  0.78372 0.3367  0.3380  1.654    1     1036     1144
+#>         sd_log_fp_gap  0.57189 0.3095  0.2076  1.398    1     1028     1050
 #> 
 #>   Values of each species in summary().
 #> 
-#>   Sampler: 0 divergent transitions, max R-hat 1.013, min bulk/tail ESS 461/341
+#>   Sampler: 0 divergent transitions, max R-hat 1.006, min bulk/tail ESS 543/765
 # }
 ```

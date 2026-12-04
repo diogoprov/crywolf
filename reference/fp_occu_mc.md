@@ -205,30 +205,30 @@ mc <- fp_occu_mc(versions, occ = ~ x, fp = ~ 1, random_recorder = FALSE,
                  chains = 2, threads_per_chain = 1, seed = 1)
 #> Running MCMC with 2 parallel chains, with 1 thread(s) per chain...
 #> 
-#> Chain 2 finished in 7.9 seconds.
-#> Chain 1 finished in 8.8 seconds.
+#> Chain 2 finished in 6.2 seconds.
+#> Chain 1 finished in 7.0 seconds.
 #> 
 #> Both chains finished successfully.
-#> Mean chain execution time: 8.3 seconds.
-#> Total execution time: 8.9 seconds.
+#> Mean chain execution time: 6.6 seconds.
+#> Total execution time: 7.0 seconds.
 #> 
 #> Running MCMC with 2 parallel chains, with 1 thread(s) per chain...
 #> 
-#> Chain 2 finished in 7.6 seconds.
-#> Chain 1 finished in 7.9 seconds.
+#> Chain 2 finished in 6.1 seconds.
+#> Chain 1 finished in 6.3 seconds.
 #> 
 #> Both chains finished successfully.
-#> Mean chain execution time: 7.7 seconds.
-#> Total execution time: 7.9 seconds.
+#> Mean chain execution time: 6.2 seconds.
+#> Total execution time: 6.4 seconds.
 #> 
 #> Running MCMC with 2 parallel chains, with 1 thread(s) per chain...
 #> 
-#> Chain 1 finished in 8.1 seconds.
-#> Chain 2 finished in 9.0 seconds.
+#> Chain 1 finished in 6.3 seconds.
+#> Chain 2 finished in 7.2 seconds.
 #> 
 #> Both chains finished successfully.
-#> Mean chain execution time: 8.6 seconds.
-#> Total execution time: 9.2 seconds.
+#> Mean chain execution time: 6.8 seconds.
+#> Total execution time: 7.3 seconds.
 #> 
 summary(mc)
 #> Posterior pooled over 3 fits (95% equal-tailed intervals)
@@ -276,69 +276,70 @@ if (requireNamespace("jsonlite", quietly = TRUE) &&
 #> Warning: No verified data: the false-positive rates are identified only by the priors. Treat the estimates with caution.
 #> Running MCMC with 2 parallel chains, with 1 thread(s) per chain...
 #> 
-#> Chain 1 finished in 2.6 seconds.
-#> Chain 2 finished in 2.7 seconds.
+#> Chain 2 finished in 0.9 seconds.
+#> Chain 1 finished in 1.2 seconds.
 #> 
 #> Both chains finished successfully.
-#> Mean chain execution time: 2.7 seconds.
-#> Total execution time: 2.8 seconds.
+#> Mean chain execution time: 1.0 seconds.
+#> Total execution time: 1.2 seconds.
 #> 
-#> Warning: 7 of 2000 (0.0%) transitions ended with a divergence.
+#> Warning: 6 of 2000 (0.0%) transitions ended with a divergence.
 #> See https://mc-stan.org/misc/warnings for details.
-#> Warning: 7 divergent transition(s); consider a higher `adapt_delta`.
+#> Warning: 6 divergent transition(s); consider a higher `adapt_delta`.
+#> Smallest bulk ESS is 359 (< 400).
 #> Warning: No verified data: the false-positive rates are identified only by the priors. Treat the estimates with caution.
 #> Running MCMC with 2 parallel chains, with 1 thread(s) per chain...
 #> 
-#> Chain 1 finished in 5.7 seconds.
-#> Chain 2 finished in 6.2 seconds.
+#> Chain 1 finished in 1.6 seconds.
+#> Chain 2 finished in 1.6 seconds.
 #> 
 #> Both chains finished successfully.
-#> Mean chain execution time: 5.9 seconds.
-#> Total execution time: 6.2 seconds.
+#> Mean chain execution time: 1.6 seconds.
+#> Total execution time: 1.7 seconds.
 #> 
 #> Warning: No verified data: the false-positive rates are identified only by the priors. Treat the estimates with caution.
 #> Running MCMC with 2 parallel chains, with 1 thread(s) per chain...
 #> 
-#> Chain 1 finished in 6.4 seconds.
-#> Chain 2 finished in 6.9 seconds.
+#> Chain 2 finished in 1.7 seconds.
+#> Chain 1 finished in 1.8 seconds.
 #> 
 #> Both chains finished successfully.
-#> Mean chain execution time: 6.7 seconds.
-#> Total execution time: 7.0 seconds.
+#> Mean chain execution time: 1.8 seconds.
+#> Total execution time: 1.9 seconds.
 #> 
 #> Posterior pooled over 3 fits (95% equal-tailed intervals)
 #> 
 #>                  variable   mean     sd    lower upper sd_within sd_between
-#>           occ_(Intercept)  1.477 1.1901 -0.83616 3.868    1.0365    0.58509
-#>           det_(Intercept) -0.290 1.0121 -2.35841 1.192    0.7649    0.66296
-#>                   p11_ref  0.447 0.2100  0.08640 0.767    0.1508    0.14614
-#>        sd_occ_(Intercept)  1.131 0.7498  0.04868 2.739    0.6419    0.38780
-#>  occ_(Intercept)[ela_bic]  2.322 1.3216  0.12848 5.300    1.3200    0.06966
-#>  occ_(Intercept)[lep_fus]  0.663 2.1808 -3.87667 4.455    1.4998    1.58334
-#>  occ_(Intercept)[phy_cuv]  2.327 1.3346  0.14939 5.383    1.3335    0.05989
-#>        sd_det_(Intercept)  1.480 0.9110  0.02616 2.998    0.4602    0.78620
-#>  det_(Intercept)[ela_bic]  0.647 0.1135  0.42890 0.871    0.1133    0.00658
-#>  det_(Intercept)[lep_fus] -3.083 2.7949 -6.74873 1.432    0.8711    2.65550
-#>  det_(Intercept)[phy_cuv]  0.665 0.1082  0.45385 0.875    0.1076    0.01165
-#>          p11_ref[ela_bic]  0.656 0.0255  0.60561 0.705    0.0255    0.00148
-#>          p11_ref[lep_fus]  0.223 0.3090  0.00117 0.807    0.0689    0.30123
-#>          p11_ref[phy_cuv]  0.660 0.0242  0.61155 0.706    0.0241    0.00263
+#>           occ_(Intercept)  1.477 1.2039 -0.82149 3.907    1.0568    0.57699
+#>           det_(Intercept) -0.275 1.0395 -2.45413 1.255    0.8084    0.65355
+#>                   p11_ref  0.451 0.2139  0.07914 0.778    0.1588    0.14337
+#>        sd_occ_(Intercept)  1.105 0.7425  0.04365 2.707    0.6502    0.35885
+#>  occ_(Intercept)[ela_bic]  2.323 1.3498  0.16219 5.378    1.3488    0.05663
+#>  occ_(Intercept)[lep_fus]  0.673 2.1291 -3.62242 4.424    1.5043    1.50677
+#>  occ_(Intercept)[phy_cuv]  2.305 1.3070  0.19470 5.269    1.3043    0.08664
+#>        sd_det_(Intercept)  1.478 0.9221  0.02893 3.013    0.4661    0.79552
+#>  det_(Intercept)[ela_bic]  0.648 0.1066  0.44182 0.859    0.1064    0.00610
+#>  det_(Intercept)[lep_fus] -3.086 2.7550 -6.65205 1.255    0.8356    2.62508
+#>  det_(Intercept)[phy_cuv]  0.668 0.1087  0.46247 0.885    0.1083    0.01017
+#>          p11_ref[ela_bic]  0.656 0.0240  0.60869 0.703    0.0239    0.00140
+#>          p11_ref[lep_fus]  0.222 0.3068  0.00129 0.778    0.0671    0.29935
+#>          p11_ref[phy_cuv]  0.661 0.0243  0.61360 0.708    0.0242    0.00231
 #>  share_between max_rhat min_ess_bulk
-#>        0.24165     1.01         1211
-#>        0.42898     1.00          456
-#>        0.48446     1.00          456
-#>        0.26742     1.00         1160
-#>        0.00278     1.00         1835
-#>        0.52707     1.00         1604
-#>        0.00201     1.00         1736
-#>        0.74476     1.00          493
-#>        0.00337     1.00         2040
-#>        0.90284     1.00          850
-#>        0.01158     1.00         2089
-#>        0.00337     1.00         2040
-#>        0.95029     1.00          850
-#>        0.01176     1.00         2089
+#>        0.22963     1.00         1147
+#>        0.39526     1.01          359
+#>        0.44917     1.01          359
+#>        0.23350     1.01          748
+#>        0.00176     1.00         1482
+#>        0.50081     1.00         1031
+#>        0.00439     1.00         1492
+#>        0.74441     1.00          563
+#>        0.00328     1.00         2035
+#>        0.90800     1.00          713
+#>        0.00874     1.00         2032
+#>        0.00339     1.00         2035
+#>        0.95219     1.00          713
+#>        0.00904     1.00         2032
 #> 
-#>   Per fit: 7 divergent transitions in all, largest R-hat 1.006, smallest bulk ESS 456
+#>   Per fit: 6 divergent transitions in all, largest R-hat 1.007, smallest bulk ESS 359
 # }
 ```

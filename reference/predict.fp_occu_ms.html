@@ -154,28 +154,27 @@ as the rows of that data frame.</p>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Parametrization (4 species at 60 sites): centered = FALSE, centered_occ = FALSE; see ?fp_occu_ms.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Running MCMC with 2 parallel chains, with 1 thread(s) per chain...</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Chain 1 finished in 133.1 seconds.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Chain 2 finished in 143.3 seconds.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Chain 1 finished in 23.5 seconds.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Chain 2 finished in 24.3 seconds.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Both chains finished successfully.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Mean chain execution time: 138.2 seconds.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Total execution time: 143.5 seconds.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Mean chain execution time: 23.9 seconds.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Total execution time: 24.5 seconds.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Largest R-hat is 1.013 (&gt; 1.01); run longer chains.</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">m</span>, newdata <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     x species  estimate     lower     upper</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1  -1     sp1 0.6258650 0.4211492 0.8241446</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2   0     sp1 0.6047237 0.4508931 0.7697389</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3   1     sp1 0.5797430 0.3880339 0.7635818</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4  -1     sp2 0.3987673 0.2216843 0.5537199</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5   0     sp2 0.4374394 0.3033104 0.5580321</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6   1     sp2 0.4789149 0.3065087 0.6602128</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7  -1     sp3 0.4504723 0.2919431 0.5988758</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8   0     sp3 0.4330593 0.3086327 0.5486169</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9   1     sp3 0.4174396 0.2597201 0.5787053</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 10 -1     sp4 0.4878284 0.3390190 0.6395466</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 11  0     sp4 0.4898734 0.3762007 0.6003460</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 12  1     sp4 0.4920795 0.3512278 0.6434019</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1  -1     sp1 0.6231132 0.4209648 0.8333652</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2   0     sp1 0.6037195 0.4458556 0.7780105</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3   1     sp1 0.5804795 0.3810218 0.7760040</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4  -1     sp2 0.3999793 0.2250960 0.5699726</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5   0     sp2 0.4398826 0.3069989 0.5638855</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6   1     sp2 0.4824895 0.3200576 0.6721874</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7  -1     sp3 0.4499429 0.2933278 0.6083528</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8   0     sp3 0.4318573 0.3022914 0.5510494</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9   1     sp3 0.4155713 0.2517079 0.5826999</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10 -1     sp4 0.4873959 0.3398880 0.6330072</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 11  0     sp4 0.4891800 0.3784835 0.6040141</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 12  1     sp4 0.4911809 0.3413394 0.6469486</span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>
     </div>

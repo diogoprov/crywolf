@@ -88,27 +88,26 @@ m <- fp_occu_ms(s$data, occ = ~ x, det = ~ bio, random_recorder = FALSE,
 #> Parametrization (4 species at 60 sites): centered = FALSE, centered_occ = FALSE; see ?fp_occu_ms.
 #> Running MCMC with 2 parallel chains, with 1 thread(s) per chain...
 #> 
-#> Chain 1 finished in 133.1 seconds.
-#> Chain 2 finished in 143.3 seconds.
+#> Chain 1 finished in 23.5 seconds.
+#> Chain 2 finished in 24.3 seconds.
 #> 
 #> Both chains finished successfully.
-#> Mean chain execution time: 138.2 seconds.
-#> Total execution time: 143.5 seconds.
+#> Mean chain execution time: 23.9 seconds.
+#> Total execution time: 24.5 seconds.
 #> 
-#> Warning: Largest R-hat is 1.013 (> 1.01); run longer chains.
 predict(m, newdata = data.frame(x = c(-1, 0, 1)))
 #>     x species  estimate     lower     upper
-#> 1  -1     sp1 0.6258650 0.4211492 0.8241446
-#> 2   0     sp1 0.6047237 0.4508931 0.7697389
-#> 3   1     sp1 0.5797430 0.3880339 0.7635818
-#> 4  -1     sp2 0.3987673 0.2216843 0.5537199
-#> 5   0     sp2 0.4374394 0.3033104 0.5580321
-#> 6   1     sp2 0.4789149 0.3065087 0.6602128
-#> 7  -1     sp3 0.4504723 0.2919431 0.5988758
-#> 8   0     sp3 0.4330593 0.3086327 0.5486169
-#> 9   1     sp3 0.4174396 0.2597201 0.5787053
-#> 10 -1     sp4 0.4878284 0.3390190 0.6395466
-#> 11  0     sp4 0.4898734 0.3762007 0.6003460
-#> 12  1     sp4 0.4920795 0.3512278 0.6434019
+#> 1  -1     sp1 0.6231132 0.4209648 0.8333652
+#> 2   0     sp1 0.6037195 0.4458556 0.7780105
+#> 3   1     sp1 0.5804795 0.3810218 0.7760040
+#> 4  -1     sp2 0.3999793 0.2250960 0.5699726
+#> 5   0     sp2 0.4398826 0.3069989 0.5638855
+#> 6   1     sp2 0.4824895 0.3200576 0.6721874
+#> 7  -1     sp3 0.4499429 0.2933278 0.6083528
+#> 8   0     sp3 0.4318573 0.3022914 0.5510494
+#> 9   1     sp3 0.4155713 0.2517079 0.5826999
+#> 10 -1     sp4 0.4873959 0.3398880 0.6330072
+#> 11  0     sp4 0.4891800 0.3784835 0.6040141
+#> 12  1     sp4 0.4911809 0.3413394 0.6469486
 # }
 ```

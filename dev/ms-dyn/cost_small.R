@@ -11,6 +11,9 @@
 #               independent site (same observation model and data, no
 #               dynamics), the "equivalent fp_occu_ms() fit" of the criterion.
 # Continuation criterion (approved 03/12/2026): ms_dyn time up to 2x ms time.
+# Both models take the grainsize that fp_occu_ms() sets for one thread
+# (.grainsize(), PR #83): two slices of units (ms) or of sites (ms_dyn). The
+# 04/12/2026 run in README.md used grainsize 1 in both, before PR #83.
 #   OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 \
 #     Rscript dev/ms-dyn/cost_small.R
 # SMOKE=1: a tiny design and short chains, to check the script runs.
@@ -95,13 +98,17 @@ fit_one <- function(name, file, data) {
       round(max(s$rhat, na.rm = TRUE), 3), "; min ESS bulk", round(min(s$ess_bulk, na.rm = TRUE)),
       "; divergences", sum(diag$num_divergent), "\n")
   list(name = name, secs = secs, summary = s, divergent = sum(diag$num_divergent),
-       grad_secs = sum(f$time()$chains$total) /
+       # sampling time per sampling leapfrog step (the 04/12/2026 run divided
+       # the total time, warmup included, by the sampling steps)
+       grad_secs = sum(f$time()$chains$sampling) /
          sum(f$sampler_diagnostics(format = "df")$n_leapfrog__))
 }
 res <- list(
   ms_dyn = fit_one("ms_dyn", "dev/ms-dyn/fp_occu_ms_dyn.stan",
-                   c(sd, list(nseason = nseason, nsite_phys = nsite))),
-  ms = fit_one("ms", file.path(stan_dir, "fp_occu_ms.stan"), sd))
+                   modifyList(sd, list(nseason = nseason, nsite_phys = nsite,
+                                       grainsize = .grainsize(nsite)))),
+  ms = fit_one("ms", file.path(stan_dir, "fp_occu_ms.stan"),
+               modifyList(sd, list(grainsize = .grainsize(sd$nunit)))))
 
 # 3. Ratio and recovery ----
 # ============================================================================

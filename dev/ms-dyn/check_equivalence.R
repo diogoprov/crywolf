@@ -35,6 +35,7 @@ s <- simulate_fp_ms(nspecies = 5, nsite = 15, nocc = 4, frac_verified = 0.4, nve
 sd_ms <- .build_ms_stan_data(s$data, occ = ~ 1, det = ~ bio, fp = ~ 1,
                              random_recorder = TRUE, priors = fp_priors(),
                              centered = FALSE, centered_occ = FALSE)$stan_data
+sd_ms$grainsize <- .grainsize(sd_ms$nunit)    # one thread, as fp_occu_ms() sets it
 mod_ms <- compile(file.path(stan_dir, "fp_occu_ms.stan"))
 f_ms <- short(mod_ms, sd_ms)
 # parameters only (those of size zero are absent from the draws)
@@ -58,6 +59,7 @@ for (k in seq_len(nsp)) {
   p1[[sprintf("ze[%d]", k)]] <- rnorm(nd)
 }
 sd_p1 <- c(sd_ms, list(nseason = 1L, nsite_phys = sd_ms$nsite))
+sd_p1$grainsize <- .grainsize(sd_ms$nsite)       # the prototype slices physical sites
 gap1 <- max(abs(gq_loglik(sd_p1, p1) - unclass(as_draws_matrix(f_ms$draws("log_lik")))))
 cat("1. one season vs fp_occu_ms: max |log_lik gap| =", signif(gap1, 3), "\n")
 
@@ -66,6 +68,7 @@ sim2 <- simulate_fp_dyn(nsite = 30, nseason = 4, nocc = 4, frac_verified = 0.3, 
 sd_dyn <- .build_dyn_stan_data(sim2$data, psi1 = ~ 1, col = ~ 1, ext = ~ 1, det = ~ 1,
                                fp = ~ 1, random_recorder = FALSE,
                                priors = fp_priors())$stan_data
+sd_dyn$grainsize <- .grainsize(sd_dyn$nsite)
 f_dyn <- short(compile(file.path(stan_dir, "fp_occu_dyn.stan")), sd_dyn)
 d_dyn <- as_draws_df(f_dyn$draws())
 nd <- ndraws(d_dyn)
@@ -87,6 +90,7 @@ sd_p2 <- .build_ms_stan_data(d2, occ = ~ 1, det = ~ 1, fp = ~ 1, random_recorder
                              priors = fp_priors())$stan_data
 sd_p2$nseason <- sd_dyn$nseason
 sd_p2$nsite_phys <- sd_dyn$nsite
+sd_p2$grainsize <- .grainsize(sd_dyn$nsite)
 z0 <- rep(0, nd)
 p2 <- data.frame(mu_psi1 = d_dyn[["beta[1]"]], sigma_psi1 = half(nd), `zp[1]` = z0,
                  mu_col = d_dyn[["beta_col[1]"]], sigma_col = half(nd), `zc[1]` = z0,

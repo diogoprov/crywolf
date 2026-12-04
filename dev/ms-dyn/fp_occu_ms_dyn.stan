@@ -97,6 +97,7 @@ data {
   int<lower=1> nsite;                        // site-seasons (the sites of fp_occu_ms.stan)
   int<lower=1> nseason;
   int<lower=1> nsite_phys;                   // sites: nsite / nseason
+  int<lower=1> grainsize;                    // physical sites per reduce_sum() slice (as in fp_occu_ms.stan, set from the threads)
   int<lower=1> nspecies;
   int<lower=1> nunit;                        // site x species: nsite * nspecies
   array[nunit] int<lower=1, upper=nspecies> sp_unit;  // species of each unit
@@ -378,7 +379,7 @@ model {
     vector[nd_ver] d_ver = rep_vector(0, nd_ver);
     if (nsv > 0) d_ver += delta_dev[sp_unit];
     if (estimate_ver_re == 1) d_ver += centered == 1 ? w_raw : sigma_w[1] * w_raw;
-    target += reduce_sum(partial_loglik, site_index, 1, nseason, nspecies, lpsi1, lcol,
+    target += reduce_sum(partial_loglik, site_index, grainsize, nseason, nspecies, lpsi1, lcol,
                          lext, alpha, gamma0, gamma_fp,
                          e_fp, u, d_det, delta0, delta_s, alpha_dev, gamma_dev, d_ver,
                          sp_unit, design, automated, verified, confirmed, options);

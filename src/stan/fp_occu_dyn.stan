@@ -19,7 +19,8 @@
 // site and season (hmm_marginal() takes one per sequence). Site random
 // effects on the false-positive rate and on true detection belong to sites,
 // not units. The sum over sites runs with reduce_sum(), each slice of sites
-// with all their seasons. With one season the log density equals that of
+// with all their seasons; with site effects, in slices of grainsize sites,
+// as in fp_occu.stan. With one season the log density equals that of
 // fp_occu.stan, apart from the priors of beta_col and beta_ext.
 //
 // Generated quantities add, per season: the expected occupancy averaged over
@@ -152,6 +153,7 @@ data {
   real<lower=0> fp_site_sd;                  // half-Normal(0, fp_site_sd) on sigma_fp
   int<lower=0, upper=1> estimate_det_re;     // site random effect on logit(p11)
   real<lower=0> det_site_sd;                 // half-Normal(0, det_site_sd) on sigma_det
+  int<lower=1> grainsize;                    // sites per reduce_sum() slice (set from the threads in R)
 }
 
 transformed data {
@@ -289,21 +291,22 @@ model {
   if (Kext > 1)   beta_ext[2:Kext] ~ normal(0, prior_sd_slope);
 
   // as in fp_occu.stan: site effects (expanded to units) when estimated,
-  // otherwise the data vector zero_site
+  // otherwise the data vector zero_site; only the calls with parameters
+  // take slices of grainsize sites
   if (estimate_fp_re == 1 && estimate_det_re == 1) {
     vector[nunit] e_fp = (sigma_fp[1] * e_raw)[unit_site];
     vector[nunit] d_det = (sigma_det[1] * d_raw)[unit_site];
-    target += reduce_sum(partial_loglik_dyn, site_index, 1, nseason, beta, beta_col,
+    target += reduce_sum(partial_loglik_dyn, site_index, grainsize, nseason, beta, beta_col,
                          beta_ext, Xcol, Xext, alpha, gamma0, gamma_fp, e_fp, u, d_det,
                          delta0, delta_s, design, automated, verified, confirmed, options);
   } else if (estimate_fp_re == 1) {
     vector[nunit] e_fp = (sigma_fp[1] * e_raw)[unit_site];
-    target += reduce_sum(partial_loglik_dyn, site_index, 1, nseason, beta, beta_col,
+    target += reduce_sum(partial_loglik_dyn, site_index, grainsize, nseason, beta, beta_col,
                          beta_ext, Xcol, Xext, alpha, gamma0, gamma_fp, e_fp, u, zero_site,
                          delta0, delta_s, design, automated, verified, confirmed, options);
   } else if (estimate_det_re == 1) {
     vector[nunit] d_det = (sigma_det[1] * d_raw)[unit_site];
-    target += reduce_sum(partial_loglik_dyn, site_index, 1, nseason, beta, beta_col,
+    target += reduce_sum(partial_loglik_dyn, site_index, grainsize, nseason, beta, beta_col,
                          beta_ext, Xcol, Xext, alpha, gamma0, gamma_fp, zero_site, u, d_det,
                          delta0, delta_s, design, automated, verified, confirmed, options);
   } else {

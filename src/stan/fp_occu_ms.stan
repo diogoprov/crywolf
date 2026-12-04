@@ -55,7 +55,11 @@
 // intercepts of the species, and v_raw, t_raw and w_raw hold v, t and w. With
 // centered_occ = 1, zb holds beta_s: the occupancy coefficients are informed
 // by the number of sites, not of occasions, so they have their own switch.
-// The sum over units runs with reduce_sum(), as over sites in fp_occu.stan.
+// The sum over units runs with reduce_sum(), as over sites in fp_occu.stan,
+// in slices of grainsize units. Each slice copies the unit-length vectors
+// that it shares (lpsi, d_det, e_fp, d_ver), so fp_occu_ms() sets grainsize
+// for two slices per thread: with grainsize 1, the copies made the cost of
+// a gradient grow with the square of the number of units.
 // ============================================================================
 functions {
 #include fp_emissions.stanfunctions
@@ -170,6 +174,7 @@ data {
   real<lower=0> fp_site_sd;                  // half-Normal(0, fp_site_sd) on sigma_v and sigma_t
   int<lower=0, upper=1> estimate_ver_re;     // effect on logit(r11) per unit
   real<lower=0> det_site_sd;                 // half-Normal(0, det_site_sd) on sigma_w
+  int<lower=1> grainsize;                    // units per reduce_sum() slice (set from the threads in R)
 }
 
 transformed data {
@@ -386,7 +391,7 @@ model {
     vector[nd_ver] d_ver = rep_vector(0, nd_ver);
     if (nsv > 0) d_ver += delta_dev[sp_unit];
     if (estimate_ver_re == 1) d_ver += centered == 1 ? w_raw : sigma_w[1] * w_raw;
-    target += reduce_sum(partial_loglik, unit_index, 1, lpsi, alpha, gamma0, gamma_fp,
+    target += reduce_sum(partial_loglik, unit_index, grainsize, lpsi, alpha, gamma0, gamma_fp,
                          e_fp, u, d_det, delta0, delta_s, alpha_dev, gamma_dev, d_ver,
                          sp_unit, design, automated, verified, confirmed, options);
   }

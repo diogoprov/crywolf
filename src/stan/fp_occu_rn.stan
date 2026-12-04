@@ -35,7 +35,9 @@
 // occasions, y2 detections), and confirmed occasions with identical
 // covariates and state into rows of w3 occasions. Every term for N >= 1 is
 // written from log(1 - p), so that detection probabilities close to 0 or 1
-// keep finite gradients. The sum over sites runs with reduce_sum().
+// keep finite gradients. The sum over sites runs with reduce_sum(), in
+// slices of grainsize sites (two per thread, set by fp_occu_rn()): each
+// slice copies the site-length vectors e_fp, d_det and v_ab.
 // ============================================================================
 functions {
   // log-likelihood of y detections in n trials given log(1 - p) for each
@@ -188,6 +190,7 @@ data {
   int<lower=0, upper=1> estimate_abund_re;
   real<lower=0> abund_site_sd;
   int<lower=0, upper=1> prior_only;
+  int<lower=1> grainsize;                    // sites per reduce_sum() slice (set from the threads in R)
 }
 
 transformed data {
@@ -275,7 +278,7 @@ model {
     vector[nsite] e_fp = estimate_fp_re == 1 ? sigma_fp[1] * e_raw : zero_site;
     vector[nsite] d_det = estimate_det_re == 1 ? sigma_det[1] * d_raw : zero_site;
     vector[nsite] v_ab = estimate_abund_re == 1 ? sigma_lam[1] * v_raw : zero_site;
-    target += reduce_sum(partial_loglik, site_index, 1, beta, alpha, gamma0, gamma_fp,
+    target += reduce_sum(partial_loglik, site_index, grainsize, beta, alpha, gamma0, gamma_fp,
                          e_fp, u, d_det, v_ab, delta0, delta_s, X, Z, Xfp, X1s, y2, n2,
                          rec2, start2, len2, any_det2, Ysite, Nsite, y1, start1, len1,
                          n1v, s1v, known_present, v3, w3, rec3, Z3, start3, len3, Nvec,

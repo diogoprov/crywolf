@@ -1,5 +1,19 @@
 # crywolf (development version)
 
+* `fp_occu_ms()`, `fp_occu_rn()`, and `fp_occu()` and `fp_occu_dyn()` with
+  site effects (`random_fp`, `random_det`) are faster per gradient. Stan's
+  `reduce_sum()` split the sites (or site x species units) into slices of
+  one, and each slice copied the site-length parameter vectors that the
+  likelihood shares. The cost of a gradient then grew with the square of the
+  number of sites. The slices now hold `ceiling(n / (2 * threads_per_chain))`
+  sites, two per thread. On simulated data with 4,800 units, a gradient of
+  `fp_occu_ms()` took 0.99 ms instead of 15.9 ms with one thread, and 0.42 ms
+  instead of 4.9 ms with four (`dev/profile/benchmark-grainsize.R`). On the
+  `curiango` data with `random_fp = TRUE`, a gradient of `fp_occu()` took
+  0.80 ms instead of 1.61 ms with four threads. The log density is the same
+  up to floating-point rounding. `fp_occu()` without site effects is
+  unchanged.
+
 * `fp_occu_ms(random_ver = TRUE)` adds a random effect on the logit of the
   verified detection probability for each site and species, with one
   standard deviation shared by the species (`sd_verified_site`, with the

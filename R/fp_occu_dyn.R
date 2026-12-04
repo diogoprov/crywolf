@@ -106,6 +106,7 @@ fp_occu_dyn <- function(data, psi1 = ~ 1, col = ~ 1, ext = ~ 1, det = ~ 1, fp = 
             "longer chains (`iter_warmup`, `iter_sampling`) if they are poor.",
             call. = FALSE)
   }
+  sd_list$stan_data$grainsize <- .grainsize(sd_list$stan_data$nsite, threads_per_chain)
   if (is.null(refresh)) {
     refresh <- if (interactive()) max(1, round((iter_warmup + iter_sampling) / 10)) else 0
   }
@@ -253,6 +254,7 @@ as_draws_df.fp_occu_dyn <- function(x, ...) {
   sd$nunit <- sd$nsite
   sd$nsite <- nsite
   sd$nseason <- nseason
+  sd$grainsize <- .grainsize(nsite)  # reduce_sum() slices sites, not site-seasons
   sd$Kbeta <- ncol(d_psi1$X)
   sd$X <- unname(d_psi1$X)
   sd$Kcol <- ncol(d_col$X)

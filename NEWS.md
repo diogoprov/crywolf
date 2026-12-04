@@ -8,7 +8,10 @@
   probability allows, which makes `fp_ppc(method = "verified")` fail.
   `fp_ppc()`, `fp_sites()`, `fp_richness()`, `fp_state_draws()` and
   `simulate()` include the effect, and `simulate_fp_ms()` gains
-  `sd_ver_site` to simulate it.
+  `sd_ver_site` to simulate it. In simulations with false positives and covariates, the
+  effect recovered its standard deviation and made the verified check pass;
+  with 2 verified occasions per site, the standard deviation was poorly
+  identified (`dev/verified-site-re/README.md`).
 
 * `vignette("multispecies")` has a section on passing the state draws of
   `fp_state_draws()` to a joint species distribution model, with the

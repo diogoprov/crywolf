@@ -1,5 +1,10 @@
 # crywolf (development version)
 
+* `fp_data()` now accepts `species` and `season` together, for a dynamic
+  multispecies model that is in development and not yet exported. Until it
+  is, `fp_occu_ms()` refuses data with seasons, which it would ignore, and
+  `fp_occu_dyn()` refuses data with species, which it would ignore too.
+
 * `fp_occu_ms()`, `fp_occu_rn()`, and `fp_occu()` and `fp_occu_dyn()` with
   site effects (`random_fp`, `random_det`) are faster per gradient. Stan's
   `reduce_sum()` split the sites (or site x species units) into slices of

@@ -162,7 +162,8 @@ test_that("fp_data with species checks the layout and refuses other uses", {
   ver <- data.frame(site = 1:2, sp = c("a", "b"), y = 1)
   expect_warning(d <- fp_data(auto, sites, ver, species = "sp"),
                  "unequal numbers of occasions among species \\(e.g. 1\\)")
-  expect_error(fp_data(auto, sites, species = "sp", season = "night"), "cannot be combined")
+  d_season <- suppressWarnings(fp_data(auto, sites, species = "sp", season = "night"))
+  expect_error(fp_occu_ms(d_season), "seasons")
   expect_error(fp_data(auto, sites, ver[, c("site", "y")], species = "sp"), "lacks column")
   expect_error(fp_data(transform(auto, sp = NA), sites, species = "sp"), "missing values")
   expect_error(fp_data(transform(auto, sp = factor(sp)), sites,

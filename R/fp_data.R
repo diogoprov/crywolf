@@ -60,9 +60,11 @@
 #'   row per occasion and species, with every surveyed occasion present for
 #'   every species (`y = 0` where the species was not detected), since the
 #'   non-detections are data. The species are the levels of a factor, and
-#'   otherwise the sorted values of `auto` and `verified`. It cannot be
-#'   combined with `season` yet, and the single-species models refuse such
-#'   data.
+#'   otherwise the sorted values of `auto` and `verified`. With `season`
+#'   too, the tables are long by species and season, for the dynamic
+#'   multispecies model, which is not yet exported; [fp_occu_ms()] refuses
+#'   such data, and the single-species models refuse any data with
+#'   `species`.
 #'
 #' @details
 #' Besides errors for data that cannot be fitted, `fp_data()` warns about
@@ -167,9 +169,6 @@ fp_data <- function(auto, sites, verified = NULL, site = "site", y = "y",
   if (!is.null(confirmed)) .check_confirmed(auto, confirmed, y)
   species_names <- NULL
   if (!is.null(species)) {
-    if (!is.null(season)) {
-      stop("`species` and `season` cannot be combined yet.", call. = FALSE)
-    }
     species_names <- .species_levels(auto, verified, species)
   }
   seasons <- season_step <- NULL

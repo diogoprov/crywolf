@@ -40,6 +40,7 @@ reference:
       - fp_occu
       - fp_occu_dyn
       - fp_occu_ms
+      - fp_occu_ms_dyn
       - fp_richness
       - fp_state_draws
       - predict.fp_occu_ms

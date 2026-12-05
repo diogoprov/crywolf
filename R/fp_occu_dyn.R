@@ -87,7 +87,8 @@ fp_occu_dyn <- function(data, psi1 = ~ 1, col = ~ 1, ext = ~ 1, det = ~ 1, fp = 
   }
   if (!is.null(data$species)) {
     stop("`data` holds several species (`fp_data(species = )`), which fp_occu_dyn() ",
-         "would ignore; keep the rows of one species to fit it alone.", call. = FALSE)
+         "would ignore; fit them with fp_occu_ms_dyn(), or keep the rows of one ",
+         "species to fit it alone.", call. = FALSE)
   }
   no_ver <- is.null(data$verified) || nrow(data$verified) == 0
   no_conf <- is.null(data$confirmed) || all(is.na(data$auto[[data$confirmed[1]]]))
@@ -215,6 +216,39 @@ as_draws_df.fp_occu_dyn <- function(x, ...) {
   x$draws
 }
 
+#' Designs of initial occupancy, colonization and extinction from the table
+#' of site-season units (site-major, `nseason` rows per site): the first
+#' season for psi1, the later ones for col and ext, whose rows of the first
+#' season are zero and unused. With one season, col and ext must be
+#' intercept-only. All three keep their intercept. Shared by fp_occu_dyn()
+#' and fp_occu_ms_dyn().
+#' @noRd
+.dyn_process_designs <- function(usites, nsite, nseason, psi1, col, ext) {
+  t_unit <- rep(seq_len(nseason), nsite)
+  d_psi1 <- .design(psi1, usites[t_unit == 1, , drop = FALSE], "psi1")
+  trans <- function(form, what) {
+    if (nseason == 1) {
+      if (length(all.vars(form))) {
+        stop("`", what, "` has covariates but the data have one season.", call. = FALSE)
+      }
+      X <- matrix(1, nsite, 1, dimnames = list(NULL, "(Intercept)"))
+      return(list(d = list(X = X, intercept = TRUE), X = X))
+    }
+    d <- .design(form, usites[t_unit > 1, , drop = FALSE], what)
+    X <- matrix(0, length(t_unit), ncol(d$X), dimnames = list(NULL, colnames(d$X)))
+    X[t_unit > 1, ] <- d$X
+    list(d = d, X = X)
+  }
+  d_col <- trans(col, "col")
+  d_ext <- trans(ext, "ext")
+  for (d in list(psi1 = d_psi1, col = d_col$d, ext = d_ext$d)) {
+    if (!d$intercept) {
+      stop("`psi1`, `col` and `ext` must keep the intercept.", call. = FALSE)
+    }
+  }
+  list(psi1 = d_psi1, col = d_col, ext = d_ext)
+}
+
 #' The data of fp_occu_dyn.stan. Each site-season is a unit, numbered
 #' (site - 1) * nseason + season; the units form an fp_data whose "sites" are
 #' the units, so that .build_stan_data() builds the observation model of each
@@ -232,28 +266,10 @@ as_draws_df.fp_occu_dyn <- function(x, ...) {
                          random_det = random_det)
   nsite <- nrow(data$sites)
   nseason <- length(data$seasons)
-  t_unit <- rep(seq_len(nseason), nsite)
-  d_psi1 <- .design(psi1, units$sites[t_unit == 1, , drop = FALSE], "psi1")
-  trans <- function(form, what) {
-    if (nseason == 1) {
-      if (length(all.vars(form))) {
-        stop("`", what, "` has covariates but the data have one season.", call. = FALSE)
-      }
-      X <- matrix(1, nsite, 1, dimnames = list(NULL, "(Intercept)"))
-      return(list(d = list(X = X, intercept = TRUE), X = X))
-    }
-    d <- .design(form, units$sites[t_unit > 1, , drop = FALSE], what)
-    X <- matrix(0, length(t_unit), ncol(d$X), dimnames = list(NULL, colnames(d$X)))
-    X[t_unit > 1, ] <- d$X
-    list(d = d, X = X)
-  }
-  d_col <- trans(col, "col")
-  d_ext <- trans(ext, "ext")
-  for (d in list(psi1 = d_psi1, col = d_col$d, ext = d_ext$d)) {
-    if (!d$intercept) {
-      stop("`psi1`, `col` and `ext` must keep the intercept.", call. = FALSE)
-    }
-  }
+  pd <- .dyn_process_designs(units$sites, nsite, nseason, psi1, col, ext)
+  d_psi1 <- pd$psi1
+  d_col <- pd$col
+  d_ext <- pd$ext
   sd <- sl$stan_data
   sd$nunit <- sd$nsite
   sd$nsite <- nsite

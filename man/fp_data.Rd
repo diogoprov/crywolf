@@ -81,10 +81,9 @@ row per occasion and species, with every surveyed occasion present for
 every species (\code{y = 0} where the species was not detected), since the
 non-detections are data. The species are the levels of a factor, and
 otherwise the sorted values of \code{auto} and \code{verified}. With \code{season}
-too, the tables are long by species and season, for the dynamic
-multispecies model, which is not yet exported; \code{\link[=fp_occu_ms]{fp_occu_ms()}} refuses
-such data, and the single-species models refuse any data with
-\code{species}.}
+too, the tables are long by species and season, for
+\code{\link[=fp_occu_ms_dyn]{fp_occu_ms_dyn()}}; \code{\link[=fp_occu_ms]{fp_occu_ms()}} refuses such data, and the
+single-species models refuse any data with \code{species}.}
 }
 \value{
 An object of class \code{fp_data}: a list with the tables \code{auto},

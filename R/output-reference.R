@@ -221,6 +221,19 @@
 #' + eps)}. Being experimental, these names may change in a minor version
 #' (see [crywolf-api]).
 #'
+#' @section Dynamic multispecies model:
+#' [fp_occu_ms_dyn()] (experimental) uses the names of the multispecies
+#' model for the observation model, and for each of initial occupancy,
+#' colonization and extinction the community means `psi1_<term>`,
+#' `col_<term>` and `ext_<term>`, the standard deviations among species
+#' `sd_psi1_<term>`, `sd_col_<term>` and `sd_ext_<term>`, and the values of
+#' each species `psi1_<term>[species]`, `col_<term>[species]` and
+#' `ext_<term>[species]`. `log_lik` has one value per site and species,
+#' over all the seasons, the species varying fastest. [fp_sites()] returns
+#' one row per site, season and species, and [fp_richness()] one row per
+#' site-season. The raw Stan names are `mu_psi1[k]`, `sigma_psi1[k]` and
+#' `beta_psi1[k, s]`, and likewise for `col` and `ext`.
+#'
 #' @section Readable draws and raw Stan names:
 #' The fitted object contains `draws`, `fit` (the backend fit), `data`,
 #' `formulas`, `markov`, `random_recorder`, `random_fp`, `random_det`, `priors`,

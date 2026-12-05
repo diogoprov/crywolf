@@ -7,10 +7,17 @@
   covariates; each coefficient varies by species around a community mean
   (`psi1_<term>`, `sd_psi1_<term>`, `psi1_<term>[species]`, and likewise for
   `col` and `ext`). It has `print()`, `summary()` and `as_draws_df()`
-  methods; `fp_sites()`, `fp_richness()`, `fp_ppc()`, `simulate()` and the
-  observation options of `fp_occu_ms()` beyond the recorder effect come
-  later. With one season its log-likelihood equals that of `fp_occu_ms()`,
-  and with one species that of `fp_occu_dyn()`, to 1e-12 in the tests.
+  methods. `fp_sites()` (one row per site, season and species),
+  `fp_richness()` (one row per site-season), `fp_ppc()` and `simulate()`
+  accept it: they run the code of `fp_occu_dyn()` species by species in the
+  same posterior draws, with the states drawn over seasons by forward
+  filtering, backward sampling. The new `simulate_fp_ms_dyn()`, also
+  experimental, simulates data from known values. The observation options
+  of `fp_occu_ms()` beyond the recorder effect come later. With one season
+  its log-likelihood equals that of `fp_occu_ms()`, and with one species
+  that of `fp_occu_dyn()`, to 1e-12 in the tests; the log-likelihoods of the
+  species computed in R by the forward algorithm add up to that of the
+  model.
 
 * `fp_data()` now accepts `species` and `season` together, for
   `fp_occu_ms_dyn()`. `fp_occu_ms()` refuses data with seasons, which it

@@ -110,12 +110,19 @@ of two rare species with few detections, most of them false positives,
 were recovered, but their extinction was shrunk towards the community
 mean (bias -0.42 on the logit scale, 90\% intervals covering the truth in
 83\% of fits).
+\strong{Outputs.} \code{\link[=fp_sites]{fp_sites()}} (one row per site, season and species),
+\code{\link[=fp_richness]{fp_richness()}} (one row per site-season), \code{\link[=fp_ppc]{fp_ppc()}} and
+\link[=simulate.fp_occu_ms_dyn]{simulate()} run the code of \code{\link[=fp_occu_dyn]{fp_occu_dyn()}}
+species by species, with the values of each species in the same
+posterior draws: the states of each species are drawn over seasons by
+forward filtering, backward sampling, so that richness keeps the joint
+posterior of the species. \code{\link[=simulate_fp_ms_dyn]{simulate_fp_ms_dyn()}} simulates data from
+known values.
 }
 \section{Experimental}{
 
 This function is experimental (new after 2.3.0): its arguments, names and
-results may change in a minor version. It has no \code{\link[=fp_sites]{fp_sites()}},
-\code{\link[=fp_richness]{fp_richness()}}, \code{\link[=fp_ppc]{fp_ppc()}} or \code{simulate()} method yet, and none of the
+results may change in a minor version. It has none of the
 observation options of \code{\link[=fp_occu_ms]{fp_occu_ms()}} beyond the recorder effect
 (\code{by_species}, \code{random_fp}, \code{fp_group}, \code{random_ver}, \code{ver}), nor the
 observation-confirmation design. See \link{crywolf-api}.
@@ -124,18 +131,14 @@ observation-confirmation design. See \link{crywolf-api}.
 \examples{
 \dontshow{if (instantiate::stan_cmdstan_exists()) withAutoprint(\{ # examplesIf}
 \donttest{
-s <- simulate_fp_ms(nspecies = 3, nsite = 40, seed = 1)
-# two copies of the same detections as two seasons, to show the call
-a <- rbind(transform(s$data$auto, season = 1), transform(s$data$auto, season = 2))
-v <- rbind(transform(s$data$verified, season = 1),
-           transform(s$data$verified, season = 2))
-d <- fp_data(a, s$data$sites, v, season = "season", species = s$data$species)
-m <- fp_occu_ms_dyn(d, psi1 = ~ x, random_recorder = FALSE,
+s <- simulate_fp_ms_dyn(nspecies = 4, nsite = 40, nseason = 3, seed = 1)
+m <- fp_occu_ms_dyn(s$data, psi1 = ~ x, col = ~ rain, ext = ~ x,
                     chains = 2, threads_per_chain = 1)
 m
+head(fp_richness(m))
 }
 \dontshow{\}) # examplesIf}
 }
 \seealso{
-\code{\link[=fp_occu_ms]{fp_occu_ms()}}, \code{\link[=fp_occu_dyn]{fp_occu_dyn()}}, \code{\link[=fp_data]{fp_data()}}
+\code{\link[=fp_occu_ms]{fp_occu_ms()}}, \code{\link[=fp_occu_dyn]{fp_occu_dyn()}}, \code{\link[=fp_data]{fp_data()}}, \code{\link[=simulate_fp_ms_dyn]{simulate_fp_ms_dyn()}}
 }

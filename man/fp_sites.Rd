@@ -11,7 +11,8 @@ fp_sites(object, prob = 0.95, ndraws = NULL, seed = NULL)
 }
 \arguments{
 \item{object}{An \code{fp_occu} object, an \code{fp_occu_dyn} object, an
-\code{fp_occu_ms} object or an \code{fp_occu_rn} object (see Details).}
+\code{fp_occu_ms} object, an \code{fp_occu_ms_dyn} object or an \code{fp_occu_rn}
+object (see Details).}
 
 \item{prob}{Width of the credible intervals.}
 
@@ -31,6 +32,7 @@ the sites are ranked by it.}
 \value{
 A data frame of class \code{fp_sites}, one row per site (per
 site-season for a dynamic model, per site and species for a
+multispecies model, per site, season and species for a dynamic
 multispecies model), with the
 site columns of the data, \code{psi} (occupancy probability, with \code{psi_lower}
 and \code{psi_upper}), \code{occupied} (posterior probability that the site is
@@ -63,6 +65,10 @@ forward-backward algorithm for each posterior draw). \code{detections},
 For a multispecies model (\code{\link[=fp_occu_ms]{fp_occu_ms()}}) the result has one row per site
 and species, with the species column of the data after the site columns,
 and every column refers to that species at that site.
+
+For a dynamic multispecies model (\code{\link[=fp_occu_ms_dyn]{fp_occu_ms_dyn()}}) the result has one
+row per site, season and species, site by site with the seasons in order,
+and the columns are those of a dynamic model for that species.
 
 For a Royle-Nichols model (\code{\link[=fp_occu_rn]{fp_occu_rn()}}), \code{psi} is
 \eqn{1 - e^{-\lambda}} with \eqn{\lambda} from the covariates of

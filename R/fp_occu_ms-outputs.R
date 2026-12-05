@@ -11,7 +11,8 @@
 #'
 #' Counts, for each site, the species of an [fp_occu_ms()] model that are
 #' present, from the posterior of the occupancy state of every species at
-#' the site. **In development**, as [fp_occu_ms()].
+#' the site; for an [fp_occu_ms_dyn()] model, for each site and season.
+#' **In development**, as [fp_occu_ms()].
 #'
 #' For each posterior draw, the state of each species at each site is drawn
 #' from its conditional posterior given the data of that species at that site
@@ -19,16 +20,24 @@
 #' species drawn as present. The species are those of the model: a species
 #' never detected anywhere is not in the list and is not counted.
 #'
-#' @param object An `fp_occu_ms` object.
+#' For an [fp_occu_ms_dyn()] model, the states of each species are drawn
+#' jointly over the seasons of each site, given all its data, by forward
+#' filtering, backward sampling, as in [fp_sites()]; `richness_psi` is the
+#' expected number of species from initial occupancy carried forward by
+#' colonization and extinction, and the result has one row per site-season,
+#' with the site and season columns and the season covariates.
+#'
+#' @param object An `fp_occu_ms` or `fp_occu_ms_dyn` object.
 #' @inheritParams fp_sites
-#' @return A data frame, one row per site, with the site columns of the data,
+#' @return A data frame, one row per site (per site-season for an
+#'   `fp_occu_ms_dyn` model), with the site columns of the data,
 #'   `richness` (posterior mean number of species present, with
 #'   `richness_lower` and `richness_upper`, quantiles of its posterior
 #'   distribution), `richness_psi` (expected number of species from the
 #'   occupancy covariates alone, before the data of the site), `detected`
 #'   (number of species with automated detections) and `verified` (number of
 #'   species whose presence a verified detection proves).
-#' @seealso [fp_occu_ms()], [fp_sites()]
+#' @seealso [fp_occu_ms()], [fp_occu_ms_dyn()], [fp_sites()]
 #' @export
 #' @examplesIf instantiate::stan_cmdstan_exists()
 #' \donttest{
@@ -39,36 +48,40 @@
 #' plot(rowSums(s$truth$z), r$richness)
 #' }
 fp_richness <- function(object, prob = 0.95, ndraws = NULL, seed = NULL) {
-  if (!inherits(object, "fp_occu_ms")) {
-    stop("`object` must be an `fp_occu_ms` fit.", call. = FALSE)
+  dyn <- inherits(object, "fp_occu_ms_dyn")
+  if (!inherits(object, "fp_occu_ms") && !dyn) {
+    stop("`object` must be an `fp_occu_ms` or `fp_occu_ms_dyn` fit.", call. = FALSE)
   }
   if (!is.null(seed)) .set_seed(seed)
-  sp <- .ms_species(object, ndraws)
-  z <- psi <- 0
-  for (x in sp) {
-    pz <- .ms_pz(x)
-    z <- z + matrix(stats::rbinom(length(pz), 1, pz), nrow(pz))
-    psi <- psi + stats::plogis(x$pars$beta %*% t(x$stan_data$X))
+  if (dyn) {
+    r <- .richness_ms_dyn(object, ndraws)
+  } else {
+    sp <- .ms_species(object, ndraws)
+    r <- list(sites = object$data$sites, z = 0, psi = 0, detected = 0)
+    for (x in sp) {
+      pz <- .ms_pz(x)
+      r$z <- r$z + matrix(stats::rbinom(length(pz), 1, pz), nrow(pz))
+      r$psi <- r$psi + stats::plogis(x$pars$beta %*% t(x$stan_data$X))
+      r$detected <- r$detected +
+        (tabulate(rep(x$stan_data$site2, x$stan_data$y2), nbins = x$stan_data$nsite) > 0)
+    }
   }
-  sites <- object$data$sites
   new <- c("richness", "richness_lower", "richness_upper", "richness_psi",
            "detected", "verified")
-  clash <- intersect(new, names(sites))
+  clash <- intersect(new, names(r$sites))
   if (length(clash)) {
     stop("The sites table already has column(s) ", paste(clash, collapse = ", "),
          "; rename them before calling fp_richness().", call. = FALSE)
   }
-  detected <- purrr::map(sp, function(x) {
-    tabulate(rep(x$stan_data$site2, x$stan_data$y2), nbins = x$stan_data$nsite) > 0
-  })
   a <- (1 - prob) / 2
   # quantiles that are counts of species, not interpolated between them
-  count_q <- function(p) apply(z, 2, stats::quantile, probs = p, type = 1, names = FALSE)
-  data.frame(sites,
-             richness = colMeans(z), richness_lower = count_q(a),
-             richness_upper = count_q(1 - a), richness_psi = colMeans(psi),
-             detected = Reduce(`+`, detected),
-             verified = rowSums(as.matrix(object$data$known_present) == 1),
+  count_q <- function(p) apply(r$z, 2, stats::quantile, probs = p, type = 1, names = FALSE)
+  data.frame(r$sites,
+             richness = colMeans(r$z), richness_lower = count_q(a),
+             richness_upper = count_q(1 - a), richness_psi = colMeans(r$psi),
+             detected = r$detected,
+             verified = if (dyn) r$verified else
+               rowSums(as.matrix(object$data$known_present) == 1),
              row.names = NULL)
 }
 
@@ -215,16 +228,25 @@ fp_state_draws <- function(object, ndraws = NULL, seed = NULL) {
 #' @noRd
 .fp_ppc_ms <- function(object, method, fit_stat, ndraws, seed) {
   data <- object$data
+  dyn <- inherits(object, "fp_occu_ms_dyn")
   if (method == "verified" && object$stan_data$N1 == 0) {
     stop("The data of this multispecies fit have no verified occasions.", call. = FALSE)
   }
   if (!is.null(seed)) .set_seed(seed)
-  sp <- .ms_species(object, ndraws)
-  site_ids <- data$sites[[data$site]]
+  sp <- if (dyn) .ms_dyn_species(object, ndraws) else .ms_species(object, ndraws)
   res <- purrr::imap(sp, function(x, s) {
     if (method == "verified" && x$stan_data$N1 == 0) return(NULL)
-    r <- .ppc_core(x$stan_data, x$pars, method, fit_stat)
-    r$site <- site_ids[r$keep]
+    if (dyn) {
+      # site-seasons, with the states drawn over seasons
+      fb <- .dyn_ffbs(x$stan_data, x$pars)
+      r <- .ppc_core(fb$em$sd_u, fb$em$pars_u, method, fit_stat, z = fb$z)
+      ids <- x$data$sites
+      r$season <- ids[[data$season]][r$keep]
+    } else {
+      r <- .ppc_core(x$stan_data, x$pars, method, fit_stat)
+      ids <- data$sites
+    }
+    r$site <- ids[[data$site]][r$keep]
     r$species <- rep(data$species_names[s], length(r$keep))
     r$p <- mean(r$fit_rep > r$fit_obs)
     r
@@ -238,6 +260,7 @@ fp_state_draws <- function(object, ndraws = NULL, seed = NULL) {
          yrep = do.call(cbind, purrr::map(res, "yrep")),
          fit_obs = fit_obs, fit_rep = fit_rep, p_value = mean(fit_rep > fit_obs),
          site = unlist(purrr::map(res, "site"), use.names = FALSE),
+         season = if (dyn) unlist(purrr::map(res, "season"), use.names = FALSE),
          species = unlist(purrr::map(res, "species"), use.names = FALSE),
          p_species = purrr::map_dbl(res, "p"),
          method = method, fit_stat = fit_stat),
@@ -428,7 +451,8 @@ simulate.fp_occu_ms <- function(object, nsim = 1, seed = NULL,
   new <- withCallingHandlers(
     fp_data(auto = rows("auto"), sites = data$sites, verified = rows("verified"),
             site = data$site, y = data$y, recorder = data$recorder,
-            confirmed = data$confirmed, species = data$species),
+            confirmed = data$confirmed, species = data$species, season = data$season,
+            season_covs = data$season_covs),
     crywolf_design_warning = function(w) invokeRestart("muffleWarning"))
   by_sp <- function(what) {
     m <- do.call(cbind, purrr::map(res, function(r) r$truth[[what]]))
@@ -482,12 +506,13 @@ simulate.fp_occu_ms <- function(object, nsim = 1, seed = NULL,
 }
 
 #' the posterior draws of fp_occu_ms() that make the parameters of each
-#' species, a matrix with one row per draw (ndraws of them, if given)
+#' species, a matrix with one row per draw (ndraws of them, if given); `occ`
+#' names the occupancy coefficients (those of fp_occu_ms_dyn() differ)
 #' @noRd
-.ms_draws <- function(object, ndraws) {
+.ms_draws <- function(object, ndraws, occ = "beta_sp") {
   sd <- object$stan_data
   fl <- .ms_flags(sd)
-  vars <- c("beta_sp", "alpha", "alpha_sp", "delta0",
+  vars <- c(occ, "alpha", "alpha_sp", "delta0",
             if (fl$fp) "gap_sp", if (sd$estimate_re == 1) "u",
             if (fl$fp && sd$Kfp > 0) "gamma_fp", if (fl$det) "alpha_sp_s",
             if (fl$fp_s) "gamma_sp", if (fl$ver) "delta_sp",

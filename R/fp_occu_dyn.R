@@ -504,9 +504,17 @@ as_draws_df.fp_occu_dyn <- function(x, ...) {
   sd <- object$stan_data
   if (!is.null(seed)) .set_seed(seed)
   pars <- .dyn_pars(object$fit, sd, ndraws)
-  fb <- .dyn_ffbs(sd, pars)
-  # occupancy from the covariates alone: initial occupancy carried forward
-  # by colonization and extinction
+  units <- .dyn_units(object$data)$sites
+  units$.unit <- NULL
+  out <- .dyn_sites_table(units, sd, pars, .dyn_ffbs(sd, pars), prob,
+                          "; rename them before calling fp_sites() on a dynamic fit.")
+  structure(out, class = c("fp_sites", "data.frame"), prob = prob)
+}
+
+#' Occupancy of each site-season from the covariates alone, S draws x nunit:
+#' initial occupancy carried forward by colonization and extinction
+#' @noRd
+.dyn_psi <- function(sd, pars) {
   nt <- sd$nseason
   col <- stats::plogis(pars$beta_col %*% t(sd$Xcol))
   ext <- stats::plogis(pars$beta_ext %*% t(sd$Xext))
@@ -517,14 +525,21 @@ as_draws_df.fp_occu_dyn <- function(x, ...) {
     psi[, k + 1L] <- psi[, k] * (1 - ext[, k + 1L]) + (1 - psi[, k]) * col[, k + 1L]
     k <- k + 1L
   }
-  units <- .dyn_units(object$data)$sites
-  units$.unit <- NULL
+  psi
+}
+
+#' The table of fp_sites() for the site-seasons `units` of a dynamic model,
+#' from its stan_data, parameters and FFBS (.dyn_ffbs()); `hint` ends the
+#' error on clashing column names
+#' @noRd
+.dyn_sites_table <- function(units, sd, pars, fb, prob, hint) {
+  psi <- .dyn_psi(sd, pars)
   new <- c("psi", "psi_lower", "psi_upper", "occupied", "occupied_lower",
            "occupied_upper", "detections", "verified", "p10")
   clash <- intersect(new, names(units))
   if (length(clash)) {
-    stop("The sites table already has column(s) ", paste(clash, collapse = ", "),
-         "; rename them before calling fp_sites() on a dynamic fit.", call. = FALSE)
+    stop("The sites table already has column(s) ", paste(clash, collapse = ", "), hint,
+         call. = FALSE)
   }
   a <- (1 - prob) / 2
   q <- .col_quantile
@@ -538,7 +553,7 @@ as_draws_df.fp_occu_dyn <- function(x, ...) {
     row.names = NULL
   )
   if (sd$estimate_fp == 1) out$p10 <- colMeans(.p10_site_draws(fb$em$sd_u, fb$em$pars_u))
-  structure(out, class = c("fp_sites", "data.frame"), prob = prob)
+  out
 }
 
 #' Simulate data from a fitted dynamic model
@@ -595,6 +610,24 @@ simulate.fp_occu_dyn <- function(object, nsim = 1, seed = NULL,
 #' Simulate a dynamic data set from one set of parameter values
 #' @noRd
 .simulate_dyn_from <- function(gen, sd, p, data) {
+  sim <- .simulate_dyn_core(gen, sd, p)
+  new <- withCallingHandlers(
+    fp_data(auto = sim$auto, sites = data$sites, verified = sim$verified,
+            site = data$site, y = data$y, recorder = data$recorder,
+            confirmed = data$confirmed, season = data$season,
+            season_covs = data$season_covs),
+    crywolf_design_warning = function(w) invokeRestart("muffleWarning"))
+  list(data = new,
+       truth = list(pars = sim$pars, z = sim$z, p10_site = sim$p10_site,
+                    p10_bar = sim$p10_bar))
+}
+
+#' The detections of a dynamic model drawn from one set of parameter values:
+#' the automated and verified rows (without .unit), the generating values
+#' named as the output of fp_occu_dyn(), the states z (sites x seasons), and
+#' the false-positive rate of each site-season and its mean
+#' @noRd
+.simulate_dyn_core <- function(gen, sd, p) {
   nsite <- sd$nsite
   nt <- sd$nseason
   unit_site <- rep(seq_len(nsite), each = nt)
@@ -621,12 +654,6 @@ simulate.fp_occu_dyn <- function(object, nsim = 1, seed = NULL,
     df$.unit <- NULL
     df
   }
-  new <- withCallingHandlers(
-    fp_data(auto = strip(res$data$auto), sites = data$sites,
-            verified = strip(res$data$verified), site = data$site, y = data$y,
-            recorder = data$recorder, confirmed = data$confirmed,
-            season = data$season, season_covs = data$season_covs),
-    crywolf_design_warning = function(w) invokeRestart("muffleWarning"))
   # in the order of the output of fp_occu_dyn(): psi1, col, ext, then the rest
   pars <- res$truth$pars
   names(pars) <- sub("^occ_", "psi1_", names(pars))
@@ -635,7 +662,6 @@ simulate.fp_occu_dyn <- function(object, nsim = 1, seed = NULL,
             stats::setNames(p$beta_col, paste0("col_", gen$design$col_names)),
             stats::setNames(p$beta_ext, paste0("ext_", gen$design$ext_names)),
             pars[!first])
-  list(data = new,
-       truth = list(pars = pars, z = z, p10_site = res$truth$p10_site,
-                    p10_bar = res$truth$p10_bar))
+  list(auto = strip(res$data$auto), verified = strip(res$data$verified), pars = pars,
+       z = z, p10_site = res$truth$p10_site, p10_bar = res$truth$p10_bar)
 }

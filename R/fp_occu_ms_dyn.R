@@ -10,8 +10,7 @@
 #'
 #' @section Experimental:
 #' This function is experimental (new after 2.3.0): its arguments, names and
-#' results may change in a minor version. It has no [fp_sites()],
-#' [fp_richness()], [fp_ppc()] or `simulate()` method yet, and none of the
+#' results may change in a minor version. It has none of the
 #' observation options of [fp_occu_ms()] beyond the recorder effect
 #' (`by_species`, `random_fp`, `fp_group`, `random_ver`, `ver`), nor the
 #' observation-confirmation design. See [crywolf-api].
@@ -68,19 +67,23 @@
 #' were recovered, but their extinction was shrunk towards the community
 #' mean (bias -0.42 on the logit scale, 90% intervals covering the truth in
 #' 83% of fits).
-#' @seealso [fp_occu_ms()], [fp_occu_dyn()], [fp_data()]
+#' **Outputs.** [fp_sites()] (one row per site, season and species),
+#' [fp_richness()] (one row per site-season), [fp_ppc()] and
+#' [simulate()][simulate.fp_occu_ms_dyn()] run the code of [fp_occu_dyn()]
+#' species by species, with the values of each species in the same
+#' posterior draws: the states of each species are drawn over seasons by
+#' forward filtering, backward sampling, so that richness keeps the joint
+#' posterior of the species. [simulate_fp_ms_dyn()] simulates data from
+#' known values.
+#' @seealso [fp_occu_ms()], [fp_occu_dyn()], [fp_data()], [simulate_fp_ms_dyn()]
 #' @export
 #' @examplesIf instantiate::stan_cmdstan_exists()
 #' \donttest{
-#' s <- simulate_fp_ms(nspecies = 3, nsite = 40, seed = 1)
-#' # two copies of the same detections as two seasons, to show the call
-#' a <- rbind(transform(s$data$auto, season = 1), transform(s$data$auto, season = 2))
-#' v <- rbind(transform(s$data$verified, season = 1),
-#'            transform(s$data$verified, season = 2))
-#' d <- fp_data(a, s$data$sites, v, season = "season", species = s$data$species)
-#' m <- fp_occu_ms_dyn(d, psi1 = ~ x, random_recorder = FALSE,
+#' s <- simulate_fp_ms_dyn(nspecies = 4, nsite = 40, nseason = 3, seed = 1)
+#' m <- fp_occu_ms_dyn(s$data, psi1 = ~ x, col = ~ rain, ext = ~ x,
 #'                     chains = 2, threads_per_chain = 1)
 #' m
+#' head(fp_richness(m))
 #' }
 fp_occu_ms_dyn <- function(data, psi1 = ~ 1, col = ~ 1, ext = ~ 1, det = ~ 1, fp = ~ 1,
                            random_recorder = !is.null(data$recorder),
@@ -255,9 +258,9 @@ as_draws_df.fp_occu_ms_dyn <- function(x, ...) {
 }
 
 #' readable draws: the names of fp_occu_ms() for the observation model, and
-#' for each process (psi1, col, ext) the community means <proc>_<term>, the
-#' sds among species sd_<proc>_<term> and the species values
-#' <proc>_<term>[species]
+#' for each process (psi1, col, ext) the community means `<proc>_<term>`, the
+#' sds among species `sd_<proc>_<term>` and the species values
+#' `<proc>_<term>[species]`
 #' @noRd
 .pretty_draws_ms_dyn <- function(fit, sd_list) {
   des <- sd_list$design

@@ -7,7 +7,7 @@
 fp_richness(object, prob = 0.95, ndraws = NULL, seed = NULL)
 }
 \arguments{
-\item{object}{An \code{fp_occu_ms} object.}
+\item{object}{An \code{fp_occu_ms} or \code{fp_occu_ms_dyn} object.}
 
 \item{prob}{Width of the credible intervals.}
 
@@ -16,7 +16,8 @@ fp_richness(object, prob = 0.95, ndraws = NULL, seed = NULL)
 \item{seed}{Optional seed for the choice of draws.}
 }
 \value{
-A data frame, one row per site, with the site columns of the data,
+A data frame, one row per site (per site-season for an
+\code{fp_occu_ms_dyn} model), with the site columns of the data,
 \code{richness} (posterior mean number of species present, with
 \code{richness_lower} and \code{richness_upper}, quantiles of its posterior
 distribution), \code{richness_psi} (expected number of species from the
@@ -27,7 +28,8 @@ species whose presence a verified detection proves).
 \description{
 Counts, for each site, the species of an \code{\link[=fp_occu_ms]{fp_occu_ms()}} model that are
 present, from the posterior of the occupancy state of every species at
-the site. \strong{In development}, as \code{\link[=fp_occu_ms]{fp_occu_ms()}}.
+the site; for an \code{\link[=fp_occu_ms_dyn]{fp_occu_ms_dyn()}} model, for each site and season.
+\strong{In development}, as \code{\link[=fp_occu_ms]{fp_occu_ms()}}.
 }
 \details{
 For each posterior draw, the state of each species at each site is drawn
@@ -35,6 +37,13 @@ from its conditional posterior given the data of that species at that site
 (as in \code{\link[=fp_sites]{fp_sites()}}), and the richness of the site is the number of
 species drawn as present. The species are those of the model: a species
 never detected anywhere is not in the list and is not counted.
+
+For an \code{\link[=fp_occu_ms_dyn]{fp_occu_ms_dyn()}} model, the states of each species are drawn
+jointly over the seasons of each site, given all its data, by forward
+filtering, backward sampling, as in \code{\link[=fp_sites]{fp_sites()}}; \code{richness_psi} is the
+expected number of species from initial occupancy carried forward by
+colonization and extinction, and the result has one row per site-season,
+with the site and season columns and the season covariates.
 }
 \examples{
 \dontshow{if (instantiate::stan_cmdstan_exists()) withAutoprint(\{ # examplesIf}
@@ -48,5 +57,5 @@ plot(rowSums(s$truth$z), r$richness)
 \dontshow{\}) # examplesIf}
 }
 \seealso{
-\code{\link[=fp_occu_ms]{fp_occu_ms()}}, \code{\link[=fp_sites]{fp_sites()}}
+\code{\link[=fp_occu_ms]{fp_occu_ms()}}, \code{\link[=fp_occu_ms_dyn]{fp_occu_ms_dyn()}}, \code{\link[=fp_sites]{fp_sites()}}
 }

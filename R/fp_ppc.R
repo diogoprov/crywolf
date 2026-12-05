@@ -11,6 +11,9 @@
 #'   filtering, backward sampling; or an `fp_occu_ms` object, for which
 #'   detections are summed per site and species, the discrepancy is summed
 #'   over species, and each species also gets its own p-value; or an
+#'   `fp_occu_ms_dyn` object, which combines the two: detections summed per
+#'   site, season and species, states drawn over seasons species by species;
+#'   or an
 #'   `fp_occu_rn` object, for which the abundance of each site is drawn
 #'   from its conditional posterior given the data and the parameters, and
 #'   the detections are replicated given it.
@@ -63,7 +66,8 @@
 #'   sites in columns), `fit_obs` and `fit_rep` (discrepancy of the observed and
 #'   replicated data, one value per draw), `p_value`, `site` (the site
 #'   identifiers of the columns), `method`, and `fit_stat`; for a dynamic
-#'   model, also `season`, the season of each column; for a multispecies
+#'   model (also the dynamic multispecies one), also `season`, the season of
+#'   each column; for a multispecies
 #'   model, also `species`, the species of each column, and `p_species`, the
 #'   Bayesian p-value of each species.
 #' @seealso [fp_occu()], [fp_calibrate()]
@@ -81,11 +85,11 @@ fp_ppc <- function(object, method = c("automated", "verified"),
                    fit_stat = c("freeman-tukey", "chi-squared"),
                    ndraws = 1000, seed = NULL) {
   dyn <- inherits(object, "fp_occu_dyn")
-  ms <- inherits(object, "fp_occu_ms")
+  ms <- inherits(object, c("fp_occu_ms", "fp_occu_ms_dyn"))
   rn <- inherits(object, "fp_occu_rn")
   if (!inherits(object, "fp_occu") && !dyn && !ms && !rn) {
-    stop("`object` must be an `fp_occu`, `fp_occu_dyn`, `fp_occu_ms` or ",
-         "`fp_occu_rn` fit.", call. = FALSE)
+    stop("`object` must be an `fp_occu`, `fp_occu_dyn`, `fp_occu_ms`, ",
+         "`fp_occu_ms_dyn` or `fp_occu_rn` fit.", call. = FALSE)
   }
   method <- match.arg(method)
   fit_stat <- match.arg(fit_stat)
@@ -124,7 +128,8 @@ print.fp_ppc <- function(x, digits = 3, ...) {
       sep = "")
   cat(sprintf("  statistic:          %s\n", x$fit_stat))
   cat(sprintf(if (is.null(x$species)) "  draws, sites:       %d, %d\n" else
-                "  draws, site x species: %d, %d\n", nrow(x$yrep), ncol(x$yrep)))
+                if (is.null(x$season)) "  draws, site x species: %d, %d\n" else
+                  "  draws, site-season x species: %d, %d\n", nrow(x$yrep), ncol(x$yrep)))
   cat(sprintf("  mean discrepancy:   observed %s, replicated %s\n",
               format(mean(x$fit_obs), digits = digits),
               format(mean(x$fit_rep), digits = digits)))

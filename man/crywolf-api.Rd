@@ -87,9 +87,10 @@ after 2.3.0, prepares directed review rounds of 'sheepdog'; it follows
 \code{select_directed()}, which may still change. Their arguments, classes and
 results may change in a minor version; the NEWS will say so. Each says
 so in its help. \code{\link[=fp_occu_ms_dyn]{fp_occu_ms_dyn()}}, the dynamic multispecies model, with
-the \code{fp_occu_ms_dyn} class and its methods, is new after 2.3.0 and still
-gaining its outputs and options; its arguments, names and results may
-change in a minor version too. \code{\link[=fp_read_sheepdog]{fp_read_sheepdog()}}, by contrast, reads a versioned
+the \code{fp_occu_ms_dyn} class and its methods, and its simulator
+\code{\link[=simulate_fp_ms_dyn]{simulate_fp_ms_dyn()}} are new after 2.3.0 and still gaining their
+options; their arguments, names and results may change in a minor version
+too. \code{\link[=fp_read_sheepdog]{fp_read_sheepdog()}}, by contrast, reads a versioned
 export format (\code{sheepdog-occupancy}, schema 1) and is stable.
 }
 

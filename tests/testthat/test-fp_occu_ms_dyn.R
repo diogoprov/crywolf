@@ -183,6 +183,17 @@ test_that("with one species the likelihood equals that of fp_occu_dyn()", {
   expect_lt(max(abs(a - b) / pmax(1, abs(a))), 1e-12)
 })
 
+# the log-likelihood of each site and species in R, from the parameters of
+# each species (.ms_dyn_species()), against the log_lik of the fit
+expect_ms_dyn_loglik <- function(m) {
+  sp <- crywolf:::.ms_dyn_species(m, NULL)
+  r <- vapply(sp, function(x) crywolf:::.dyn_loglik(x$stan_data, x$pars),
+              matrix(0, posterior::ndraws(m$draws), m$stan_data$nsite_phys))
+  a <- unclass(posterior::as_draws_matrix(m$fit$draws("log_lik")))
+  b <- matrix(aperm(r, c(1, 3, 2)), nrow(a))
+  expect_lt(max(abs(a - b) / pmax(1, abs(a))), 1e-10)
+}
+
 test_that("fp_occu_ms_dyn() fits and returns readable outputs", {
   skip_if_no_cmdstan()
   s <- simulate_fp_ms(nspecies = 3, nsite = 10, nocc = 3, frac_verified = 0.4, nver = 2,
@@ -190,12 +201,13 @@ test_that("fp_occu_ms_dyn() fits and returns readable outputs", {
   # two copies of the data as two seasons
   a <- rbind(transform(s$data$auto, season = 1), transform(s$data$auto, season = 2))
   v <- rbind(transform(s$data$verified, season = 1), transform(s$data$verified, season = 2))
-  d <- suppressWarnings(fp_data(a, s$data$sites, v, season = "season", species = s$data$species))
+  d <- suppressWarnings(fp_data(a, s$data$sites, v, recorder = s$data$recorder,
+                                season = "season", species = s$data$species))
   expect_message(
     m <- suppressWarnings(fp_occu_ms_dyn(d, psi1 = ~ x, col = ~ x, chains = 2,
                                          iter_warmup = 100, iter_sampling = 50,
                                          threads_per_chain = 1, seed = 1, refresh = 0,
-                                         show_messages = FALSE)),
+                                         show_messages = FALSE, sig_figs = 18)),
     "centered = FALSE")
   expect_s3_class(m, "fp_occu_ms_dyn")
   expect_equal(m$stan_data$nseason, 2)
@@ -219,4 +231,106 @@ test_that("fp_occu_ms_dyn() fits and returns readable outputs", {
   expect_false(any(grepl("[", out[grepl("^ *psi1_", out)], fixed = TRUE)))
   expect_s3_class(summary(m), "summary.fp_occu")
   expect_true(all(vars %in% summary(m)$table$variable))
+  # given its parameters, each species is an fp_occu_dyn() model of its rows
+  # (with the recorder effects of this fit): the log-likelihoods of the
+  # species, by the forward algorithm in R, are the log_lik of the site x
+  # species chains (species fastest)
+  expect_true(m$random_recorder)
+  expect_ms_dyn_loglik(m)
+})
+
+test_that("simulate_fp_ms_dyn() returns data and truth in the shape of the model", {
+  s <- simulate_fp_ms_dyn(nspecies = 3, nsite = 12, nseason = 4, nocc = 2, seed = 1)
+  expect_s3_class(s, "fp_sim_ms_dyn")
+  d <- s$data
+  expect_equal(d$species_names, c("sp1", "sp2", "sp3"))
+  expect_length(d$seasons, 4)
+  expect_equal(nrow(d$auto), 12 * 4 * 2 * 3)
+  expect_equal(dim(s$truth$z), c(12, 4, 3))
+  # a verified detection only where the species is present
+  v <- d$verified[d$verified$y == 1, ]
+  expect_true(all(s$truth$z[cbind(v$site, v$season, match(v$species, d$species_names))] == 1))
+  # the names of the truth are those of the output of fp_occu_ms_dyn()
+  expect_true(all(c("psi1_x", "sd_psi1_x", "col_rain", "ext_(Intercept)",
+                    "sd_ext_(Intercept)", "fp_gap", "col_rain[sp2]",
+                    "det_(Intercept)[sp3]", "p10_ref[sp1]") %in% names(s$truth$pars)))
+  expect_equal(unname(s$truth$p10_bar), unname(s$truth$pars[sprintf("p10_ref[sp%d]", 1:3)]))
+  # with no spread among species, every species has the community values
+  s0 <- simulate_fp_ms_dyn(nspecies = 2, nsite = 5, nseason = 2, sd_psi1 = 0, sd_col = 0,
+                           sd_ext = 0, sd_b = 0, sd_p11 = 0, sd_gap = 0, seed = 1)
+  expect_equal(unname(s0$truth$pars[c("psi1_x[sp1]", "psi1_x[sp2]")]), c(0, 0))
+  expect_output(print(s), "3 species at 12 sites over 4 seasons")
+  # ten species or more keep the order of the truth in the data
+  s12 <- simulate_fp_ms_dyn(nspecies = 12, nsite = 4, nseason = 2, nocc = 1, seed = 1)
+  expect_equal(s12$data$species_names, sprintf("sp%d", 1:12))
+  expect_equal(dimnames(s12$truth$z)[[3]], s12$data$species_names)
+  expect_error(simulate_fp_ms_dyn(nseason = 1), "nseason >= 2")
+  expect_error(simulate_fp_ms_dyn(p10 = 0.6, p11 = 0.5), "p10 < p11")
+  expect_error(simulate_fp_ms_dyn(nsite = NA), "single finite")
+})
+
+test_that("fp_sites(), fp_richness(), fp_ppc() and simulate() work species by species", {
+  skip_if_no_cmdstan()
+  s <- simulate_fp_ms_dyn(nspecies = 3, nsite = 15, nseason = 3, nocc = 3, seed = 2)
+  m <- suppressMessages(suppressWarnings(
+    fp_occu_ms_dyn(s$data, psi1 = ~ x, col = ~ rain, ext = ~ x, chains = 2,
+                   iter_warmup = 150, iter_sampling = 50, threads_per_chain = 1, seed = 1,
+                   refresh = 0, show_messages = FALSE, sig_figs = 18)))
+  expect_true(all(names(s$truth$pars) %in% posterior::variables(as_draws_df(m))))
+  expect_ms_dyn_loglik(m)
+  sp <- s$data$species_names
+
+  # fp_sites(): site by site, seasons in order, species in the order of the model
+  fs <- fp_sites(m, ndraws = 40, seed = 1)
+  expect_s3_class(fs, "fp_sites")
+  expect_equal(nrow(fs), 15 * 3 * 3)
+  expect_equal(fs$species, rep(sp, 15 * 3))
+  expect_equal(fs$season, rep(rep(1:3, each = 3), 15))
+  expect_equal(fs$site, rep(1:15, each = 9))
+  expect_true(all(fs$occupied[fs$verified] == 1))
+  expect_true(all(fs$psi >= 0 & fs$psi <= 1 & fs$occupied >= 0 & fs$occupied <= 1))
+  # detections of each site, season and species, from the data
+  a <- s$data$auto
+  n <- stats::aggregate(y ~ site + season + species, a, sum)
+  i <- match(paste(fs$site, fs$season, fs$species), paste(n$site, n$season, n$species))
+  expect_equal(fs$detections, n$y[i])
+  # same seed, same table
+  expect_equal(fs, fp_sites(m, ndraws = 40, seed = 1))
+
+  # fp_richness(): one row per site-season; the species of fp_sites() summed
+  fr <- fp_richness(m, ndraws = 40, seed = 1)
+  expect_equal(nrow(fr), 15 * 3)
+  expect_equal(fr$season, rep(1:3, 15))
+  expect_true(all(fr$richness >= fr$verified & fr$richness <= 3))
+  expect_true(all(fr$verified <= fr$richness_lower & fr$richness_lower <= fr$richness_upper &
+                    fr$richness_upper <= 3))
+  expect_equal(fr$verified, as.vector(tapply(fs$verified, rep(seq_len(45), each = 3), sum)))
+  expect_equal(fr$detected, as.vector(tapply(fs$detections > 0, rep(seq_len(45), each = 3), sum)))
+  expect_equal(fr$richness_psi, as.vector(tapply(fs$psi, rep(seq_len(45), each = 3), sum)),
+               tolerance = 1e-12)
+
+  # fp_ppc(): columns are site-season x species
+  pp <- fp_ppc(m, ndraws = 30, seed = 1)
+  expect_s3_class(pp, "fp_ppc")
+  expect_equal(ncol(pp$yrep), 15 * 3 * 3)
+  expect_equal(length(pp$season), ncol(pp$yrep))
+  expect_equal(names(pp$p_species), sp)
+  expect_output(print(pp), "site-season x species")
+  expect_s3_class(fp_ppc(m, method = "verified", ndraws = 30, seed = 1), "fp_ppc")
+
+  # simulate(): the structure of the data, states for every species and season
+  new <- simulate(m, nsim = 2, seed = 1)
+  expect_length(new, 2)
+  d1 <- new[[1]]$data
+  expect_equal(d1$species_names, sp)
+  expect_equal(nrow(d1$auto), nrow(s$data$auto))
+  expect_equal(nrow(d1$verified), nrow(s$data$verified))
+  expect_equal(dim(new[[1]]$truth$z), c(15, 3, 3))
+  expect_equal(dim(new[[1]]$truth$p10_site), c(45, 3))
+  expect_true(all(c("psi1_x[sp1]", "col_rain[sp3]", "ext_(Intercept)[sp2]") %in%
+                    names(new[[1]]$truth$pars)))
+  v <- d1$verified[d1$verified$y == 1, ]
+  expect_true(all(new[[1]]$truth$z[cbind(v$site, v$season, match(v$species, sp))] == 1))
+  post <- simulate(m, nsim = 1, seed = 1, truth = "posterior")
+  expect_equal(dim(post[[1]]$truth$z), c(15, 3, 3))
 })

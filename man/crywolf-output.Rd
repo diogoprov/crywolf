@@ -250,6 +250,21 @@ equilibrium occupancy \eqn{\gamma / (\gamma + \epsilon)}{gamma / (gamma
 (see \link{crywolf-api}).
 }
 
+\section{Dynamic multispecies model}{
+
+\code{\link[=fp_occu_ms_dyn]{fp_occu_ms_dyn()}} (experimental) uses the names of the multispecies
+model for the observation model, and for each of initial occupancy,
+colonization and extinction the community means \verb{psi1_<term>},
+\verb{col_<term>} and \verb{ext_<term>}, the standard deviations among species
+\verb{sd_psi1_<term>}, \verb{sd_col_<term>} and \verb{sd_ext_<term>}, and the values of
+each species \verb{psi1_<term>[species]}, \verb{col_<term>[species]} and
+\verb{ext_<term>[species]}. \code{log_lik} has one value per site and species,
+over all the seasons, the species varying fastest. \code{\link[=fp_sites]{fp_sites()}} returns
+one row per site, season and species, and \code{\link[=fp_richness]{fp_richness()}} one row per
+site-season. The raw Stan names are \code{mu_psi1[k]}, \code{sigma_psi1[k]} and
+\code{beta_psi1[k, s]}, and likewise for \code{col} and \code{ext}.
+}
+
 \section{Readable draws and raw Stan names}{
 
 The fitted object contains \code{draws}, \code{fit} (the backend fit), \code{data},

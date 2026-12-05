@@ -215,7 +215,8 @@ plot.fp_effects <- function(x, xlab = x$covariate[1], ...) {
 #' but a high false-positive rate can still be unlikely to be occupied.
 #'
 #' @param object An `fp_occu` object, an `fp_occu_dyn` object, an
-#'   `fp_occu_ms` object or an `fp_occu_rn` object (see Details).
+#'   `fp_occu_ms` object, an `fp_occu_ms_dyn` object or an `fp_occu_rn`
+#'   object (see Details).
 #' @param prob Width of the credible intervals.
 #' @param ndraws Number of posterior draws to use (all by default).
 #' @param seed Optional seed for the choice of draws.
@@ -234,6 +235,10 @@ plot.fp_effects <- function(x, xlab = x$covariate[1], ...) {
 #' and species, with the species column of the data after the site columns,
 #' and every column refers to that species at that site.
 #'
+#' For a dynamic multispecies model ([fp_occu_ms_dyn()]) the result has one
+#' row per site, season and species, site by site with the seasons in order,
+#' and the columns are those of a dynamic model for that species.
+#'
 #' For a Royle-Nichols model ([fp_occu_rn()]), `psi` is
 #' \eqn{1 - e^{-\lambda}} with \eqn{\lambda} from the covariates of
 #' log abundance alone, `occupied` the probability that the site's
@@ -244,6 +249,7 @@ plot.fp_effects <- function(x, xlab = x$covariate[1], ...) {
 #'
 #' @return A data frame of class `fp_sites`, one row per site (per
 #'   site-season for a dynamic model, per site and species for a
+#'   multispecies model, per site, season and species for a dynamic
 #'   multispecies model), with the
 #'   site columns of the data, `psi` (occupancy probability, with `psi_lower`
 #'   and `psi_upper`), `occupied` (posterior probability that the site is
@@ -268,6 +274,7 @@ plot.fp_effects <- function(x, xlab = x$covariate[1], ...) {
 fp_sites <- function(object, prob = 0.95, ndraws = NULL, seed = NULL) {
   if (inherits(object, "fp_occu_dyn")) return(.fp_sites_dyn(object, prob, ndraws, seed))
   if (inherits(object, "fp_occu_ms")) return(.fp_sites_ms(object, prob, ndraws, seed))
+  if (inherits(object, "fp_occu_ms_dyn")) return(.fp_sites_ms_dyn(object, prob, ndraws, seed))
   if (inherits(object, "fp_occu_rn")) return(.fp_sites_rn(object, prob, ndraws, seed))
   sd <- object$stan_data
   if (!is.null(seed)) .set_seed(seed)

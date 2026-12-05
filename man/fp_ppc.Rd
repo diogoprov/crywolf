@@ -19,6 +19,9 @@ and the latent states are drawn jointly over seasons by forward
 filtering, backward sampling; or an \code{fp_occu_ms} object, for which
 detections are summed per site and species, the discrepancy is summed
 over species, and each species also gets its own p-value; or an
+\code{fp_occu_ms_dyn} object, which combines the two: detections summed per
+site, season and species, states drawn over seasons species by species;
+or an
 \code{fp_occu_rn} object, for which the abundance of each site is drawn
 from its conditional posterior given the data and the parameters, and
 the detections are replicated given it.}
@@ -43,7 +46,8 @@ per site), \code{yrep} (matrix of replicated detections, draws in rows and
 sites in columns), \code{fit_obs} and \code{fit_rep} (discrepancy of the observed and
 replicated data, one value per draw), \code{p_value}, \code{site} (the site
 identifiers of the columns), \code{method}, and \code{fit_stat}; for a dynamic
-model, also \code{season}, the season of each column; for a multispecies
+model (also the dynamic multispecies one), also \code{season}, the season of
+each column; for a multispecies
 model, also \code{species}, the species of each column, and \code{p_species}, the
 Bayesian p-value of each species.
 }

@@ -45,6 +45,7 @@ reference:
       - fp_state_draws
       - predict.fp_occu_ms
       - simulate_fp_ms
+      - simulate_fp_ms_dyn
       - fp_occu_rn
       - fp_occu_rn-methods
       - fp_occu_mc
@@ -80,6 +81,7 @@ reference:
       - simulate.fp_occu
       - simulate.fp_occu_dyn
       - simulate.fp_occu_ms
+      - simulate.fp_occu_ms_dyn
       - plot.fp_calibration
   - title: Example data
     desc: >

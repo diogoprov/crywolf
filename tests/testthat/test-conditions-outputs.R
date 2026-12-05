@@ -128,9 +128,10 @@ test_that("fp_occu_mc() warns when the fits have different numbers of draws", {
 })
 
 test_that("multispecies outputs check their input", {
-  expect_error(fp_richness(list()), "`object` must be an `fp_occu_ms` fit.", fixed = TRUE)
+  expect_error(fp_richness(list()), "`object` must be an `fp_occu_ms` or `fp_occu_ms_dyn` fit.",
+               fixed = TRUE)
   expect_error(fp_richness(structure(list(), class = "fp_occu")),
-               "`object` must be an `fp_occu_ms` fit.", fixed = TRUE)
+               "`object` must be an `fp_occu_ms` or `fp_occu_ms_dyn` fit.", fixed = TRUE)
   expect_error(fp_state_draws(list()),
                "`object` of fp_state_draws() must be an `fp_occu_ms` fit.", fixed = TRUE)
 
@@ -150,6 +151,19 @@ test_that("multispecies outputs check their input", {
   m <- fake_ms(data = list(), stan_data = list(N1 = 0))
   expect_error(fp_ppc(m, method = "verified"),
                "The data of this multispecies fit have no verified occasions.", fixed = TRUE)
+
+  # the same checks for the dynamic multispecies model
+  dyn <- function(...) structure(list(...), class = "fp_occu_ms_dyn")
+  expect_error(fp_sites(dyn(data = list(species = "species",
+                                        sites = data.frame(site = "A", species = "x")))),
+               "already has a column `species`", fixed = TRUE)
+  expect_error(fp_ppc(dyn(data = list(), stan_data = list(N1 = 0)), method = "verified"),
+               "no verified occasions", fixed = TRUE)
+  local_mocked_bindings(.richness_ms_dyn = function(object, ndraws) {
+    list(sites = data.frame(site = "A", season = 1, richness = 1), z = matrix(0, 1, 1),
+         psi = matrix(0, 1, 1), detected = 0, verified = 0)
+  })
+  expect_error(fp_richness(dyn()), "already has column(s) richness", fixed = TRUE)
 
   m <- fake_ms(data = list(species = "species", species_names = c("a", "b")),
                formulas = list(occ = ~ 1, fp = NULL))

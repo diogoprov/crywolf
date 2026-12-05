@@ -172,8 +172,8 @@ fp_occu_ms <- function(data, occ = ~ 1, det = ~ 1, fp = ~ 1,
   }
   if (!is.null(data$season)) {
     stop("`data` has seasons (`fp_data(season = )`), which fp_occu_ms() would ",
-         "ignore; the dynamic multispecies model is not yet available. Keep ",
-         "the rows of one season, or fit one species with fp_occu_dyn().",
+         "ignore; fit them with fp_occu_ms_dyn(), or keep the rows of one ",
+         "season.",
          call. = FALSE)
   }
   for (arg in c("centered", "centered_occ")) {
@@ -436,6 +436,17 @@ as_draws_df.fp_occu_ms <- function(x, ...) {
 #' each species
 #' @noRd
 .pretty_draws_ms <- function(fit, sd_list) {
+  map <- .ms_name_map(sd_list)
+  dr <- posterior::as_draws_df(fit$draws(variables = unique(sub("\\[.*", "", names(map)))))
+  dr <- posterior::subset_draws(dr, variable = names(map))
+  posterior::variables(dr) <- unname(map[posterior::variables(dr)])
+  dr
+}
+
+#' the map from Stan names to the readable names of fp_occu_ms(), also used
+#' by fp_occu_ms_dyn() for its observation model
+#' @noRd
+.ms_name_map <- function(sd_list) {
   sd <- sd_list$stan_data
   des <- sd_list$design
   map <- .name_map(des, sd$estimate_fp == 1, sd$estimate_re == 1,
@@ -480,8 +491,5 @@ as_draws_df.fp_occu_ms <- function(x, ...) {
            if (isTRUE(sd$estimate_fp_group == 1)) c("sigma_v[1]" = "sd_fp_group"),
            if (isTRUE(sd$estimate_fp_re == 1)) c("sigma_t[1]" = "sd_fp_site"),
            if (isTRUE(sd$estimate_ver_re == 1)) c("sigma_w[1]" = "sd_verified_site"))
-  dr <- posterior::as_draws_df(fit$draws(variables = unique(sub("\\[.*", "", names(map)))))
-  dr <- posterior::subset_draws(dr, variable = names(map))
-  posterior::variables(dr) <- unname(map[posterior::variables(dr)])
-  dr
+  map
 }

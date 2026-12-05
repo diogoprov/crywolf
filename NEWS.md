@@ -1,9 +1,21 @@
 # crywolf (development version)
 
-* `fp_data()` now accepts `species` and `season` together, for a dynamic
-  multispecies model that is in development and not yet exported. Until it
-  is, `fp_occu_ms()` refuses data with seasons, which it would ignore, and
-  `fp_occu_dyn()` refuses data with species, which it would ignore too.
+* New `fp_occu_ms_dyn()`, experimental: the dynamic (multi-season)
+  occupancy model of `fp_occu_dyn()` for several species at once, with the
+  observation model of `fp_occu_ms()`. Initial occupancy, colonization and
+  extinction take formulas (`psi1`, `col`, `ext`) with site and season
+  covariates; each coefficient varies by species around a community mean
+  (`psi1_<term>`, `sd_psi1_<term>`, `psi1_<term>[species]`, and likewise for
+  `col` and `ext`). It has `print()`, `summary()` and `as_draws_df()`
+  methods; `fp_sites()`, `fp_richness()`, `fp_ppc()`, `simulate()` and the
+  observation options of `fp_occu_ms()` beyond the recorder effect come
+  later. With one season its log-likelihood equals that of `fp_occu_ms()`,
+  and with one species that of `fp_occu_dyn()`, to 1e-12 in the tests.
+
+* `fp_data()` now accepts `species` and `season` together, for
+  `fp_occu_ms_dyn()`. `fp_occu_ms()` refuses data with seasons, which it
+  would ignore, and `fp_occu_dyn()` refuses data with species, which it
+  would ignore too.
 
 * `fp_occu_ms()`, `fp_occu_rn()`, and `fp_occu()` and `fp_occu_dyn()` with
   site effects (`random_fp`, `random_det`) are faster per gradient. Stan's

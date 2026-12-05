@@ -1,20 +1,21 @@
 // ============================================================================
-// Dynamic multispecies false-positive occupancy model (the internal
-// .fp_occu_ms_dyn(), not yet exported). The occupancy of each
-// site x species follows, over seasons, the two-state chain of
-// fp_occu_dyn.stan, with initial occupancy, colonization and extinction of
-// each species drawn from distributions of the community (intercepts only
-// in this version):
+// Dynamic multispecies false-positive occupancy model (fp_occu_ms_dyn()).
+// The occupancy of each site x species follows, over seasons, the two-state
+// chain of fp_occu_dyn.stan, with the coefficients of initial occupancy,
+// colonization and extinction of each species drawn from distributions of
+// the community:
 //
-//   z_is1 ~ Bernoulli(psi1_s)
-//   z_ist ~ Bernoulli(z_is,t-1 (1 - eps_s) + (1 - z_is,t-1) gam_s)
-//   logit(psi1_s) = mu_psi1 + sigma_psi1 zp_s
-//   logit(gam_s)  = mu_col + sigma_col zc_s
-//   logit(eps_s)  = mu_ext + sigma_ext ze_s,     zp, zc, ze ~ Normal(0, 1)
+//   z_is1 ~ Bernoulli(psi1_is)
+//   z_ist ~ Bernoulli(z_is,t-1 (1 - eps_ist) + (1 - z_is,t-1) gam_ist)
+//   logit(psi1_is) = Xpsi1_i beta_psi1_s        (one row per site)
+//   logit(gam_ist) = Xcol_it beta_col_s         (one row per site-season;
+//   logit(eps_ist) = Xext_it beta_ext_s          rows of season 1 unused)
+//   beta_psi1_s[k] = mu_psi1[k] + sigma_psi1[k] zp[k, s],   zp ~ Normal(0, 1)
 //
-// With centered_occ = 1, zp, zc and ze hold the logits themselves, drawn
-// from Normal(mu, sigma): the centred parametrization, which takes far fewer
-// steps when every species has many occasions.
+// and likewise for col (zc) and ext (ze). With centered_occ = 1, zp, zc and
+// ze hold the coefficients themselves, drawn from Normal(mu, sigma): the
+// centred parametrization, which takes far fewer steps when every species
+// has many occasions.
 //
 // The data are those of fp_occu_ms.stan with each site-season as a site:
 // units are numbered ((site - 1) * nseason + season - 1) * nspecies + species,
@@ -25,18 +26,22 @@
 // runs with reduce_sum(), in slices of grainsize sites with all their species
 // and seasons; within a site, the forward algorithm of fp_occu_dyn.stan runs
 // for each species. With one season the log-likelihood equals that of
-// fp_occu_ms.stan with occ = ~ 1 (psi1 in place of the occupancy); with one
-// species and the species deviations at 0, that of fp_occu_dyn.stan with
-// intercepts only.
+// fp_occu_ms.stan (psi1 in place of the occupancy); with one species and the
+// species deviations at 0, that of fp_occu_dyn.stan.
 // ============================================================================
 functions {
 #include fp_emissions.stanfunctions
 
   // Marginal log-likelihood of the site x species chains of sites a to b
   // (site-major, species within site), with the states summed out by the
-  // forward algorithm over seasons.
-  vector chain_loglik(int a, int b, int nseason, int nspecies, vector lpsi1,
-                      vector lcol, vector lext, vector alpha, real gamma0,
+  // forward algorithm over seasons. The logits of initial occupancy (by
+  // site) and of colonization and extinction (by site-season, site-major)
+  // are computed here for the sites of the slice only, from the designs
+  // (data) and the coefficients of the species (columns), so that
+  // reduce_sum() does not copy logits of every site into each slice.
+  vector chain_loglik(int a, int b, int nseason, int nspecies, matrix Xpsi1,
+                      matrix Xcol, matrix Xext, matrix beta_psi1, matrix beta_col,
+                      matrix beta_ext, vector alpha, real gamma0,
                       vector gamma_fp, vector e_fp, vector u, vector d_det, real delta0,
                       vector delta_s, matrix alpha_dev, matrix gamma_dev, vector d_ver,
                       array[] int sp_unit,
@@ -57,19 +62,25 @@ functions {
       = unit_emissions(u0, u1, alpha, gamma0, gamma_fp, e_fp, u, d_det, delta0, delta_s,
                        alpha_dev, gamma_dev, d_ver, sp_unit, design, automated, verified,
                        confirmed, options);
+    int r0 = (a - 1) * nseason + 1;          // first and last site-season of the slice
+    int r1 = b * nseason;
+    matrix[ns, nspecies] lpsi1 = Xpsi1[a:b] * beta_psi1;
+    matrix[ns * nseason, nspecies] lcol = Xcol[r0:r1] * beta_col;
+    matrix[ns * nseason, nspecies] lext = Xext[r0:r1] * beta_ext;
     vector[ns * nspecies] ll;
     for (i in 1:ns) {
       for (s in 1:nspecies) {
         // local index of the unit of season 1
         int k = (i - 1) * per_site + s;
-        real l1 = log_inv_logit(lpsi1[s]) + em.1[k];
-        real l0 = log1m_inv_logit(lpsi1[s])
+        real l1 = log_inv_logit(lpsi1[i, s]) + em.1[k];
+        real l0 = log1m_inv_logit(lpsi1[i, s])
                   + (verified.3[u0 + k - 1] == 1 ? negative_infinity() : em.2[k]);
         for (t in 2:nseason) {
+          int r = (i - 1) * nseason + t;     // the site-season, within the slice
           k += nspecies;
-          real n1 = log_sum_exp(l1 + log1m_inv_logit(lext[s]), l0 + log_inv_logit(lcol[s]))
+          real n1 = log_sum_exp(l1 + log1m_inv_logit(lext[r, s]), l0 + log_inv_logit(lcol[r, s]))
                     + em.1[k];
-          real n0 = log_sum_exp(l1 + log_inv_logit(lext[s]), l0 + log1m_inv_logit(lcol[s]))
+          real n0 = log_sum_exp(l1 + log_inv_logit(lext[r, s]), l0 + log1m_inv_logit(lcol[r, s]))
                     + (verified.3[u0 + k - 1] == 1 ? negative_infinity() : em.2[k]);
           l1 = n1;
           l0 = n0;
@@ -82,8 +93,9 @@ functions {
 
   // partial sum over a slice of sites, for reduce_sum()
   real partial_loglik(array[] int slice, int a, int b, int nseason, int nspecies,
-                      vector lpsi1, vector lcol, vector lext, vector alpha,
-                      real gamma0, vector gamma_fp, vector e_fp, vector u, vector d_det,
+                      matrix Xpsi1, matrix Xcol, matrix Xext, matrix beta_psi1,
+                      matrix beta_col, matrix beta_ext, vector alpha, real gamma0,
+                      vector gamma_fp, vector e_fp, vector u, vector d_det,
                       real delta0, vector delta_s, matrix alpha_dev, matrix gamma_dev,
                       vector d_ver, array[] int sp_unit,
                       tuple(matrix, matrix, matrix, matrix, matrix) design,
@@ -95,7 +107,8 @@ functions {
                       tuple(array[] int, array[] int, array[] int, matrix,
                             array[] int, array[] int, matrix) confirmed,
                       array[] int options) {
-    return sum(chain_loglik(a, b, nseason, nspecies, lpsi1, lcol, lext, alpha, gamma0,
+    return sum(chain_loglik(a, b, nseason, nspecies, Xpsi1, Xcol, Xext, beta_psi1,
+                            beta_col, beta_ext, alpha, gamma0,
                             gamma_fp, e_fp, u, d_det, delta0, delta_s, alpha_dev,
                             gamma_dev, d_ver, sp_unit, design, automated, verified,
                             confirmed, options));
@@ -107,6 +120,12 @@ data {
   int<lower=1> nseason;
   int<lower=1> nsite_phys;                   // sites: nsite / nseason
   int<lower=1> grainsize;                    // physical sites per reduce_sum() slice (as in fp_occu_ms.stan, set from the threads)
+  int<lower=1> Kpsi1;                        // initial occupancy design, by site
+  matrix[nsite_phys, Kpsi1] Xpsi1;
+  int<lower=1> Kcol;                         // colonization design, by site-season (site-major)
+  matrix[nsite, Kcol] Xcol;
+  int<lower=1> Kext;                         // extinction design, by site-season (site-major)
+  matrix[nsite, Kext] Xext;
   int<lower=1> nspecies;
   int<lower=1> nunit;                        // site x species: nsite * nspecies
   array[nunit] int<lower=1, upper=nspecies> sp_unit;  // species of each unit
@@ -268,15 +287,15 @@ transformed data {
 }
 
 parameters {
-  real mu_psi1;                              // community means and sds among species of
-  real<lower=0> sigma_psi1;                  // logit initial occupancy, colonization
-  vector[nspecies] zp;                       // and extinction
-  real mu_col;
-  real<lower=0> sigma_col;
-  vector[nspecies] zc;
-  real mu_ext;
-  real<lower=0> sigma_ext;
-  vector[nspecies] ze;
+  vector[Kpsi1] mu_psi1;                     // community means and sds among species of
+  vector<lower=0>[Kpsi1] sigma_psi1;         // the coefficients of initial occupancy,
+  matrix[Kpsi1, nspecies] zp;                // colonization and extinction
+  vector[Kcol] mu_col;
+  vector<lower=0>[Kcol] sigma_col;
+  matrix[Kcol, nspecies] zc;
+  vector[Kext] mu_ext;
+  vector<lower=0>[Kext] sigma_ext;
+  matrix[Kext, nspecies] ze;
   vector[Kalpha] alpha;                      // alpha[1]: community mean detection intercept
   real<lower=0> sigma_alpha;
   vector[nspecies] za;
@@ -305,10 +324,14 @@ parameters {
 transformed parameters {
   vector[nrec] u = centered == 1 && estimate_re == 1 ? u_raw : sigma_u * u_raw;
   real gamma0 = alpha[1] - mu_gap;
-  // with centered_occ = 1, zp, zc and ze hold the species values themselves
-  vector[nspecies] lpsi1 = centered_occ == 1 ? zp : mu_psi1 + sigma_psi1 * zp;
-  vector[nspecies] lcol = centered_occ == 1 ? zc : mu_col + sigma_col * zc;
-  vector[nspecies] lext = centered_occ == 1 ? ze : mu_ext + sigma_ext * ze;
+  // coefficients of each species (columns); with centered_occ = 1, zp, zc
+  // and ze hold them
+  matrix[Kpsi1, nspecies] beta_psi1 = centered_occ == 1
+    ? zp : rep_matrix(mu_psi1, nspecies) + diag_pre_multiply(sigma_psi1, zp);
+  matrix[Kcol, nspecies] beta_col = centered_occ == 1
+    ? zc : rep_matrix(mu_col, nspecies) + diag_pre_multiply(sigma_col, zc);
+  matrix[Kext, nspecies] beta_ext = centered_occ == 1
+    ? ze : rep_matrix(mu_ext, nspecies) + diag_pre_multiply(sigma_ext, ze);
   vector[nspecies] alpha_sp = centered == 1 ? za : alpha[1] + sigma_alpha * za;
   vector[nspecies] gap_sp = centered == 1 ? exp(zg) : mu_gap * exp(sigma_gap * zg);
   // deviations of the species from the community slopes and verified
@@ -328,20 +351,23 @@ transformed parameters {
 }
 
 model {
-  mu_psi1        ~ normal(0, prior_sd_int);
-  mu_col         ~ normal(0, prior_sd_int);
-  mu_ext         ~ normal(0, prior_sd_int);
+  mu_psi1[1]     ~ normal(0, prior_sd_int);
+  mu_col[1]      ~ normal(0, prior_sd_int);
+  mu_ext[1]      ~ normal(0, prior_sd_int);
+  if (Kpsi1 > 1) mu_psi1[2:Kpsi1] ~ normal(0, prior_sd_slope);
+  if (Kcol > 1) mu_col[2:Kcol] ~ normal(0, prior_sd_slope);
+  if (Kext > 1) mu_ext[2:Kext] ~ normal(0, prior_sd_slope);
   sigma_psi1     ~ normal(0, species_sd);
   sigma_col      ~ normal(0, species_sd);
   sigma_ext      ~ normal(0, species_sd);
   if (centered_occ == 1) {
-    zp ~ normal(mu_psi1, sigma_psi1);
-    zc ~ normal(mu_col, sigma_col);
-    ze ~ normal(mu_ext, sigma_ext);
+    for (k in 1:Kpsi1) zp[k] ~ normal(mu_psi1[k], sigma_psi1[k]);
+    for (k in 1:Kcol) zc[k] ~ normal(mu_col[k], sigma_col[k]);
+    for (k in 1:Kext) ze[k] ~ normal(mu_ext[k], sigma_ext[k]);
   } else {
-    zp ~ std_normal();
-    zc ~ std_normal();
-    ze ~ std_normal();
+    to_vector(zp) ~ std_normal();
+    to_vector(zc) ~ std_normal();
+    to_vector(ze) ~ std_normal();
   }
   alpha[1]       ~ normal(0, prior_sd_int);
   if (Kalpha > 1) alpha[2:Kalpha] ~ normal(0, prior_sd_slope);
@@ -395,8 +421,8 @@ model {
     vector[nd_ver] d_ver = rep_vector(0, nd_ver);
     if (nsv > 0) d_ver += delta_dev[sp_unit];
     if (estimate_ver_re == 1) d_ver += centered == 1 ? w_raw : sigma_w[1] * w_raw;
-    target += reduce_sum(partial_loglik, site_index, grainsize, nseason, nspecies, lpsi1, lcol,
-                         lext, alpha, gamma0, gamma_fp,
+    target += reduce_sum(partial_loglik, site_index, grainsize, nseason, nspecies, Xpsi1, Xcol,
+                         Xext, beta_psi1, beta_col, beta_ext, alpha, gamma0, gamma_fp,
                          e_fp, u, d_det, delta0, delta_s, alpha_dev, gamma_dev, d_ver,
                          sp_unit, design, automated, verified, confirmed, options);
   }
@@ -434,7 +460,8 @@ generated quantities {
     vector[nd_ver] d_ver = rep_vector(0, nd_ver);
     if (nsv > 0) d_ver += delta_dev[sp_unit];
     if (estimate_ver_re == 1) d_ver += centered == 1 ? w_raw : sigma_w[1] * w_raw;
-    log_lik = chain_loglik(1, nsite_phys, nseason, nspecies, lpsi1, lcol, lext, alpha,
+    log_lik = chain_loglik(1, nsite_phys, nseason, nspecies, Xpsi1, Xcol, Xext, beta_psi1,
+                           beta_col, beta_ext, alpha,
                            gamma0, gamma_fp, e_fp, u, d_det, delta0,
                           delta_s, alpha_dev, gamma_dev, d_ver, sp_unit, design,
                           automated, verified, confirmed, options);

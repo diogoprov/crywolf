@@ -61,10 +61,9 @@
 #'   every species (`y = 0` where the species was not detected), since the
 #'   non-detections are data. The species are the levels of a factor, and
 #'   otherwise the sorted values of `auto` and `verified`. With `season`
-#'   too, the tables are long by species and season, for the dynamic
-#'   multispecies model, which is not yet exported; [fp_occu_ms()] refuses
-#'   such data, and the single-species models refuse any data with
-#'   `species`.
+#'   too, the tables are long by species and season, for
+#'   [fp_occu_ms_dyn()]; [fp_occu_ms()] refuses such data, and the
+#'   single-species models refuse any data with `species`.
 #'
 #' @details
 #' Besides errors for data that cannot be fitted, `fp_data()` warns about

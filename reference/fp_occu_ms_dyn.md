@@ -21,7 +21,12 @@ fp_occu_ms_dyn(
   det = ~1,
   fp = ~1,
   random_recorder = !is.null(data$recorder),
+  ver = ~1,
   priors = fp_priors(),
+  by_species = character(),
+  random_fp = FALSE,
+  fp_group = NULL,
+  random_ver = FALSE,
   centered = "auto",
   centered_occ = "auto",
   chains = 4,
@@ -62,12 +67,22 @@ as_draws_df(x, ...)
   `col` and `ext` site and season covariates. Each coefficient varies by
   species around a community mean. All three keep their intercept.
 
-- det, fp, random_recorder, priors:
+- det, fp, random_recorder, ver, priors, by_species:
 
   As in
   [`fp_occu_ms()`](https://provetelab.org/crywolf/reference/fp_occu_ms.md);
-  `det` and `fp` may also use season covariates. The detection intercept
-  and the false-positive gap vary by species.
+  `det`, `fp` and `ver` may also use season covariates. The detection
+  intercept and the false-positive gap vary by species.
+
+- random_fp, fp_group, random_ver:
+
+  As in
+  [`fp_occu_ms()`](https://provetelab.org/crywolf/reference/fp_occu_ms.md),
+  with sites in place of site-seasons: the effects belong to each site
+  and species (or group of sites and species) and are shared by the
+  seasons, as the site effects of
+  [`fp_occu_dyn()`](https://provetelab.org/crywolf/reference/fp_occu_dyn.md).
+  `fp_group` names a column of the sites table.
 
 - centered, centered_occ:
 
@@ -110,9 +125,10 @@ as_draws_df(x, ...)
 
 An object of class `fp_occu_ms_dyn`, a list with `fit`, `draws`
 (readable names: see Details), `stan_data`, `formulas` (`psi1`, `col`,
-`ext`, `det`, `fp`), `design`, `data`, `random_recorder`, `priors`,
-`centered`, `centered_occ`, `sampler`, `diagnostics` and `call`. Its
-methods are [`print()`](https://rdrr.io/r/base/print.html),
+`ext`, `det`, `fp`, `ver`), `design`, `data`, `by_species`, `random_fp`,
+`fp_group`, `random_ver`, `random_recorder`, `priors`, `centered`,
+`centered_occ`, `sampler`, `diagnostics` and `call`. Its methods are
+[`print()`](https://rdrr.io/r/base/print.html),
 [`summary()`](https://rdrr.io/r/base/summary.html) and
 [`as_draws_df()`](https://mc-stan.org/posterior/reference/draws_df.html).
 
@@ -147,7 +163,9 @@ seasons (`dev/ms-dyn/README.md`), the initial occupancy and colonization
 of two rare species with few detections, most of them false positives,
 were recovered, but their extinction was shrunk towards the community
 mean (bias -0.42 on the logit scale, 90% intervals covering the truth in
-83% of fits). **Outputs.**
+83% of fits).
+
+**Outputs.**
 [`fp_sites()`](https://provetelab.org/crywolf/reference/fp_sites.md)
 (one row per site, season and species),
 [`fp_richness()`](https://provetelab.org/crywolf/reference/fp_richness.md)
@@ -166,11 +184,12 @@ simulates data from known values.
 ## Experimental
 
 This function is experimental (new after 2.3.0): its arguments, names
-and results may change in a minor version. It has none of the
-observation options of
+and results may change in a minor version. It has the observation
+options of
 [`fp_occu_ms()`](https://provetelab.org/crywolf/reference/fp_occu_ms.md)
-beyond the recorder effect (`by_species`, `random_fp`, `fp_group`,
-`random_ver`, `ver`), nor the observation-confirmation design. See
+and both designs (multiple methods and observation confirmation), but
+not runs of detections (`markov`) or site effects on true detection
+(`random_det`). See
 [crywolf-api](https://provetelab.org/crywolf/reference/crywolf-api.md).
 
 ## See also
@@ -190,21 +209,21 @@ m <- fp_occu_ms_dyn(s$data, psi1 = ~ x, col = ~ rain, ext = ~ x,
 #> Parametrization (4 species at 120 site-seasons): centered = FALSE, centered_occ = FALSE; see ?fp_occu_ms_dyn.
 #> Running MCMC with 2 parallel chains, with 1 thread(s) per chain...
 #> 
-#> Chain 1 finished in 22.0 seconds.
-#> Chain 2 finished in 23.7 seconds.
+#> Chain 1 finished in 28.4 seconds.
+#> Chain 2 finished in 31.3 seconds.
 #> 
 #> Both chains finished successfully.
-#> Mean chain execution time: 22.8 seconds.
-#> Total execution time: 23.8 seconds.
+#> Mean chain execution time: 29.8 seconds.
+#> Total execution time: 31.4 seconds.
 #> 
 m
-#> Dynamic multispecies Bayesian false-positive occupancy model (experimental)
+#> Dynamic multispecies Bayesian false-positive occupancy model (multiple-methods design, experimental)
 #> 
 #>   initial occupancy: ~x by species
 #>   colonization:      ~rain by species
 #>   extinction:        ~x by species
 #>   true detection:    ~1 (intercept by species)  
-#>   false positive:    ~1 (gap by species) 
+#>   false positive:    ~1 (gap by species)   
 #>   data:              4 species at 40 sites over 3 seasons, 1920 automated and 160 verified occasions
 #> 
 #>              variable     mean     sd   lower   upper rhat ess_bulk ess_tail

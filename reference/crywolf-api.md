@@ -142,8 +142,8 @@ Each says so in its help.
 the dynamic multispecies model, with the `fp_occu_ms_dyn` class and its
 methods, and its simulator
 [`simulate_fp_ms_dyn()`](https://provetelab.org/crywolf/reference/simulate_fp_ms_dyn.md)
-are new after 2.3.0 and still gaining their options; their arguments,
-names and results may change in a minor version too.
+are new after 2.3.0; their arguments, names and results may change in a
+minor version too.
 [`fp_read_sheepdog()`](https://provetelab.org/crywolf/reference/fp_read_sheepdog.md),
 by contrast, reads a versioned export format (`sheepdog-occupancy`,
 schema 1) and is stable.

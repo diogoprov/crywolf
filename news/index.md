@@ -27,11 +27,15 @@
   species by species in the same posterior draws, with the states drawn
   over seasons by forward filtering, backward sampling. The new
   [`simulate_fp_ms_dyn()`](https://provetelab.org/crywolf/reference/simulate_fp_ms_dyn.md),
-  also experimental, simulates data from known values. The observation
-  options of
+  also experimental, simulates data from known values. It has the
+  observation options of
   [`fp_occu_ms()`](https://provetelab.org/crywolf/reference/fp_occu_ms.md)
-  beyond the recorder effect come later. With one season its
-  log-likelihood equals that of
+  (`ver`, `by_species`, `random_fp`, `fp_group`, `random_ver`) and the
+  observation-confirmation design; the site effects (`random_fp`,
+  `random_ver`) belong to each site and species and are shared by its
+  seasons, as in
+  [`fp_occu_dyn()`](https://provetelab.org/crywolf/reference/fp_occu_dyn.md).
+  With one season its log-likelihood equals that of
   [`fp_occu_ms()`](https://provetelab.org/crywolf/reference/fp_occu_ms.md),
   and with one species that of
   [`fp_occu_dyn()`](https://provetelab.org/crywolf/reference/fp_occu_dyn.md),

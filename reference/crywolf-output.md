@@ -276,6 +276,10 @@ returns one row per site, season and species, and
 [`fp_richness()`](https://provetelab.org/crywolf/reference/fp_richness.md)
 one row per site-season. The raw Stan names are `mu_psi1[k]`,
 `sigma_psi1[k]` and `beta_psi1[k, s]`, and likewise for `col` and `ext`.
+The standard deviations of the random effects (`sd_fp_group`,
+`sd_fp_site`, `sd_verified_site`) are those of
+[`fp_occu_ms()`](https://provetelab.org/crywolf/reference/fp_occu_ms.md),
+with each effect shared by the seasons of its site.
 
 ## Readable draws and raw Stan names
 
@@ -334,12 +338,12 @@ fit <- fp_occu(sim$data, occ = ~ x, fp = ~ 1, random_recorder = FALSE,
                threads_per_chain = 1, refresh = 0)
 #> Running MCMC with 2 parallel chains, with 1 thread(s) per chain...
 #> 
-#> Chain 2 finished in 3.2 seconds.
-#> Chain 1 finished in 4.1 seconds.
+#> Chain 2 finished in 3.9 seconds.
+#> Chain 1 finished in 4.8 seconds.
 #> 
 #> Both chains finished successfully.
-#> Mean chain execution time: 3.6 seconds.
-#> Total execution time: 4.2 seconds.
+#> Mean chain execution time: 4.4 seconds.
+#> Total execution time: 5.0 seconds.
 #> 
 #> Warning: Largest R-hat is 1.012 (> 1.01); run longer chains.
 # readable coefficient names, shared by coef(), summary() and the draws

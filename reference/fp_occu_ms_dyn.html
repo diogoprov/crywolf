@@ -94,7 +94,12 @@ community, one per coefficient, as the occupancy coefficients of
 <span>  det <span class="op">=</span> <span class="op">~</span><span class="fl">1</span>,</span>
 <span>  fp <span class="op">=</span> <span class="op">~</span><span class="fl">1</span>,</span>
 <span>  random_recorder <span class="op">=</span> <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null</a></span><span class="op">(</span><span class="va">data</span><span class="op">$</span><span class="va">recorder</span><span class="op">)</span>,</span>
+<span>  ver <span class="op">=</span> <span class="op">~</span><span class="fl">1</span>,</span>
 <span>  priors <span class="op">=</span> <span class="fu"><a href="fp_priors.html">fp_priors</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  by_species <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">character</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  random_fp <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  fp_group <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  random_ver <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  centered <span class="op">=</span> <span class="st">"auto"</span>,</span>
 <span>  centered_occ <span class="op">=</span> <span class="st">"auto"</span>,</span>
 <span>  chains <span class="op">=</span> <span class="fl">4</span>,</span>
@@ -135,10 +140,18 @@ season covariates. Each coefficient varies by species around a
 community mean. All three keep their intercept.</p></dd>
 
 
-<dt id="arg-det-fp-random-recorder-priors">det, fp, random_recorder, priors<a class="anchor" aria-label="anchor" href="#arg-det-fp-random-recorder-priors"></a></dt>
-<dd><p>As in <code><a href="fp_occu_ms.html">fp_occu_ms()</a></code>; <code>det</code> and <code>fp</code>
-may also use season covariates. The detection intercept and the
-false-positive gap vary by species.</p></dd>
+<dt id="arg-det-fp-random-recorder-ver-priors-by-species">det, fp, random_recorder, ver, priors, by_species<a class="anchor" aria-label="anchor" href="#arg-det-fp-random-recorder-ver-priors-by-species"></a></dt>
+<dd><p>As in <code><a href="fp_occu_ms.html">fp_occu_ms()</a></code>;
+<code>det</code>, <code>fp</code> and <code>ver</code> may also use season covariates. The detection
+intercept and the false-positive gap vary by species.</p></dd>
+
+
+<dt id="arg-random-fp-fp-group-random-ver">random_fp, fp_group, random_ver<a class="anchor" aria-label="anchor" href="#arg-random-fp-fp-group-random-ver"></a></dt>
+<dd><p>As in <code><a href="fp_occu_ms.html">fp_occu_ms()</a></code>, with sites in
+place of site-seasons: the effects belong to each site and species (or
+group of sites and species) and are shared by the seasons, as the site
+effects of <code><a href="fp_occu_dyn.html">fp_occu_dyn()</a></code>. <code>fp_group</code> names a column of the sites
+table.</p></dd>
 
 
 <dt id="arg-centered-centered-occ">centered, centered_occ<a class="anchor" aria-label="anchor" href="#arg-centered-centered-occ"></a></dt>
@@ -175,7 +188,8 @@ species and seasons.</p></dd>
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>An object of class <code>fp_occu_ms_dyn</code>, a list with <code>fit</code>, <code>draws</code>
 (readable names: see Details), <code>stan_data</code>, <code>formulas</code> (<code>psi1</code>, <code>col</code>,
-<code>ext</code>, <code>det</code>, <code>fp</code>), <code>design</code>, <code>data</code>, <code>random_recorder</code>, <code>priors</code>,
+<code>ext</code>, <code>det</code>, <code>fp</code>, <code>ver</code>), <code>design</code>, <code>data</code>, <code>by_species</code>,
+<code>random_fp</code>, <code>fp_group</code>, <code>random_ver</code>, <code>random_recorder</code>, <code>priors</code>,
 <code>centered</code>, <code>centered_occ</code>, <code>sampler</code>, <code>diagnostics</code> and <code>call</code>. Its
 methods are <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code>, <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> and <code><a href="https://mc-stan.org/posterior/reference/draws_df.html" class="external-link">as_draws_df()</a></code>.</p>
 <p><code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> returns an object of class <code>summary.fp_occu</code>, as for
@@ -201,8 +215,8 @@ seasons (<code>dev/ms-dyn/README.md</code>), the initial occupancy and colonizat
 of two rare species with few detections, most of them false positives,
 were recovered, but their extinction was shrunk towards the community
 mean (bias -0.42 on the logit scale, 90% intervals covering the truth in
-83% of fits).
-<strong>Outputs.</strong> <code><a href="fp_sites.html">fp_sites()</a></code> (one row per site, season and species),
+83% of fits).</p>
+<p><strong>Outputs.</strong> <code><a href="fp_sites.html">fp_sites()</a></code> (one row per site, season and species),
 <code><a href="fp_richness.html">fp_richness()</a></code> (one row per site-season), <code><a href="fp_ppc.html">fp_ppc()</a></code> and
 <a href="simulate.fp_occu_ms_dyn.html">simulate()</a> run the code of <code><a href="fp_occu_dyn.html">fp_occu_dyn()</a></code>
 species by species, with the values of each species in the same
@@ -216,10 +230,10 @@ known values.</p>
 
 
 <p>This function is experimental (new after 2.3.0): its arguments, names and
-results may change in a minor version. It has none of the
-observation options of <code><a href="fp_occu_ms.html">fp_occu_ms()</a></code> beyond the recorder effect
-(<code>by_species</code>, <code>random_fp</code>, <code>fp_group</code>, <code>random_ver</code>, <code>ver</code>), nor the
-observation-confirmation design. See <a href="crywolf-api.html">crywolf-api</a>.</p>
+results may change in a minor version. It has the observation options of
+<code><a href="fp_occu_ms.html">fp_occu_ms()</a></code> and both designs (multiple methods and observation
+confirmation), but not runs of detections (<code>markov</code>) or site effects on
+true detection (<code>random_det</code>). See <a href="crywolf-api.html">crywolf-api</a>.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -235,21 +249,21 @@ observation-confirmation design. See <a href="crywolf-api.html">crywolf-api</a>.
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Parametrization (4 species at 120 site-seasons): centered = FALSE, centered_occ = FALSE; see ?fp_occu_ms_dyn.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Running MCMC with 2 parallel chains, with 1 thread(s) per chain...</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Chain 1 finished in 22.0 seconds.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Chain 2 finished in 23.7 seconds.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Chain 1 finished in 28.4 seconds.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Chain 2 finished in 31.3 seconds.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Both chains finished successfully.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Mean chain execution time: 22.8 seconds.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Total execution time: 23.8 seconds.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Mean chain execution time: 29.8 seconds.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Total execution time: 31.4 seconds.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span><span class="va">m</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Dynamic multispecies Bayesian false-positive occupancy model (experimental)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Dynamic multispecies Bayesian false-positive occupancy model (multiple-methods design, experimental)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   initial occupancy: ~x by species</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   colonization:      ~rain by species</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   extinction:        ~x by species</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   true detection:    ~1 (intercept by species)  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   false positive:    ~1 (gap by species) </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   false positive:    ~1 (gap by species)   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   data:              4 species at 40 sites over 3 seasons, 1920 automated and 160 verified occasions</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>              variable     mean     sd   lower   upper rhat ess_bulk ess_tail</span>

@@ -29,3 +29,5 @@ dev/dyn-kfold/jobs/
 dev/dyn-val/jobs/
 dev/dyn-val/jobs-long/
 dev/dyn-kfold/stuck/
+dev/ms-dyn-sim/jobs/
+dev/ms-dyn-sim/logs/

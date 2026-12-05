@@ -9,6 +9,57 @@ all from `simulate_fp_ms_dyn()`. The design is in the header of
 | File | What it does |
 |---|---|
 | `run_sims.R` | The simulations; one `.rds` per task in `jobs/`, skipped on a rerun. |
+| `summarise.R` | Reads `jobs/` and writes `results.rds` and `results.md`. |
+| `results.md` | All the tables: fits, recovery by cell, the rare species, SBC. |
+
+## Results (run of 05/12/2026)
+
+All 550 tasks ran on AWS spot (c7a.48xlarge, code at 585537c); the first
+instance was reclaimed after 1 h 38 min and the second resumed from the
+saved jobs. No fit failed. Fits count as converged with R-hat < 1.01 for
+every parameter with a true value and no divergent transitions.
+
+| Species | Scenario | Fits | Converged | With divergences | Max R-hat | Min bulk ESS | Median hours |
+|---|---|---|---|---|---|---|---|
+| 5 | base | 50 | 0.86 | 0.14 | 1.01 | 748 | 0.36 |
+| 5 | rare | 50 | 0.92 | 0.08 | 1.01 | 830 | 0.41 |
+| 10 | fs | 30 | 0.87 | 0 | 1.01 | 426 | 0.57 |
+| 10 | mixed | 30 | 0.67 | 0 | 1.02 | 343 | 0.72 |
+| 10 | ver | 30 | 0.70 | 0 | 1.02 | 412 | 0.76 |
+| 10 | slopes | 30 | 0.90 | 0 | 1.02 | 585 | 1.02 |
+| 10 | confirm | 30 | 0.83 | 0 | 1.01 | 596 | 1.04 |
+| 20 | base | 50 | 0.16 | 0.84 | 1.32 | 10 | 0.54 |
+| 20 | rare | 50 | 0.02 | 0.98 | 1.34 | 10 | 0.58 |
+
+- **Recovery.** In every cell up to 10 species, and in the 20-species
+  cells despite their sampling problems, the community and species
+  parameters show small bias and 95% coverage between 0.83 and 1 (apart
+  from the among-species SDs of the rare cells, below).
+  This holds for the parameters of each observation option (`sd_fp_group`,
+  `sd_fp_site`, `sd_verified_site`, the slopes of `det` and `fp`) and for
+  the confirmation design.
+- **The rare species.** Its own parameters are recovered with coverage of
+  0.80 to 0.98; its colonization intercept is pulled up toward the
+  community (bias 0.15 with 5 species, 0.46 with 20). The rare species is
+  drawn outside the community distribution of the simulation, so the
+  among-species SD of colonization is above its generating value (coverage
+  0.10 with 5 species, 0.56 with 20). That gap concerns the truth used
+  here, not the fit.
+- **SBC.** 200 fits, none failed, 5 with divergences, 7 with R-hat >= 1.01;
+  the ranks of the 15 parameters are compatible with uniformity
+  (chi-squared p from 0.11 to 0.91).
+- **The 20-species cells.** `centered = "auto"` chose the centred
+  parametrization, of both the observation and the occupancy effects
+  (20 species and 400 site-seasons pass the rule of `fp_occu_ms()`,
+  >= 20 species and >= 100 sites). Most of these fits have divergent
+  transitions (median 30 per fit, up to 772), and the among-species SDs of
+  the slopes have low ESS (`sd_psi1_x`, `sd_ext_x`, `sd_col_rain`). My
+  reading, not yet tested: the rule counts site-seasons, but `psi1` is
+  informed only by the 80 sites of the first season, and `col` and `ext`
+  only by the transitions, so the occupancy effects carry less information
+  than 400 site-seasons suggest. The rule of `centered = "auto"` for
+  `fp_occu_ms_dyn()` needs revision before the model leaves the
+  experimental stage.
 
 ## Timing pilot (05/12/2026)
 

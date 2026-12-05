@@ -315,6 +315,38 @@ test_that("simulate_fp_ms_dyn() returns data and truth in the shape of the model
   s12 <- simulate_fp_ms_dyn(nspecies = 12, nsite = 4, nseason = 2, nocc = 1, seed = 1)
   expect_equal(s12$data$species_names, sprintf("sp%d", 1:12))
   expect_equal(dimnames(s12$truth$z)[[3]], s12$data$species_names)
+  # the observation options: names of the output of fp_occu_ms_dyn() with
+  # det = ~ x, fp = ~ x, by_species, fp_group, random_fp and random_ver
+  so <- simulate_fp_ms_dyn(nspecies = 3, nsite = 30, nseason = 3, nocc = 3,
+                           frac_verified = 0.5, b_det = 0.5, sd_b_det = 0.3, b_fp = -0.5,
+                           sd_b_fp = 0.3, sd_ver = 0.5, ngroup = 5, sd_fp_group = 0.5,
+                           sd_fp_site = 0.5, sd_ver_site = 1, seed = 3)
+  expect_true(all(c("det_x", "sd_det_x", "fp_x", "sd_fp_x", "sd_verified_(Intercept)",
+                    "sd_fp_group", "sd_fp_site", "sd_verified_site", "det_x[sp2]",
+                    "fp_x[sp3]", "verified_(Intercept)[sp1]", "p_verified[sp1]") %in%
+                    names(so$truth$pars)))
+  expect_equal(unname(so$truth$pars[sprintf("p_verified[sp%d]", 1:3)]),
+               unname(plogis(so$truth$pars[sprintf("verified_(Intercept)[sp%d]", 1:3)])))
+  expect_setequal(unique(so$data$sites$group), 1:5)
+  vo <- so$data$verified[so$data$verified$y == 1, ]
+  expect_true(all(so$truth$z[cbind(vo$site, vo$season, as.integer(vo$species))] == 1))
+  # options off: none of their names
+  expect_false(any(grepl("^(det_x|fp_x|sd_fp_|sd_verified)", names(s$truth$pars))))
+  # the observation-confirmation design
+  sc <- simulate_fp_ms_dyn(nspecies = 2, nsite = 10, nseason = 2, frac_verified = 0,
+                           frac_confirmed = 0.5, seed = 1)
+  expect_equal(sc$data$confirmed, c("n_true", "n_false"))
+  expect_true(all(is.na(sc$data$auto$n_true) == is.na(sc$data$auto$n_false)))
+  ac <- sc$data$auto[which(sc$data$auto$n_true > 0), ]
+  expect_true(all(sc$truth$z[cbind(ac$site, ac$season, as.integer(ac$species))] == 1))
+  expect_false("verified_(Intercept)" %in% names(sc$truth$pars))
+  # a rare first species
+  sr <- simulate_fp_ms_dyn(nspecies = 3, nsite = 10, nseason = 2, psi1_rare = 0.05,
+                           col_rare = 0.02, seed = 1)
+  expect_equal(unname(sr$truth$pars[c("psi1_(Intercept)[sp1]", "col_(Intercept)[sp1]")]),
+               qlogis(c(0.05, 0.02)))
+  expect_error(simulate_fp_ms_dyn(sd_fp_group = 1), "needs `ngroup`")
+  expect_error(simulate_fp_ms_dyn(sd_ver = 1, frac_verified = 0), "need verified")
   expect_error(simulate_fp_ms_dyn(nseason = 1), "nseason >= 2")
   expect_error(simulate_fp_ms_dyn(p10 = 0.6, p11 = 0.5), "p10 < p11")
   expect_error(simulate_fp_ms_dyn(nsite = NA), "single finite")
@@ -389,12 +421,15 @@ test_that("fp_sites(), fp_richness(), fp_ppc() and simulate() work species by sp
 test_that("the observation options of fp_occu_ms() fit, with effects shared by seasons", {
   skip_if_no_cmdstan()
   s <- simulate_fp_ms_dyn(nspecies = 3, nsite = 16, nseason = 3, nocc = 3,
-                          frac_verified = 0.5, nver = 3, seed = 4)
+                          frac_verified = 0.5, nver = 3, b_fp = -0.5, sd_b_fp = 0.3,
+                          sd_ver = 0.5, ngroup = 4, sd_fp_group = 0.5, sd_fp_site = 0.5,
+                          sd_ver_site = 1, seed = 4)
   d <- s$data
-  # groups of four sites, for fp_group
+  # groups of four sites, for fp_group, in the order of the sites
   d$sites$block <- rep(c("a", "b", "c", "d"), each = 4)
   m <- suppressMessages(suppressWarnings(
-    fp_occu_ms_dyn(d, psi1 = ~ x, ver = ~ x, by_species = c("ver", "fp"), fp = ~ x,
+    fp_occu_ms_dyn(d, psi1 = ~ x, col = ~ rain, ext = ~ x, ver = ~ x,
+                   by_species = c("ver", "fp"), fp = ~ x,
                    random_fp = TRUE, fp_group = "block", random_ver = TRUE, chains = 2,
                    iter_warmup = 150, iter_sampling = 50, threads_per_chain = 1, seed = 1,
                    refresh = 0, show_messages = FALSE, sig_figs = 18)))
@@ -408,6 +443,8 @@ test_that("the observation options of fp_occu_ms() fit, with effects shared by s
   expect_length(m$fit$draws("w_raw", format = "draws_matrix")[1, ], 16 * 3)
   vars <- posterior::variables(as_draws_df(m))
   sp <- d$species_names
+  # the truth of the simulator has the names of the output
+  expect_true(all(names(s$truth$pars) %in% vars))
   expect_true(all(c("sd_fp_group", "sd_fp_site", "sd_verified_site", "verified_x",
                     "sd_verified_(Intercept)", sprintf("p_verified[%s]", sp),
                     "sd_fp_x", sprintf("fp_x[%s]", sp)) %in% vars))
@@ -431,16 +468,12 @@ test_that("the observation options of fp_occu_ms() fit, with effects shared by s
 
 test_that("fp_occu_ms_dyn() fits the observation-confirmation design", {
   skip_if_no_cmdstan()
-  # two species simulated apart on the same sites and seasons
-  sims <- lapply(1:2, function(i) {
-    simulate_fp_dyn(nsite = 12, nseason = 3, nocc = 4, frac_verified = 0,
-                    frac_confirmed = 0.4, seed = 20 + i)
-  })
-  a <- do.call(rbind, lapply(1:2, function(i) transform(sims[[i]]$data$auto, sp = paste0("s", i))))
-  d <- suppressWarnings(fp_data(a, sims[[1]]$data$sites, season = "season", species = "sp",
-                                confirmed = sims[[1]]$data$confirmed))
+  s <- simulate_fp_ms_dyn(nspecies = 2, nsite = 12, nseason = 3, nocc = 4,
+                          frac_verified = 0, frac_confirmed = 0.4, seed = 21)
+  d <- s$data
   m <- suppressMessages(suppressWarnings(
-    fp_occu_ms_dyn(d, random_recorder = FALSE, chains = 2, iter_warmup = 150,
+    fp_occu_ms_dyn(d, psi1 = ~ x, col = ~ rain, ext = ~ x, random_recorder = FALSE,
+                   chains = 2, iter_warmup = 150,
                    iter_sampling = 50, threads_per_chain = 1, seed = 1, refresh = 0,
                    show_messages = FALSE, sig_figs = 18)))
   expect_equal(m$stan_data$obs_confirm, 1)
@@ -451,4 +484,5 @@ test_that("fp_occu_ms_dyn() fits the observation-confirmation design", {
   expect_equal(nrow(fr), 12 * 3)
   new <- simulate(m, nsim = 1, seed = 1)
   expect_equal(new[[1]]$data$confirmed, d$confirmed)
+  expect_true(all(names(s$truth$pars) %in% posterior::variables(as_draws_df(m))))
 })

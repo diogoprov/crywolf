@@ -262,7 +262,10 @@ each species \verb{psi1_<term>[species]}, \verb{col_<term>[species]} and
 over all the seasons, the species varying fastest. \code{\link[=fp_sites]{fp_sites()}} returns
 one row per site, season and species, and \code{\link[=fp_richness]{fp_richness()}} one row per
 site-season. The raw Stan names are \code{mu_psi1[k]}, \code{sigma_psi1[k]} and
-\code{beta_psi1[k, s]}, and likewise for \code{col} and \code{ext}.
+\code{beta_psi1[k, s]}, and likewise for \code{col} and \code{ext}. The standard
+deviations of the random effects (\code{sd_fp_group}, \code{sd_fp_site},
+\code{sd_verified_site}) are those of \code{\link[=fp_occu_ms]{fp_occu_ms()}}, with each effect shared
+by the seasons of its site.
 }
 
 \section{Readable draws and raw Stan names}{

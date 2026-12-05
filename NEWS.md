@@ -12,8 +12,11 @@
   accept it: they run the code of `fp_occu_dyn()` species by species in the
   same posterior draws, with the states drawn over seasons by forward
   filtering, backward sampling. The new `simulate_fp_ms_dyn()`, also
-  experimental, simulates data from known values. The observation options
-  of `fp_occu_ms()` beyond the recorder effect come later. With one season
+  experimental, simulates data from known values. It has the observation
+  options of `fp_occu_ms()` (`ver`, `by_species`, `random_fp`, `fp_group`,
+  `random_ver`) and the observation-confirmation design; the site effects
+  (`random_fp`, `random_ver`) belong to each site and species and are
+  shared by its seasons, as in `fp_occu_dyn()`. With one season
   its log-likelihood equals that of `fp_occu_ms()`, and with one species
   that of `fp_occu_dyn()`, to 1e-12 in the tests; the log-likelihoods of the
   species computed in R by the forward algorithm add up to that of the

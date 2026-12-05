@@ -25,7 +25,12 @@ test_that("fp_data() combines species and seasons, and the other models refuse t
   d_sp <- suppressWarnings(fp_data(d$auto, d$sites, species = "sp"))
   expect_error(fp_occu_ms_dyn(d_sp), "species and season columns")
   expect_error(fp_occu_mc(list(d, d)), "species and seasons")
-  expect_error(fp_occu_ms_dyn(d, by_species = "det"), "not yet available")
+  expect_error(fp_occu_ms_dyn(d, markov = 2), "not available")
+  expect_error(fp_occu_ms_dyn(d, by_species = "occ"), "`by_species`")
+  expect_error(fp_occu_ms_dyn(d, fp_group = "nope"), "column of the sites")
+  expect_error(fp_occu_ms_dyn(d, random_fp = TRUE, fp = NULL), "false-positive process")
+  d_nov <- suppressWarnings(fp_data(d$auto, d$sites, season = "season", species = "sp"))
+  expect_error(fp_occu_ms_dyn(d_nov, random_ver = TRUE), "needs verified")
   expect_error(fp_occu_ms_dyn(d, centered = "yes"), "TRUE, FALSE")
 })
 
@@ -183,6 +188,52 @@ test_that("with one species the likelihood equals that of fp_occu_dyn()", {
   expect_lt(max(abs(a - b) / pmax(1, abs(a))), 1e-12)
 })
 
+test_that("with one species, site effects and confirmation equal fp_occu_dyn()", {
+  skip_if_no_cmdstan()
+  # the observation-confirmation design and a site effect on logit(p10),
+  # which belongs to the site and is shared by its seasons in both models
+  sim <- simulate_fp_dyn(nsite = 16, nseason = 3, nocc = 4, frac_verified = 0,
+                         frac_confirmed = 0.4, seed = 13)
+  m <- suppressWarnings(fp_occu_dyn(sim$data, psi1 = ~ x, col = ~ 1, ext = ~ 1,
+                                    random_recorder = FALSE, random_fp = TRUE, chains = 1,
+                                    iter_warmup = 100, iter_sampling = 20,
+                                    threads_per_chain = 1, seed = 3, refresh = 0,
+                                    show_messages = FALSE, sig_figs = 18))
+  expect_equal(m$stan_data$obs_confirm, 1)
+  dr <- posterior::as_draws_df(m$fit$draws())
+  nd <- posterior::ndraws(dr)
+  one <- sim$data
+  one$auto$sp <- "only"
+  d1 <- suppressWarnings(fp_data(one$auto, one$sites, season = one$season,
+                                 season_covs = one$season_covs, species = "sp",
+                                 confirmed = one$confirmed))
+  sd <- crywolf:::.build_ms_dyn_stan_data(d1, ~ x, ~ 1, ~ 1, ~ 1, ~ 1, FALSE, fp_priors(),
+                                          random_fp = TRUE)$stan_data
+  expect_equal(sd$obs_confirm, 1)
+  set.seed(2)
+  half <- function() abs(stats::rnorm(nd))
+  z0 <- rep(0, nd)
+  p <- data.frame(row.names = seq_len(nd))
+  for (proc in list(c("psi1", "zp", "beta", 2), c("col", "zc", "beta_col", 1),
+                    c("ext", "ze", "beta_ext", 1))) {
+    for (k in seq_len(as.integer(proc[4]))) {
+      p[[sprintf("mu_%s[%d]", proc[1], k)]] <- dr[[sprintf("%s[%d]", proc[3], k)]]
+      p[[sprintf("sigma_%s[%d]", proc[1], k)]] <- half()
+      p[[sprintf("%s[%d,1]", proc[2], k)]] <- z0
+    }
+  }
+  p <- cbind(p, data.frame(`alpha[1]` = dr[["alpha[1]"]], sigma_alpha = half(), `za[1]` = z0,
+                           mu_gap = dr$fp_gap, sigma_gap = half(), `zg[1]` = z0,
+                           delta0 = dr$delta0, `sigma_t[1]` = dr[["sigma_fp[1]"]],
+                           check.names = FALSE))
+  # one species: the site x species effects are the site effects
+  for (i in seq_len(16)) p[[sprintf("t_raw[%d]", i)]] <- dr[[sprintf("e_raw[%d]", i)]]
+  for (v in grep("^(u_raw|sigma_u)(\\[|$)", posterior::variables(dr), value = TRUE)) p[[v]] <- dr[[v]]
+  a <- unclass(posterior::as_draws_matrix(m$fit$draws("log_lik")))
+  b <- ms_dyn_gq(sd, p)
+  expect_lt(max(abs(a - b) / pmax(1, abs(a))), 1e-12)
+})
+
 # the log-likelihood of each site and species in R, from the parameters of
 # each species (.ms_dyn_species()), against the log_lik of the fit
 expect_ms_dyn_loglik <- function(m) {
@@ -333,4 +384,71 @@ test_that("fp_sites(), fp_richness(), fp_ppc() and simulate() work species by sp
   expect_true(all(new[[1]]$truth$z[cbind(v$site, v$season, match(v$species, sp))] == 1))
   post <- simulate(m, nsim = 1, seed = 1, truth = "posterior")
   expect_equal(dim(post[[1]]$truth$z), c(15, 3, 3))
+})
+
+test_that("the observation options of fp_occu_ms() fit, with effects shared by seasons", {
+  skip_if_no_cmdstan()
+  s <- simulate_fp_ms_dyn(nspecies = 3, nsite = 16, nseason = 3, nocc = 3,
+                          frac_verified = 0.5, nver = 3, seed = 4)
+  d <- s$data
+  # groups of four sites, for fp_group
+  d$sites$block <- rep(c("a", "b", "c", "d"), each = 4)
+  m <- suppressMessages(suppressWarnings(
+    fp_occu_ms_dyn(d, psi1 = ~ x, ver = ~ x, by_species = c("ver", "fp"), fp = ~ x,
+                   random_fp = TRUE, fp_group = "block", random_ver = TRUE, chains = 2,
+                   iter_warmup = 150, iter_sampling = 50, threads_per_chain = 1, seed = 1,
+                   refresh = 0, show_messages = FALSE, sig_figs = 18)))
+  sd <- m$stan_data
+  expect_equal(c(sd$by_ver, sd$by_fp, sd$estimate_fp_group, sd$estimate_fp_re,
+                 sd$estimate_ver_re), rep(1L, 5))
+  # the groups of the site-seasons are those of their sites
+  expect_equal(sd$group_site, rep(rep(1:4, each = 4), each = 3))
+  # one effect per site and species, not per site-season
+  expect_length(m$fit$draws("t_raw", format = "draws_matrix")[1, ], 16 * 3)
+  expect_length(m$fit$draws("w_raw", format = "draws_matrix")[1, ], 16 * 3)
+  vars <- posterior::variables(as_draws_df(m))
+  sp <- d$species_names
+  expect_true(all(c("sd_fp_group", "sd_fp_site", "sd_verified_site", "verified_x",
+                    "sd_verified_(Intercept)", sprintf("p_verified[%s]", sp),
+                    "sd_fp_x", sprintf("fp_x[%s]", sp)) %in% vars))
+  # short chains: posterior caps the ESS of some summaries, with a warning
+  out <- capture.output(suppressWarnings(print(m)))
+  expect_true(any(grepl("(gap and slopes by species) + (1 | block:species) + (1 | site:species)",
+                        out, fixed = TRUE)))
+  expect_true(any(grepl("verified:          ~x (intercept by species) + (1 | site:species)",
+                        out, fixed = TRUE)))
+  expect_equal(m$fp_group, "block")
+  expect_true(m$random_fp && m$random_ver)
+  # the species of the outputs carry the effects of their sites to every season
+  expect_ms_dyn_loglik(m)
+  fs <- fp_sites(m, ndraws = 20, seed = 1)
+  expect_equal(nrow(fs), 16 * 3 * 3)
+  expect_s3_class(fp_ppc(m, method = "verified", ndraws = 20, seed = 1), "fp_ppc")
+  new <- simulate(m, nsim = 1, seed = 1)
+  expect_equal(nrow(new[[1]]$data$verified), nrow(d$verified))
+  expect_equal(dim(new[[1]]$truth$z), c(16, 3, 3))
+})
+
+test_that("fp_occu_ms_dyn() fits the observation-confirmation design", {
+  skip_if_no_cmdstan()
+  # two species simulated apart on the same sites and seasons
+  sims <- lapply(1:2, function(i) {
+    simulate_fp_dyn(nsite = 12, nseason = 3, nocc = 4, frac_verified = 0,
+                    frac_confirmed = 0.4, seed = 20 + i)
+  })
+  a <- do.call(rbind, lapply(1:2, function(i) transform(sims[[i]]$data$auto, sp = paste0("s", i))))
+  d <- suppressWarnings(fp_data(a, sims[[1]]$data$sites, season = "season", species = "sp",
+                                confirmed = sims[[1]]$data$confirmed))
+  m <- suppressMessages(suppressWarnings(
+    fp_occu_ms_dyn(d, random_recorder = FALSE, chains = 2, iter_warmup = 150,
+                   iter_sampling = 50, threads_per_chain = 1, seed = 1, refresh = 0,
+                   show_messages = FALSE, sig_figs = 18)))
+  expect_equal(m$stan_data$obs_confirm, 1)
+  # delta0 has only its prior here, and its ESS is capped with a warning
+  expect_output(suppressWarnings(print(m)), "observation-confirmation design")
+  expect_ms_dyn_loglik(m)
+  fr <- fp_richness(m, ndraws = 20, seed = 1)
+  expect_equal(nrow(fr), 12 * 3)
+  new <- simulate(m, nsim = 1, seed = 1)
+  expect_equal(new[[1]]$data$confirmed, d$confirmed)
 })

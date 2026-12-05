@@ -383,6 +383,8 @@ as_draws_df.fp_occu_dyn <- function(x, ...) {
   pars_u <- pars
   if (!is.null(pars$e_fp)) pars_u$e_fp <- pars$e_fp[, unit_site, drop = FALSE]
   if (!is.null(pars$d_det)) pars_u$d_det <- pars$d_det[, unit_site, drop = FALSE]
+  # effects on the verified detection (fp_occu_ms_dyn(random_ver = TRUE))
+  if (!is.null(pars$d_ver)) pars_u$d_ver <- pars$d_ver[, unit_site, drop = FALSE]
   sd_u <- sd
   sd_u$nsite <- sd$nunit
   em <- .ppc_core(sd_u, pars_u, "automated", "freeman-tukey", emissions_only = TRUE)
@@ -640,6 +642,7 @@ simulate.fp_occu_dyn <- function(object, nsim = 1, seed = NULL,
   }
   p$e_fp <- site_effect(p$e_fp, p$sigma_fp)
   p$d_det <- site_effect(p$d_det, p$sigma_det)
+  p$d_ver <- site_effect(p$d_ver, NULL)
   col <- stats::plogis(drop(sd$Xcol %*% p$beta_col))
   ext <- stats::plogis(drop(sd$Xext %*% p$beta_ext))
   z <- matrix(0L, nsite, nt)

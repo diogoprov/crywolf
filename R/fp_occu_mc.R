@@ -138,6 +138,11 @@ fp_occu_mc <- function(data_list, ..., seed = NULL, parallel = FALSE,
   first <- data_list[[1]]
   multi <- !is.null(first$species)
   if (!multi) .check_fp_data(first)
+  if (multi && !is.null(first$season)) {
+    stop("The versions in `data_list` have species and seasons, which ",
+         "fp_occu_ms() does not fit; the dynamic multispecies model is not yet ",
+         "available.", call. = FALSE)
+  }
   same_species <- function(d) identical(d$species, first$species) &&
     identical(d$species_names, first$species_names)
   if (!all(purrr::map_lgl(data_list, same_species))) {

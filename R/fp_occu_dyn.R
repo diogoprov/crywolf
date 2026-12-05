@@ -85,6 +85,10 @@ fp_occu_dyn <- function(data, psi1 = ~ 1, col = ~ 1, ext = ~ 1, det = ~ 1, fp = 
     stop("`data` must be an `fp_data` object with a season column; see ",
          "`fp_data(season = )`.", call. = FALSE)
   }
+  if (!is.null(data$species)) {
+    stop("`data` holds several species (`fp_data(species = )`), which fp_occu_dyn() ",
+         "would ignore; keep the rows of one species to fit it alone.", call. = FALSE)
+  }
   no_ver <- is.null(data$verified) || nrow(data$verified) == 0
   no_conf <- is.null(data$confirmed) || all(is.na(data$auto[[data$confirmed[1]]]))
   if (no_ver && no_conf) {

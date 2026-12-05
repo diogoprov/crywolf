@@ -170,6 +170,12 @@ fp_occu_ms <- function(data, occ = ~ 1, det = ~ 1, fp = ~ 1,
     stop("`data` must be an `fp_data` object with a species column; see ",
          "`fp_data(species = )`.", call. = FALSE)
   }
+  if (!is.null(data$season)) {
+    stop("`data` has seasons (`fp_data(season = )`), which fp_occu_ms() would ",
+         "ignore; the dynamic multispecies model is not yet available. Keep ",
+         "the rows of one season, or fit one species with fp_occu_dyn().",
+         call. = FALSE)
+  }
   for (arg in c("centered", "centered_occ")) {
     x <- get(arg)
     if (!isTRUE(x) && !isFALSE(x) && !identical(x, "auto")) {

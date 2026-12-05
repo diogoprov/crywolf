@@ -2,6 +2,14 @@
 
 ## crywolf (development version)
 
+- [`fp_data()`](https://provetelab.org/crywolf/reference/fp_data.md) now
+  accepts `species` and `season` together, for a dynamic multispecies
+  model that is in development and not yet exported. Until it is,
+  [`fp_occu_ms()`](https://provetelab.org/crywolf/reference/fp_occu_ms.md)
+  refuses data with seasons, which it would ignore, and
+  [`fp_occu_dyn()`](https://provetelab.org/crywolf/reference/fp_occu_dyn.md)
+  refuses data with species, which it would ignore too.
+
 - [`fp_occu_ms()`](https://provetelab.org/crywolf/reference/fp_occu_ms.md),
   [`fp_occu_rn()`](https://provetelab.org/crywolf/reference/fp_occu_rn.md),
   and [`fp_occu()`](https://provetelab.org/crywolf/reference/fp_occu.md)

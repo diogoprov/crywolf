@@ -177,9 +177,11 @@ given) holding the species, for the multispecies model
 row per occasion and species, with every surveyed occasion present for
 every species (<code>y = 0</code> where the species was not detected), since the
 non-detections are data. The species are the levels of a factor, and
-otherwise the sorted values of <code>auto</code> and <code>verified</code>. It cannot be
-combined with <code>season</code> yet, and the single-species models refuse such
-data.</p></dd>
+otherwise the sorted values of <code>auto</code> and <code>verified</code>. With <code>season</code>
+too, the tables are long by species and season, for the dynamic
+multispecies model, which is not yet exported; <code><a href="fp_occu_ms.html">fp_occu_ms()</a></code> refuses
+such data, and the single-species models refuse any data with
+<code>species</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">

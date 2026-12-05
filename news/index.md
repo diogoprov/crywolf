@@ -2,9 +2,36 @@
 
 ## crywolf (development version)
 
+- New
+  [`fp_occu_ms_dyn()`](https://provetelab.org/crywolf/reference/fp_occu_ms_dyn.md),
+  experimental: the dynamic (multi-season) occupancy model of
+  [`fp_occu_dyn()`](https://provetelab.org/crywolf/reference/fp_occu_dyn.md)
+  for several species at once, with the observation model of
+  [`fp_occu_ms()`](https://provetelab.org/crywolf/reference/fp_occu_ms.md).
+  Initial occupancy, colonization and extinction take formulas (`psi1`,
+  `col`, `ext`) with site and season covariates; each coefficient varies
+  by species around a community mean (`psi1_<term>`, `sd_psi1_<term>`,
+  `psi1_<term>[species]`, and likewise for `col` and `ext`). It has
+  [`print()`](https://rdrr.io/r/base/print.html),
+  [`summary()`](https://rdrr.io/r/base/summary.html) and
+  [`as_draws_df()`](https://mc-stan.org/posterior/reference/draws_df.html)
+  methods;
+  [`fp_sites()`](https://provetelab.org/crywolf/reference/fp_sites.md),
+  [`fp_richness()`](https://provetelab.org/crywolf/reference/fp_richness.md),
+  [`fp_ppc()`](https://provetelab.org/crywolf/reference/fp_ppc.md),
+  [`simulate()`](https://rdrr.io/r/stats/simulate.html) and the
+  observation options of
+  [`fp_occu_ms()`](https://provetelab.org/crywolf/reference/fp_occu_ms.md)
+  beyond the recorder effect come later. With one season its
+  log-likelihood equals that of
+  [`fp_occu_ms()`](https://provetelab.org/crywolf/reference/fp_occu_ms.md),
+  and with one species that of
+  [`fp_occu_dyn()`](https://provetelab.org/crywolf/reference/fp_occu_dyn.md),
+  to 1e-12 in the tests.
+
 - [`fp_data()`](https://provetelab.org/crywolf/reference/fp_data.md) now
-  accepts `species` and `season` together, for a dynamic multispecies
-  model that is in development and not yet exported. Until it is,
+  accepts `species` and `season` together, for
+  [`fp_occu_ms_dyn()`](https://provetelab.org/crywolf/reference/fp_occu_ms_dyn.md).
   [`fp_occu_ms()`](https://provetelab.org/crywolf/reference/fp_occu_ms.md)
   refuses data with seasons, which it would ignore, and
   [`fp_occu_dyn()`](https://provetelab.org/crywolf/reference/fp_occu_dyn.md)

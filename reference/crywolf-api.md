@@ -138,6 +138,10 @@ new after 2.3.0, prepares directed review rounds of 'sheepdog'; it
 follows `select_directed()`, which may still change. Their arguments,
 classes and results may change in a minor version; the NEWS will say so.
 Each says so in its help.
+[`fp_occu_ms_dyn()`](https://provetelab.org/crywolf/reference/fp_occu_ms_dyn.md),
+the dynamic multispecies model, with the `fp_occu_ms_dyn` class and its
+methods, is new after 2.3.0 and still gaining its outputs and options;
+its arguments, names and results may change in a minor version too.
 [`fp_read_sheepdog()`](https://provetelab.org/crywolf/reference/fp_read_sheepdog.md),
 by contrast, reads a versioned export format (`sheepdog-occupancy`,
 schema 1) and is stable.

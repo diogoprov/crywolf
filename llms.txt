@@ -216,6 +216,11 @@ Fit the model and inspect, summarize, predict, and compare fits.
   [`summary(`*`<fp_occu_ms>`*`)`](https://provetelab.org/crywolf/reference/fp_occu_ms.md)
   [`as_draws_df(`*`<fp_occu_ms>`*`)`](https://provetelab.org/crywolf/reference/fp_occu_ms.md)
   : Multispecies false-positive occupancy model
+- [`fp_occu_ms_dyn()`](https://provetelab.org/crywolf/reference/fp_occu_ms_dyn.md)
+  [`print(`*`<fp_occu_ms_dyn>`*`)`](https://provetelab.org/crywolf/reference/fp_occu_ms_dyn.md)
+  [`summary(`*`<fp_occu_ms_dyn>`*`)`](https://provetelab.org/crywolf/reference/fp_occu_ms_dyn.md)
+  [`as_draws_df(`*`<fp_occu_ms_dyn>`*`)`](https://provetelab.org/crywolf/reference/fp_occu_ms_dyn.md)
+  : Fit a dynamic multispecies false-positive occupancy model
 - [`fp_richness()`](https://provetelab.org/crywolf/reference/fp_richness.md)
   : Species richness of each site from a multispecies model
 - [`fp_state_draws()`](https://provetelab.org/crywolf/reference/fp_state_draws.md)

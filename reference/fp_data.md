@@ -115,8 +115,8 @@ fp_data(
   species (`y = 0` where the species was not detected), since the
   non-detections are data. The species are the levels of a factor, and
   otherwise the sorted values of `auto` and `verified`. With `season`
-  too, the tables are long by species and season, for the dynamic
-  multispecies model, which is not yet exported;
+  too, the tables are long by species and season, for
+  [`fp_occu_ms_dyn()`](https://provetelab.org/crywolf/reference/fp_occu_ms_dyn.md);
   [`fp_occu_ms()`](https://provetelab.org/crywolf/reference/fp_occu_ms.md)
   refuses such data, and the single-species models refuse any data with
   `species`.

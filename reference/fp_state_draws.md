@@ -114,12 +114,12 @@ m <- fp_occu_ms(s$data, occ = ~ x, det = ~ bio, random_recorder = FALSE,
 #> Parametrization (5 species at 60 sites): centered = FALSE, centered_occ = FALSE; see ?fp_occu_ms.
 #> Running MCMC with 2 parallel chains, with 1 thread(s) per chain...
 #> 
-#> Chain 1 finished in 41.5 seconds.
-#> Chain 2 finished in 45.9 seconds.
+#> Chain 1 finished in 23.9 seconds.
+#> Chain 2 finished in 26.1 seconds.
 #> 
 #> Both chains finished successfully.
-#> Mean chain execution time: 43.7 seconds.
-#> Total execution time: 46.0 seconds.
+#> Mean chain execution time: 25.0 seconds.
+#> Total execution time: 26.2 seconds.
 #> 
 z <- fp_state_draws(m, ndraws = 20, seed = 1)
 dim(z)

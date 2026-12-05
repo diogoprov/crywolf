@@ -232,7 +232,10 @@
 #' over all the seasons, the species varying fastest. [fp_sites()] returns
 #' one row per site, season and species, and [fp_richness()] one row per
 #' site-season. The raw Stan names are `mu_psi1[k]`, `sigma_psi1[k]` and
-#' `beta_psi1[k, s]`, and likewise for `col` and `ext`.
+#' `beta_psi1[k, s]`, and likewise for `col` and `ext`. The standard
+#' deviations of the random effects (`sd_fp_group`, `sd_fp_site`,
+#' `sd_verified_site`) are those of [fp_occu_ms()], with each effect shared
+#' by the seasons of its site.
 #'
 #' @section Readable draws and raw Stan names:
 #' The fitted object contains `draws`, `fit` (the backend fit), `data`,

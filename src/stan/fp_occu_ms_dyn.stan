@@ -22,7 +22,12 @@
 // so the units of a site are contiguous, and the units of one site x species
 // are nspecies apart. The observation model, its options, its
 // parametrizations (centered) and its parameters are those of
-// fp_occu_ms.stan, unchanged; its header describes them. The sum over sites
+// fp_occu_ms.stan; its header describes them. One difference: the random
+// effects of the units on logit(p10) (t, estimate_fp_re) and on logit(r11)
+// (w, estimate_ver_re) belong to each site x species and are shared by its
+// seasons, as the site effects of fp_occu_dyn.stan; the groups of sites
+// (fp_group) are groups of sites, so their cells too are shared by the
+// seasons. The sum over sites
 // runs with reduce_sum(), in slices of grainsize sites with all their species
 // and seasons; within a site, the forward algorithm of fp_occu_dyn.stan runs
 // for each species. With one season the log-likelihood equals that of
@@ -179,9 +184,9 @@ data {
   int<lower=0, upper=1> estimate_fp_group;   // effect on logit(p10) per group of sites x species
   int<lower=1> ngroup;                       // groups of sites (1 without them)
   array[nsite] int<lower=1, upper=ngroup> group_site;  // group of each site
-  int<lower=0, upper=1> estimate_fp_re;      // effect on logit(p10) per unit
+  int<lower=0, upper=1> estimate_fp_re;      // effect on logit(p10) per site x species
   real<lower=0> fp_site_sd;                  // half-Normal(0, fp_site_sd) on sigma_v and sigma_t
-  int<lower=0, upper=1> estimate_ver_re;     // effect on logit(r11) per unit
+  int<lower=0, upper=1> estimate_ver_re;     // effect on logit(r11) per site x species
   real<lower=0> det_site_sd;                 // half-Normal(0, det_site_sd) on sigma_w
 }
 
@@ -202,6 +207,13 @@ transformed data {
   array[nunit] int cell_unit;
   for (i in 1:nunit) {
     cell_unit[i] = (group_site[(i - 1) %/% nspecies + 1] - 1) * nspecies + sp_unit[i];
+  }
+  // site x species of each unit, (site - 1) * nspecies + species, for the
+  // effects shared by the seasons
+  int npair = nsite_phys * nspecies;
+  array[nunit] int pair_unit;
+  for (i in 1:nunit) {
+    pair_unit[i] = ((i - 1) %/% (nseason * nspecies)) * nspecies + sp_unit[i];
   }
   vector[N2] y2v = to_vector(y2);
   vector[N2] n2v = to_vector(n2);
@@ -315,10 +327,10 @@ parameters {
   vector[nsv] zv;
   vector<lower=0>[estimate_fp_group] sigma_v;   // sd of the effects of the cells on logit(p10)
   vector[estimate_fp_group == 1 ? ncell : 0] v_raw;
-  vector<lower=0>[estimate_fp_re] sigma_t;      // sd of the effects of the units on logit(p10)
-  vector[estimate_fp_re == 1 ? nunit : 0] t_raw;
-  vector<lower=0>[estimate_ver_re] sigma_w;     // sd of the effects of the units on logit(r11)
-  vector[estimate_ver_re == 1 ? nunit : 0] w_raw;
+  vector<lower=0>[estimate_fp_re] sigma_t;      // sd of the effects of the site x species on logit(p10)
+  vector[estimate_fp_re == 1 ? npair : 0] t_raw;
+  vector<lower=0>[estimate_ver_re] sigma_w;     // sd of the effects of the site x species on logit(r11)
+  vector[estimate_ver_re == 1 ? npair : 0] w_raw;
 }
 
 transformed parameters {
@@ -417,10 +429,10 @@ model {
     vector[nunit] d_det = (alpha_sp - alpha[1])[sp_unit];
     vector[nunit] e_fp = (alpha_sp - alpha[1] - gap_sp + mu_gap)[sp_unit];
     if (estimate_fp_group == 1) e_fp += (centered == 1 ? v_raw : sigma_v[1] * v_raw)[cell_unit];
-    if (estimate_fp_re == 1) e_fp += centered == 1 ? t_raw : sigma_t[1] * t_raw;
+    if (estimate_fp_re == 1) e_fp += (centered == 1 ? t_raw : sigma_t[1] * t_raw)[pair_unit];
     vector[nd_ver] d_ver = rep_vector(0, nd_ver);
     if (nsv > 0) d_ver += delta_dev[sp_unit];
-    if (estimate_ver_re == 1) d_ver += centered == 1 ? w_raw : sigma_w[1] * w_raw;
+    if (estimate_ver_re == 1) d_ver += (centered == 1 ? w_raw : sigma_w[1] * w_raw)[pair_unit];
     target += reduce_sum(partial_loglik, site_index, grainsize, nseason, nspecies, Xpsi1, Xcol,
                          Xext, beta_psi1, beta_col, beta_ext, alpha, gamma0, gamma_fp,
                          e_fp, u, d_det, delta0, delta_s, alpha_dev, gamma_dev, d_ver,
@@ -456,10 +468,10 @@ generated quantities {
     vector[nunit] d_det = (alpha_sp - alpha[1])[sp_unit];
     vector[nunit] e_fp = (alpha_sp - alpha[1] - gap_sp + mu_gap)[sp_unit];
     if (estimate_fp_group == 1) e_fp += (centered == 1 ? v_raw : sigma_v[1] * v_raw)[cell_unit];
-    if (estimate_fp_re == 1) e_fp += centered == 1 ? t_raw : sigma_t[1] * t_raw;
+    if (estimate_fp_re == 1) e_fp += (centered == 1 ? t_raw : sigma_t[1] * t_raw)[pair_unit];
     vector[nd_ver] d_ver = rep_vector(0, nd_ver);
     if (nsv > 0) d_ver += delta_dev[sp_unit];
-    if (estimate_ver_re == 1) d_ver += centered == 1 ? w_raw : sigma_w[1] * w_raw;
+    if (estimate_ver_re == 1) d_ver += (centered == 1 ? w_raw : sigma_w[1] * w_raw)[pair_unit];
     log_lik = chain_loglik(1, nsite_phys, nseason, nspecies, Xpsi1, Xcol, Xext, beta_psi1,
                            beta_col, beta_ext, alpha,
                            gamma0, gamma_fp, e_fp, u, d_det, delta0,

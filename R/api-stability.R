@@ -75,9 +75,8 @@
 #' results may change in a minor version; the NEWS will say so. Each says
 #' so in its help. [fp_occu_ms_dyn()], the dynamic multispecies model, with
 #' the `fp_occu_ms_dyn` class and its methods, and its simulator
-#' [simulate_fp_ms_dyn()] are new after 2.3.0 and still gaining their
-#' options; their arguments, names and results may change in a minor version
-#' too. [fp_read_sheepdog()], by contrast, reads a versioned
+#' [simulate_fp_ms_dyn()] are new after 2.3.0; their arguments, names and
+#' results may change in a minor version too. [fp_read_sheepdog()], by contrast, reads a versioned
 #' export format (`sheepdog-occupancy`, schema 1) and is stable.
 #'
 #' @returns None. This page documents the interface and has no function.

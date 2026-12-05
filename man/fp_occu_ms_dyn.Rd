@@ -15,7 +15,12 @@ fp_occu_ms_dyn(
   det = ~1,
   fp = ~1,
   random_recorder = !is.null(data$recorder),
+  ver = ~1,
   priors = fp_priors(),
+  by_species = character(),
+  random_fp = FALSE,
+  fp_group = NULL,
+  random_ver = FALSE,
   centered = "auto",
   centered_occ = "auto",
   chains = 4,
@@ -45,9 +50,15 @@ covariates and covariates of the first season, \code{col} and \code{ext} site an
 season covariates. Each coefficient varies by species around a
 community mean. All three keep their intercept.}
 
-\item{det, fp, random_recorder, priors}{As in \code{\link[=fp_occu_ms]{fp_occu_ms()}}; \code{det} and \code{fp}
-may also use season covariates. The detection intercept and the
-false-positive gap vary by species.}
+\item{det, fp, random_recorder, ver, priors, by_species}{As in \code{\link[=fp_occu_ms]{fp_occu_ms()}};
+\code{det}, \code{fp} and \code{ver} may also use season covariates. The detection
+intercept and the false-positive gap vary by species.}
+
+\item{random_fp, fp_group, random_ver}{As in \code{\link[=fp_occu_ms]{fp_occu_ms()}}, with sites in
+place of site-seasons: the effects belong to each site and species (or
+group of sites and species) and are shared by the seasons, as the site
+effects of \code{\link[=fp_occu_dyn]{fp_occu_dyn()}}. \code{fp_group} names a column of the sites
+table.}
 
 \item{centered, centered_occ}{As in \code{\link[=fp_occu_ms]{fp_occu_ms()}}; \code{centered_occ} applies
 to the coefficients of initial occupancy, colonization and extinction.
@@ -72,7 +83,8 @@ species and seasons.}
 \value{
 An object of class \code{fp_occu_ms_dyn}, a list with \code{fit}, \code{draws}
 (readable names: see Details), \code{stan_data}, \code{formulas} (\code{psi1}, \code{col},
-\code{ext}, \code{det}, \code{fp}), \code{design}, \code{data}, \code{random_recorder}, \code{priors},
+\code{ext}, \code{det}, \code{fp}, \code{ver}), \code{design}, \code{data}, \code{by_species},
+\code{random_fp}, \code{fp_group}, \code{random_ver}, \code{random_recorder}, \code{priors},
 \code{centered}, \code{centered_occ}, \code{sampler}, \code{diagnostics} and \code{call}. Its
 methods are \code{print()}, \code{summary()} and \code{as_draws_df()}.
 
@@ -110,6 +122,7 @@ of two rare species with few detections, most of them false positives,
 were recovered, but their extinction was shrunk towards the community
 mean (bias -0.42 on the logit scale, 90\% intervals covering the truth in
 83\% of fits).
+
 \strong{Outputs.} \code{\link[=fp_sites]{fp_sites()}} (one row per site, season and species),
 \code{\link[=fp_richness]{fp_richness()}} (one row per site-season), \code{\link[=fp_ppc]{fp_ppc()}} and
 \link[=simulate.fp_occu_ms_dyn]{simulate()} run the code of \code{\link[=fp_occu_dyn]{fp_occu_dyn()}}
@@ -122,10 +135,10 @@ known values.
 \section{Experimental}{
 
 This function is experimental (new after 2.3.0): its arguments, names and
-results may change in a minor version. It has none of the
-observation options of \code{\link[=fp_occu_ms]{fp_occu_ms()}} beyond the recorder effect
-(\code{by_species}, \code{random_fp}, \code{fp_group}, \code{random_ver}, \code{ver}), nor the
-observation-confirmation design. See \link{crywolf-api}.
+results may change in a minor version. It has the observation options of
+\code{\link[=fp_occu_ms]{fp_occu_ms()}} and both designs (multiple methods and observation
+confirmation), but not runs of detections (\code{markov}) or site effects on
+true detection (\code{random_det}). See \link{crywolf-api}.
 }
 
 \examples{

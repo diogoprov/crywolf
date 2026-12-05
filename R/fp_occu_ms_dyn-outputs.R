@@ -128,8 +128,10 @@ simulate.fp_occu_ms_dyn <- function(object, nsim = 1, seed = NULL,
   f <- object$formulas
   purrr::map(seq_along(object$data$species_names), function(s) {
     d <- .ms_species_data(object$data, s)
+    no_ver <- is.null(d$verified) || nrow(d$verified) == 0
     sl <- .muffle_design(.build_dyn_stan_data(d, f$psi1, f$col, f$ext, f$det, f$fp,
-                                              object$random_recorder, object$priors))
+                                              object$random_recorder, object$priors,
+                                              ver = if (no_ver || is.null(f$ver)) ~ 1 else f$ver))
     list(data = .dyn_units(d), stan_data = sl$stan_data, design = sl$design,
          occasions = sl$occasions)
   })
@@ -147,12 +149,18 @@ simulate.fp_occu_ms_dyn <- function(object, nsim = 1, seed = NULL,
 
 #' the parameters of species s in the format of .dyn_pars(), from the draws
 #' dm of .ms_dyn_draws(): those of the observation model by .ms_pars(),
-#' plus the coefficients of colonization and extinction of the species
+#' plus the coefficients of colonization and extinction of the species. The
+#' random effects on logit(p10) and logit(r11) belong to sites (shared by
+#' the seasons, as in fp_occu_ms_dyn.stan), so .ms_pars() sees the sites in
+#' place of the site-seasons and returns them by site, as .dyn_emissions()
+#' and .simulate_dyn_core() take them.
 #' @noRd
 .ms_dyn_pars <- function(dm, object, gen, s) {
   sd <- object$stan_data
   ref <- object
   ref$stan_data$Kbeta <- sd$Kpsi1
+  ref$stan_data$nsite <- sd$nsite_phys
+  ref$stan_data$group_site <- sd$group_site[(seq_len(sd$nsite_phys) - 1L) * sd$nseason + 1L]
   p <- .ms_pars(dm, ref, gen, s)
   p$beta_col <- dm[, sprintf("beta_col[%d,%d]", seq_len(sd$Kcol), s), drop = FALSE]
   p$beta_ext <- dm[, sprintf("beta_ext[%d,%d]", seq_len(sd$Kext), s), drop = FALSE]

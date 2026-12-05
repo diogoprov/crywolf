@@ -1,3 +1,7 @@
+# HISTORICAL: ran on 04/12/2026 against fp_occu_ms.stan before PR #83, which
+# replaced the literal grainsize 1 by data; the one_slice() patterns no longer
+# match the current models, so this script stops at its stopifnot(). Kept as
+# the record of the measurement in README.md.
 # Gradient cost of fp_occu_ms.stan and the prototype fp_occu_ms_dyn.stan with
 # the reduce_sum() grainsize of the package (1) and with a single slice, on the
 # simulated small design of dev/ms-dyn/cost_small.R (simulated data, same seed).

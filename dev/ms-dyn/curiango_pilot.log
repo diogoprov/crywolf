@@ -1,0 +1,9 @@
+2026-12-04 17:08:09 -04 🗺️ design: 7 sites x 460 nights; 1753 site-nights with data; 97806 automated and 1199 verified recordings per species
+2026-12-04 17:08:14 -04 🐸 simulated: 20 species; 626893 automated detections; 64400 units
+Warning: 174 of 400 (44.0%) transitions hit the maximum treedepth limit of 10.
+See https://mc-stan.org/misc/warnings for details.
+
+2026-12-04 17:51:04 -04 ⏱️ pilot: 42.8 min wall; 28.4 ms per leapfrog step; 812.1 steps per sampling iteration; max treedepth 10 ; divergences 0 
+2026-12-04 17:51:04 -04 📈 projected full fit ( 1000 + 1000 ): 12.8 h per chain, chains in parallel, 8 cores
+2026-12-04 17:51:04 -04 💾 saved dev/ms-dyn/curiango_pilot.rds 
+exit 0

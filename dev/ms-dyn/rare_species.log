@@ -1,0 +1,89 @@
+This is posterior version 1.7.0
+
+Anexando pacote: ‘posterior’
+
+O seguinte objeto é mascarado por ‘package:crywolf’:
+
+    sd
+
+Os seguintes objetos são mascarados por ‘package:stats’:
+
+    mad, sd, var
+
+Os seguintes objetos são mascarados por ‘package:base’:
+
+    %in%, match
+
+2026-12-04 16:36:06 -04 ▶️ 6 replicates, 2 at a time
+2026-12-04 16:43:45 -04 🐸 seed 42 : 7.6 min; max R-hat 1.006 ; min ESS 978 ; divergences 0 
+2026-12-04 16:45:38 -04 🐸 seed 41 : 9.5 min; max R-hat 1.005 ; min ESS 896 ; divergences 0 
+2026-12-04 16:53:33 -04 🐸 seed 43 : 9.7 min; max R-hat 1.007 ; min ESS 761 ; divergences 0 
+2026-12-04 16:58:49 -04 🐸 seed 44 : 13.1 min; max R-hat 1.006 ; min ESS 1385 ; divergences 0 
+Warning: 1 of 4000 (0.0%) transitions hit the maximum treedepth limit of 10.
+See https://mc-stan.org/misc/warnings for details.
+
+2026-12-04 17:05:29 -04 🐸 seed 45 : 11.8 min; max R-hat 1.005 ; min ESS 1010 ; divergences 0 
+2026-12-04 17:07:47 -04 🐸 seed 46 : 8.9 min; max R-hat 1.005 ; min ESS 930 ; divergences 0 
+   group param     bias width covered
+1 common   col -3.6e-02  0.81    0.90
+2   rare   col  1.2e-01  1.20    1.00
+3 common   ext  4.7e-05  0.78    0.92
+4   rare   ext -4.2e-01  1.63    0.83
+5 common  psi1 -1.2e-02  0.85    0.87
+6   rare  psi1  1.2e-01  1.46    1.00
+
+Rare species, each replicate:
+ seed species param truth  mean    q5    q95 covered
+   41      11  psi1  -2.5 -2.43 -3.24 -1.723    TRUE
+   41      11   col  -3.5 -3.77 -4.51 -3.108    TRUE
+   41      11   ext  -0.5 -1.09 -1.95 -0.260    TRUE
+   41      12  psi1  -2.5 -2.17 -2.85 -1.570    TRUE
+   41      12   col  -3.5 -3.60 -4.30 -2.997    TRUE
+   41      12   ext  -0.5 -0.70 -1.42  0.019    TRUE
+   42      11  psi1  -2.5 -2.33 -3.09 -1.673    TRUE
+   42      11   col  -3.5 -3.23 -3.78 -2.727    TRUE
+   42      11   ext  -0.5 -1.29 -2.10 -0.525   FALSE
+   42      12  psi1  -2.5 -2.86 -3.75 -2.101    TRUE
+   42      12   col  -3.5 -3.64 -4.32 -3.046    TRUE
+   42      12   ext  -0.5 -1.12 -1.93 -0.353    TRUE
+   43      11  psi1  -2.5 -1.96 -2.60 -1.407    TRUE
+   43      11   col  -3.5 -3.03 -3.55 -2.564    TRUE
+   43      11   ext  -0.5 -0.86 -1.55 -0.196    TRUE
+   43      12  psi1  -2.5 -2.96 -4.01 -2.106    TRUE
+   43      12   col  -3.5 -3.43 -4.08 -2.855    TRUE
+   43      12   ext  -0.5 -1.26 -2.26 -0.353    TRUE
+   44      11  psi1  -2.5 -2.19 -2.86 -1.572    TRUE
+   44      11   col  -3.5 -3.62 -4.33 -3.009    TRUE
+   44      11   ext  -0.5 -0.72 -1.51  0.016    TRUE
+   44      12  psi1  -2.5 -2.57 -3.37 -1.850    TRUE
+   44      12   col  -3.5 -3.03 -3.55 -2.554    TRUE
+   44      12   ext  -0.5 -1.85 -2.88 -0.954   FALSE
+   45      11  psi1  -2.5 -2.19 -2.92 -1.540    TRUE
+   45      11   col  -3.5 -3.38 -4.06 -2.789    TRUE
+   45      11   ext  -0.5 -0.80 -1.56 -0.050    TRUE
+   45      12  psi1  -2.5 -2.05 -2.76 -1.402    TRUE
+   45      12   col  -3.5 -3.57 -4.37 -2.896    TRUE
+   45      12   ext  -0.5 -0.20 -0.98  0.611    TRUE
+   46      11  psi1  -2.5 -2.30 -3.05 -1.634    TRUE
+   46      11   col  -3.5 -3.01 -3.59 -2.496    TRUE
+   46      11   ext  -0.5 -0.27 -1.12  0.648    TRUE
+   46      12  psi1  -2.5 -2.55 -3.40 -1.839    TRUE
+   46      12   col  -3.5 -3.28 -3.85 -2.776    TRUE
+   46      12   ext  -0.5 -0.84 -1.70 -0.012    TRUE
+
+Data held by the rare species (per replicate):
+ seed species rare occupied colonisations auto_true auto_false verified_det
+   41      11 TRUE       25             5        51         50           10
+   41      12 TRUE       29             6        74         62           35
+   42      11 TRUE       39            11        96         65           21
+   42      12 TRUE       27            10        63         56           18
+   43      11 TRUE       44            13       107         57           31
+   43      12 TRUE       27            10        58         49           25
+   44      11 TRUE       26             7        62         71           22
+   44      12 TRUE       41            13        92         52           34
+   45      11 TRUE       30            11        69         51           19
+   45      12 TRUE       22             8        48         66           17
+   46      11 TRUE       29            10        60         51           19
+   46      12 TRUE       30            10        82         68           31
+2026-12-04 17:07:47 -04 ✅ convergence: max R-hat 1.007 ; divergences 0 ; median minutes 9.6 
+2026-12-04 17:07:47 -04 💾 saved dev/ms-dyn/rare_species.rds 

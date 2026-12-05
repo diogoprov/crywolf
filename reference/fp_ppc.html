@@ -97,6 +97,9 @@ and the latent states are drawn jointly over seasons by forward
 filtering, backward sampling; or an <code>fp_occu_ms</code> object, for which
 detections are summed per site and species, the discrepancy is summed
 over species, and each species also gets its own p-value; or an
+<code>fp_occu_ms_dyn</code> object, which combines the two: detections summed per
+site, season and species, states drawn over seasons species by species;
+or an
 <code>fp_occu_rn</code> object, for which the abundance of each site is drawn
 from its conditional posterior given the data and the parameters, and
 the detections are replicated given it.</p></dd>
@@ -131,7 +134,8 @@ per site), <code>yrep</code> (matrix of replicated detections, draws in rows and
 sites in columns), <code>fit_obs</code> and <code>fit_rep</code> (discrepancy of the observed and
 replicated data, one value per draw), <code>p_value</code>, <code>site</code> (the site
 identifiers of the columns), <code>method</code>, and <code>fit_stat</code>; for a dynamic
-model, also <code>season</code>, the season of each column; for a multispecies
+model (also the dynamic multispecies one), also <code>season</code>, the season of
+each column; for a multispecies
 model, also <code>species</code>, the species of each column, and <code>p_species</code>, the
 Bayesian p-value of each species.</p>
     </div>
@@ -179,12 +183,12 @@ package, so its <code>ppc_*()</code> functions can be used directly, for example
 <span class="r-in"><span>             chains <span class="op">=</span> <span class="fl">2</span>, threads_per_chain <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Running MCMC with 2 parallel chains, with 1 thread(s) per chain...</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Chain 1 finished in 13.2 seconds.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Chain 2 finished in 13.3 seconds.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Chain 2 finished in 17.6 seconds.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Chain 1 finished in 17.7 seconds.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Both chains finished successfully.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Mean chain execution time: 13.2 seconds.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Total execution time: 13.4 seconds.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Mean chain execution time: 17.6 seconds.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Total execution time: 17.8 seconds.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span><span class="va">ppc</span> <span class="op">&lt;-</span> <span class="fu">fp_ppc</span><span class="op">(</span><span class="va">m</span>, ndraws <span class="op">=</span> <span class="fl">500</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">ppc</span></span></span>

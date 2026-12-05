@@ -178,12 +178,12 @@ m <- fp_occu_dyn(s$data, psi1 = ~ x, col = ~ rain, ext = ~ x,
   chains = 2, threads_per_chain = 1)
 #> Running MCMC with 2 parallel chains, with 1 thread(s) per chain...
 #> 
-#> Chain 1 finished in 19.1 seconds.
-#> Chain 2 finished in 19.3 seconds.
+#> Chain 1 finished in 24.0 seconds.
+#> Chain 2 finished in 24.5 seconds.
 #> 
 #> Both chains finished successfully.
-#> Mean chain execution time: 19.2 seconds.
-#> Total execution time: 19.4 seconds.
+#> Mean chain execution time: 24.3 seconds.
+#> Total execution time: 24.7 seconds.
 #> 
 m
 #> Dynamic Bayesian false-positive occupancy model (multiple-methods design)

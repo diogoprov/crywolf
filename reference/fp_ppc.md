@@ -27,10 +27,12 @@ fp_ppc(
   over seasons by forward filtering, backward sampling; or an
   `fp_occu_ms` object, for which detections are summed per site and
   species, the discrepancy is summed over species, and each species also
-  gets its own p-value; or an `fp_occu_rn` object, for which the
-  abundance of each site is drawn from its conditional posterior given
-  the data and the parameters, and the detections are replicated given
-  it.
+  gets its own p-value; or an `fp_occu_ms_dyn` object, which combines
+  the two: detections summed per site, season and species, states drawn
+  over seasons species by species; or an `fp_occu_rn` object, for which
+  the abundance of each site is drawn from its conditional posterior
+  given the data and the parameters, and the detections are replicated
+  given it.
 
 - method:
 
@@ -61,9 +63,9 @@ site), `yrep` (matrix of replicated detections, draws in rows and sites
 in columns), `fit_obs` and `fit_rep` (discrepancy of the observed and
 replicated data, one value per draw), `p_value`, `site` (the site
 identifiers of the columns), `method`, and `fit_stat`; for a dynamic
-model, also `season`, the season of each column; for a multispecies
-model, also `species`, the species of each column, and `p_species`, the
-Bayesian p-value of each species.
+model (also the dynamic multispecies one), also `season`, the season of
+each column; for a multispecies model, also `species`, the species of
+each column, and `p_species`, the Bayesian p-value of each species.
 
 ## Details
 
@@ -114,12 +116,12 @@ m <- fp_occu(sim$data, occ = ~ x, fp = ~ 1, random_recorder = FALSE,
              chains = 2, threads_per_chain = 1)
 #> Running MCMC with 2 parallel chains, with 1 thread(s) per chain...
 #> 
-#> Chain 1 finished in 13.2 seconds.
-#> Chain 2 finished in 13.3 seconds.
+#> Chain 2 finished in 17.6 seconds.
+#> Chain 1 finished in 17.7 seconds.
 #> 
 #> Both chains finished successfully.
-#> Mean chain execution time: 13.2 seconds.
-#> Total execution time: 13.4 seconds.
+#> Mean chain execution time: 17.6 seconds.
+#> Total execution time: 17.8 seconds.
 #> 
 ppc <- fp_ppc(m, ndraws = 500, seed = 1)
 ppc

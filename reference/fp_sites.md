@@ -20,8 +20,8 @@ plot(x, coords = NULL, ...)
 
 - object:
 
-  An `fp_occu` object, an `fp_occu_dyn` object, an `fp_occu_ms` object
-  or an `fp_occu_rn` object (see Details).
+  An `fp_occu` object, an `fp_occu_dyn` object, an `fp_occu_ms` object,
+  an `fp_occu_ms_dyn` object or an `fp_occu_rn` object (see Details).
 
 - prob:
 
@@ -53,10 +53,11 @@ plot(x, coords = NULL, ...)
 ## Value
 
 A data frame of class `fp_sites`, one row per site (per site-season for
-a dynamic model, per site and species for a multispecies model), with
-the site columns of the data, `psi` (occupancy probability, with
-`psi_lower` and `psi_upper`), `occupied` (posterior probability that the
-site is occupied given its data), `occupied_lower` and `occupied_upper`
+a dynamic model, per site and species for a multispecies model, per
+site, season and species for a dynamic multispecies model), with the
+site columns of the data, `psi` (occupancy probability, with `psi_lower`
+and `psi_upper`), `occupied` (posterior probability that the site is
+occupied given its data), `occupied_lower` and `occupied_upper`
 (quantiles over the posterior draws of that conditional probability;
 they show how much it depends on the uncertain parameters, not the
 uncertainty of the occupancy state itself, which `occupied` already
@@ -84,6 +85,12 @@ the result has one row per site and species, with the species column of
 the data after the site columns, and every column refers to that species
 at that site.
 
+For a dynamic multispecies model
+([`fp_occu_ms_dyn()`](https://provetelab.org/crywolf/reference/fp_occu_ms_dyn.md))
+the result has one row per site, season and species, site by site with
+the seasons in order, and the columns are those of a dynamic model for
+that species.
+
 For a Royle-Nichols model
 ([`fp_occu_rn()`](https://provetelab.org/crywolf/reference/fp_occu_rn.md)),
 `psi` is \\1 - e^{-\lambda}\\ with \\\lambda\\ from the covariates of
@@ -102,12 +109,12 @@ m <- fp_occu(sim$data, occ = ~ x, fp = ~ x, random_recorder = FALSE,
              chains = 2, threads_per_chain = 1)
 #> Running MCMC with 2 parallel chains, with 1 thread(s) per chain...
 #> 
-#> Chain 2 finished in 13.6 seconds.
-#> Chain 1 finished in 13.9 seconds.
+#> Chain 1 finished in 18.4 seconds.
+#> Chain 2 finished in 18.6 seconds.
 #> 
 #> Both chains finished successfully.
-#> Mean chain execution time: 13.7 seconds.
-#> Total execution time: 13.9 seconds.
+#> Mean chain execution time: 18.5 seconds.
+#> Total execution time: 18.7 seconds.
 #> 
 st <- fp_sites(m)
 head(st)

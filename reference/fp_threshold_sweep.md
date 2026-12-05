@@ -145,21 +145,21 @@ sweep <- fp_threshold_sweep(occasions, detections, thresholds = c(0.2, 0.6),
                             threads_per_chain = 1)
 #> Running MCMC with 2 parallel chains, with 1 thread(s) per chain...
 #> 
-#> Chain 2 finished in 12.2 seconds.
-#> Chain 1 finished in 12.4 seconds.
+#> Chain 2 finished in 16.9 seconds.
+#> Chain 1 finished in 17.8 seconds.
 #> 
 #> Both chains finished successfully.
-#> Mean chain execution time: 12.3 seconds.
-#> Total execution time: 12.6 seconds.
+#> Mean chain execution time: 17.4 seconds.
+#> Total execution time: 18.0 seconds.
 #> 
 #> Running MCMC with 2 parallel chains, with 1 thread(s) per chain...
 #> 
-#> Chain 1 finished in 9.8 seconds.
-#> Chain 2 finished in 10.2 seconds.
+#> Chain 1 finished in 13.9 seconds.
+#> Chain 2 finished in 14.2 seconds.
 #> 
 #> Both chains finished successfully.
-#> Mean chain execution time: 10.0 seconds.
-#> Total execution time: 10.3 seconds.
+#> Mean chain execution time: 14.1 seconds.
+#> Total execution time: 14.3 seconds.
 #> 
 plot(sweep)
 

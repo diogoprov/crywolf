@@ -15,19 +15,28 @@
   [`print()`](https://rdrr.io/r/base/print.html),
   [`summary()`](https://rdrr.io/r/base/summary.html) and
   [`as_draws_df()`](https://mc-stan.org/posterior/reference/draws_df.html)
-  methods;
-  [`fp_sites()`](https://provetelab.org/crywolf/reference/fp_sites.md),
-  [`fp_richness()`](https://provetelab.org/crywolf/reference/fp_richness.md),
-  [`fp_ppc()`](https://provetelab.org/crywolf/reference/fp_ppc.md),
-  [`simulate()`](https://rdrr.io/r/stats/simulate.html) and the
-  observation options of
+  methods.
+  [`fp_sites()`](https://provetelab.org/crywolf/reference/fp_sites.md)
+  (one row per site, season and species),
+  [`fp_richness()`](https://provetelab.org/crywolf/reference/fp_richness.md)
+  (one row per site-season),
+  [`fp_ppc()`](https://provetelab.org/crywolf/reference/fp_ppc.md) and
+  [`simulate()`](https://rdrr.io/r/stats/simulate.html) accept it: they
+  run the code of
+  [`fp_occu_dyn()`](https://provetelab.org/crywolf/reference/fp_occu_dyn.md)
+  species by species in the same posterior draws, with the states drawn
+  over seasons by forward filtering, backward sampling. The new
+  [`simulate_fp_ms_dyn()`](https://provetelab.org/crywolf/reference/simulate_fp_ms_dyn.md),
+  also experimental, simulates data from known values. The observation
+  options of
   [`fp_occu_ms()`](https://provetelab.org/crywolf/reference/fp_occu_ms.md)
   beyond the recorder effect come later. With one season its
   log-likelihood equals that of
   [`fp_occu_ms()`](https://provetelab.org/crywolf/reference/fp_occu_ms.md),
   and with one species that of
   [`fp_occu_dyn()`](https://provetelab.org/crywolf/reference/fp_occu_dyn.md),
-  to 1e-12 in the tests.
+  to 1e-12 in the tests; the log-likelihoods of the species computed in
+  R by the forward algorithm add up to that of the model.
 
 - [`fp_data()`](https://provetelab.org/crywolf/reference/fp_data.md) now
   accepts `species` and `season` together, for

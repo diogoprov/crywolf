@@ -260,6 +260,23 @@ equilibrium occupancy \\\gamma / (\gamma + \epsilon)\\. Being
 experimental, these names may change in a minor version (see
 [crywolf-api](https://provetelab.org/crywolf/reference/crywolf-api.md)).
 
+## Dynamic multispecies model
+
+[`fp_occu_ms_dyn()`](https://provetelab.org/crywolf/reference/fp_occu_ms_dyn.md)
+(experimental) uses the names of the multispecies model for the
+observation model, and for each of initial occupancy, colonization and
+extinction the community means `psi1_<term>`, `col_<term>` and
+`ext_<term>`, the standard deviations among species `sd_psi1_<term>`,
+`sd_col_<term>` and `sd_ext_<term>`, and the values of each species
+`psi1_<term>[species]`, `col_<term>[species]` and `ext_<term>[species]`.
+`log_lik` has one value per site and species, over all the seasons, the
+species varying fastest.
+[`fp_sites()`](https://provetelab.org/crywolf/reference/fp_sites.md)
+returns one row per site, season and species, and
+[`fp_richness()`](https://provetelab.org/crywolf/reference/fp_richness.md)
+one row per site-season. The raw Stan names are `mu_psi1[k]`,
+`sigma_psi1[k]` and `beta_psi1[k, s]`, and likewise for `col` and `ext`.
+
 ## Readable draws and raw Stan names
 
 The fitted object contains `draws`, `fit` (the backend fit), `data`,
@@ -317,12 +334,12 @@ fit <- fp_occu(sim$data, occ = ~ x, fp = ~ 1, random_recorder = FALSE,
                threads_per_chain = 1, refresh = 0)
 #> Running MCMC with 2 parallel chains, with 1 thread(s) per chain...
 #> 
-#> Chain 2 finished in 2.4 seconds.
-#> Chain 1 finished in 3.1 seconds.
+#> Chain 2 finished in 3.2 seconds.
+#> Chain 1 finished in 4.1 seconds.
 #> 
 #> Both chains finished successfully.
-#> Mean chain execution time: 2.7 seconds.
-#> Total execution time: 3.2 seconds.
+#> Mean chain execution time: 3.6 seconds.
+#> Total execution time: 4.2 seconds.
 #> 
 #> Warning: Largest R-hat is 1.012 (> 1.01); run longer chains.
 # readable coefficient names, shared by coef(), summary() and the draws

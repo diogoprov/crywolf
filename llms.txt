@@ -229,6 +229,9 @@ Fit the model and inspect, summarize, predict, and compare fits.
   : Predicted probabilities of a fitted multispecies model
 - [`simulate_fp_ms()`](https://provetelab.org/crywolf/reference/simulate_fp_ms.md)
   : Simulate data for a multispecies false-positive occupancy model
+- [`simulate_fp_ms_dyn()`](https://provetelab.org/crywolf/reference/simulate_fp_ms_dyn.md)
+  : Simulate data for a dynamic multispecies false-positive occupancy
+  model
 - [`fp_occu_rn()`](https://provetelab.org/crywolf/reference/fp_occu_rn.md)
   : Fit a Royle-Nichols occupancy model with false positives
 - [`loo(`*`<fp_occu_rn>`*`)`](https://provetelab.org/crywolf/reference/fp_occu_rn-methods.md)
@@ -318,6 +321,8 @@ design.
   : Simulate data from a fitted dynamic model
 - [`simulate(`*`<fp_occu_ms>`*`)`](https://provetelab.org/crywolf/reference/simulate.fp_occu_ms.md)
   : Simulate data from a fitted multispecies model
+- [`simulate(`*`<fp_occu_ms_dyn>`*`)`](https://provetelab.org/crywolf/reference/simulate.fp_occu_ms_dyn.md)
+  : Simulate data from a fitted dynamic multispecies model
 - [`plot(`*`<fp_calibration>`*`)`](https://provetelab.org/crywolf/reference/plot.fp_calibration.md)
   : Plot the results of a calibration check
 

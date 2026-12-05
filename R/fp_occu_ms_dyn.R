@@ -64,6 +64,16 @@
   sl
 }
 
+#' Names of the parameters block of a Stan program of the package, read with
+#' stanc from the program itself: the model loaded from the installed
+#' executable cannot report its variables
+#' @noRd
+.stan_parameters <- function(name) {
+  src <- .stan_file(name)
+  m <- cmdstanr::cmdstan_model(src, compile = FALSE, include_paths = dirname(src))
+  names(m$variables()$parameters)
+}
+
 #' Fit the dynamic multispecies model (internal, intercept-only processes)
 #'
 #' `data` holds species and seasons (`fp_data(species = , season = )`).
@@ -118,7 +128,7 @@
                     iter_warmup = iter_warmup, iter_sampling = iter_sampling,
                     adapt_delta = adapt_delta, seed = seed, refresh = refresh,
                     output_basename = .output_basename(), ...)
-  pars <- names(mod$variables()$parameters)
+  pars <- .stan_parameters("fp_occu_ms_dyn")
   draws <- posterior::as_draws_df(fit$draws())
   draws <- posterior::subset_draws(draws, variable = posterior::variables(draws)[
     sub("\\[.*", "", posterior::variables(draws)) %in% pars])

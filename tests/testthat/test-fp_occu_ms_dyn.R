@@ -57,7 +57,8 @@ ms_dyn_gq <- function(stan_data, pars) {
   mod <- crywolf:::.compile_model("fp_occu_ms_dyn")
   base <- sub("\\[.*", "", names(pars))
   # standalone generated quantities need the parameters in declaration order
-  cols <- unlist(lapply(names(mod$variables()$parameters), function(p) names(pars)[base == p]))
+  cols <- unlist(lapply(crywolf:::.stan_parameters("fp_occu_ms_dyn"),
+                        function(p) names(pars)[base == p]))
   out <- tempfile("gq")
   dir.create(out)
   gq <- mod$generate_quantities(
@@ -82,7 +83,7 @@ test_that("with one season the likelihood equals that of fp_occu_ms()", {
                                      threads_per_chain = 1, seed = 3, refresh = 0,
                                      show_messages = FALSE, sig_figs = 18))
     dr <- posterior::as_draws_df(m$fit$draws())
-    pars <- names(crywolf:::.compile_model("fp_occu_ms")$variables()$parameters)
+    pars <- crywolf:::.stan_parameters("fp_occu_ms")
     keep <- sub("\\[.*", "", posterior::variables(dr)) %in% setdiff(pars, c("mu_beta", "sigma_beta", "zb"))
     p <- as.data.frame(dr)[, posterior::variables(dr)[keep], drop = FALSE]
     nd <- nrow(p)

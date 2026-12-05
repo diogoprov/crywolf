@@ -12,7 +12,10 @@
   accept it: they run the code of `fp_occu_dyn()` species by species in the
   same posterior draws, with the states drawn over seasons by forward
   filtering, backward sampling. The new `simulate_fp_ms_dyn()`, also
-  experimental, simulates data from known values. It has the observation
+  experimental, simulates data from known values, with the observation
+  options of the model (slopes of detection and false positives by species,
+  verified intercept by species, the random effects of `fp_group`,
+  `random_fp` and `random_ver`) and the observation-confirmation design. It has the observation
   options of `fp_occu_ms()` (`ver`, `by_species`, `random_fp`, `fp_group`,
   `random_ver`) and the observation-confirmation design; the site effects
   (`random_fp`, `random_ver`) belong to each site and species and are

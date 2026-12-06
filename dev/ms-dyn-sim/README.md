@@ -104,3 +104,6 @@ ID=$(JOBS=dev/ms-dyn-sim/jobs AZ=us-east-1d dev/dyn-sim/aws/launch_spot.sh $B cr
 JOBS=dev/ms-dyn-sim/jobs dev/dyn-sim/aws/supervise.sh $B crywolf-ms-dyn dev/ms-dyn-sim/run_sims.R 190 pcps-sim-ec2 6 $ID c7a.48xlarge c7i.48xlarge m7a.48xlarge
 aws s3 sync s3://$B/fpcalib/runs/crywolf-ms-dyn/jobs dev/ms-dyn-sim/jobs
 ```
+  Cells 10-13 of `run_sims.R` refit the first 20 datasets of cells 2 and 4
+  with `centered = TRUE, centered_occ = FALSE` and with both `FALSE`, to
+  choose the new rule.

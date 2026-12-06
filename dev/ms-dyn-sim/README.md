@@ -61,6 +61,31 @@ every parameter with a true value and no divergent transitions.
   `fp_occu_ms_dyn()` needs revision before the model leaves the
   experimental stage.
 
+## Parametrizations with 20 species (run of 06/12/2026)
+
+Cells 10-13 of `run_sims.R` refit the first 20 datasets of cells 2 and 4
+with `centered = TRUE, centered_occ = FALSE` (`obs_centred`) and with both
+`FALSE` (`noncentred`); `auto` is the first run on the same datasets. AWS
+spot (c7a.24xlarge, code at 5b84395); two instances were reclaimed and the
+third finished the 80 fits.
+
+| Scenario | Parametrization | Fits | Converged | With divergences | Median divergences | Max R-hat | Median min ESS | Median hours | Coverage |
+|---|---|---|---|---|---|---|---|---|---|
+| base | auto | 20 | 0.20 | 0.80 | 31 | 1.32 | 303 | 0.57 | 0.95 |
+| base | noncentred | 20 | 0.45 | 0 | 0 | 1.02 | 427 | 0.63 | 0.95 |
+| base | obs_centred | 20 | 0.95 | 0 | 0 | 1.01 | 707 | 0.54 | 0.95 |
+| rare | auto | 20 | 0.05 | 0.95 | 17 | 1.34 | 288 | 0.53 | 0.90 |
+| rare | noncentred | 20 | 0.35 | 0 | 0 | 1.03 | 401 | 0.65 | 0.90 |
+| rare | obs_centred | 20 | 0.75 | 0 | 0 | 1.01 | 538 | 0.56 | 0.91 |
+
+Coverage is that of the community parameters. Centring the occupancy
+effects causes the divergences: with them non-centred, no fit diverges.
+Centring the observation effects (400 site-seasons) doubles the share of
+converged fits over the fully non-centred model. Coverage barely changes
+between the three. This supports the reading above: the occupancy effects
+should be centred by the number of sites of the first season, not by
+site-seasons.
+
 ## Timing pilot (05/12/2026)
 
 On the Mac (Apple M5 Pro), `REPS=1 ITER=100 WORKERS=10`, one core per fit
@@ -104,6 +129,3 @@ ID=$(JOBS=dev/ms-dyn-sim/jobs AZ=us-east-1d dev/dyn-sim/aws/launch_spot.sh $B cr
 JOBS=dev/ms-dyn-sim/jobs dev/dyn-sim/aws/supervise.sh $B crywolf-ms-dyn dev/ms-dyn-sim/run_sims.R 190 pcps-sim-ec2 6 $ID c7a.48xlarge c7i.48xlarge m7a.48xlarge
 aws s3 sync s3://$B/fpcalib/runs/crywolf-ms-dyn/jobs dev/ms-dyn-sim/jobs
 ```
-  Cells 10-13 of `run_sims.R` refit the first 20 datasets of cells 2 and 4
-  with `centered = TRUE, centered_occ = FALSE` and with both `FALSE`, to
-  choose the new rule.

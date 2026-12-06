@@ -14,7 +14,11 @@ Written by `dev/ms-dyn-sim/summarise.R`.
 | 10 | slopes | auto | 30 | 0 | 0.900 | 0 | 0.00 | 1.02 | 585.00 | 1.020 |
 | 10 | ver | auto | 30 | 0 | 0.700 | 0 | 0.00 | 1.02 | 412.00 | 0.762 |
 | 20 | base | auto | 50 | 0 | 0.160 | 1 | 0.84 | 1.32 |   9.84 | 0.541 |
+| 20 | base | noncentred | 20 | 0 | 0.450 | 0 | 0.00 | 1.02 | 223.00 | 0.630 |
+| 20 | base | obs_centred | 20 | 0 | 0.950 | 1 | 0.00 | 1.01 | 434.00 | 0.537 |
 | 20 | rare | auto | 50 | 0 | 0.020 | 1 | 0.98 | 1.34 |   9.55 | 0.582 |
+| 20 | rare | noncentred | 20 | 0 | 0.350 | 0 | 0.00 | 1.03 | 224.00 | 0.649 |
+| 20 | rare | obs_centred | 20 | 0 | 0.750 | 1 | 0.00 | 1.01 | 328.00 | 0.557 |
 
 ## Recovery: community parameters
 
@@ -314,6 +318,19 @@ Written by `dev/ms-dyn-sim/summarise.R`.
 | 20 | rare | p11_ref[sp1] | 50 | -6.94e-03 | 0.03230 | 0.98 | 0.1350 |
 | 20 | rare | psi1_(Intercept)[sp1] | 50 |  2.27e-01 | 0.48900 | 0.92 | 1.8800 |
 | 20 | rare | psi1_x[sp1] | 50 | -5.20e-02 | 0.29600 | 0.92 | 1.0400 |
+
+## Parametrizations, 20 species (replicates 1-20 of cells 2 and 4)
+
+Coverage: community parameters.
+
+| scenario | parametrization | n | converged | with_divergences | median_divergences | max_rhat | median_min_ess | median_hours | coverage |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| base | auto | 20 | 0.20 | 0.80 | 31 | 1.32 | 303 | 0.568 | 0.953 |
+| base | noncentred | 20 | 0.45 | 0.00 |  0 | 1.02 | 427 | 0.630 | 0.950 |
+| base | obs_centred | 20 | 0.95 | 0.00 |  0 | 1.01 | 707 | 0.537 | 0.947 |
+| rare | auto | 20 | 0.05 | 0.95 | 17 | 1.34 | 288 | 0.526 | 0.903 |
+| rare | noncentred | 20 | 0.35 | 0.00 |  0 | 1.03 | 401 | 0.649 | 0.903 |
+| rare | obs_centred | 20 | 0.75 | 0.00 |  0 | 1.01 | 538 | 0.557 | 0.908 |
 
 ## Simulation-based calibration
 

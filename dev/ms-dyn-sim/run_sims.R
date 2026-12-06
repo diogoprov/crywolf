@@ -43,6 +43,10 @@
 # ends and skipped on a rerun. Run from the package root, with crywolf
 # installed from this checkout:
 #   WORKERS=16 Rscript dev/ms-dyn-sim/run_sims.R
+# Cells 10-13 (added after the first run, which chose the centred
+# parametrization for 20 species and diverged): the first 20 datasets of
+# cells 2 and 4 refitted with centered = TRUE, centered_occ = FALSE
+# ("obs_centred") and with both FALSE ("noncentred").
 # REPS sets the replicates of every cell (REPS = 1: one per cell, for a
 # test); ITER the iterations (a pilot with fewer gives the time per
 # iteration); PARTS (default "recovery,sbc") the parts; CELLS (e.g. "2,5")
@@ -68,9 +72,19 @@ design <- list(nsite = 80, nseason = 5, nocc = 8, frac_verified = 0.3, nver = 3,
                b_col = 0.5, ext = 0.2, sd_ext = 0.5, b_ext = -0.5, sd_b = 0.3,
                p11 = 0.5, sd_p11 = 0.5, p10 = 0.05, sd_gap = 0.3, r11 = 0.8)
 recovery_cells <- data.frame(
-  nspecies = c(5, 20, 5, 20, 10, 10, 10, 10, 10),
-  scenario = c("base", "base", "rare", "rare", "fs", "mixed", "ver", "slopes", "confirm"),
-  reps = c(50, 50, 50, 50, 30, 30, 30, 30, 30))
+  nspecies = c(5, 20, 5, 20, 10, 10, 10, 10, 10, 20, 20, 20, 20),
+  scenario = c("base", "base", "rare", "rare", "fs", "mixed", "ver", "slopes", "confirm",
+               "base", "base", "rare", "rare"),
+  reps = c(50, 50, 50, 50, 30, 30, 30, 30, 30, 20, 20, 20, 20),
+  # cells 10-13 refit the first 20 datasets of cells 2 and 4 (same seeds)
+  # with two parametrizations other than the one centered = "auto" chose
+  data_cell = c(1:9, 2, 2, 4, 4),
+  parametrization = c(rep("auto", 9), "obs_centred", "noncentred", "obs_centred",
+                      "noncentred"))
+# centered and centered_occ of each parametrization
+param_opts <- list(auto = list(),
+                   obs_centred = list(centered = TRUE, centered_occ = FALSE),
+                   noncentred = list(centered = FALSE, centered_occ = FALSE))
 # the simulator and model options of each scenario
 sim_opts <- list(
   base = list(), rare = list(psi1_rare = 0.05, col_rare = 0.02),
@@ -94,7 +108,8 @@ tasks <- rbind(
   if ("recovery" %in% parts) {
     t <- do.call(rbind, lapply(seq_len(nrow(recovery_cells)), function(i)
       data.frame(rep = seq_len(n_rep(recovery_cells$reps[i])), cell = i)))
-    t <- data.frame(part = "recovery", t, seed = 61000 + 1000 * t$cell + t$rep)
+    t <- data.frame(part = "recovery", t,
+                    seed = 61000 + 1000 * recovery_cells$data_cell[t$cell] + t$rep)
     t[t$cell %in% keep_cells, ]
   },
   if ("sbc" %in% parts) {
@@ -131,7 +146,8 @@ run_recovery <- function(cell, seed) {
   res <- tryCatch({
     m <- suppressMessages(suppressWarnings(do.call(
       fp_occu_ms_dyn, c(list(s$data, psi1 = ~ x, col = ~ rain, ext = ~ x, seed = seed),
-                        fit_opts[[cfg$scenario]], fit_args))))
+                        fit_opts[[cfg$scenario]], param_opts[[cfg$parametrization]],
+                        fit_args))))
     list(m = m, rows = summary_rows(m, truth))
   }, error = function(e) e)
   secs <- as.numeric(difftime(Sys.time(), t0, units = "secs"))

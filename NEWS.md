@@ -23,7 +23,13 @@
   its log-likelihood equals that of `fp_occu_ms()`, and with one species
   that of `fp_occu_dyn()`, to 1e-12 in the tests; the log-likelihoods of the
   species computed in R by the forward algorithm add up to that of the
-  model.
+  model. `centered = "auto"` centres the observation effects with at least
+  20 species and 100 site-seasons, and `centered_occ = "auto"` centres the
+  occupancy coefficients with at least 20 species and 100 sites: initial
+  occupancy is informed by the first season alone. In simulations with 20
+  species, 80 sites and 5 seasons, centring both gave divergent transitions
+  in 80 to 95% of the fits; centring only the observation effects gave none,
+  and 75 to 95% of the fits converged (`dev/ms-dyn-sim/README.md`).
 
 * `fp_data()` now accepts `species` and `season` together, for
   `fp_occu_ms_dyn()`. `fp_occu_ms()` refuses data with seasons, which it

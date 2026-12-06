@@ -34,6 +34,22 @@ test_that("fp_data() combines species and seasons, and the other models refuse t
   expect_error(fp_occu_ms_dyn(d, centered = "yes"), "TRUE, FALSE")
 })
 
+test_that("centered = \"auto\" counts site-seasons for centered and sites for centered_occ", {
+  # the rule runs before the sampler checks, so chains = 0 stops the call
+  # after the message, without CmdStan
+  auto_msg <- function(nsite, nseason) {
+    s <- simulate_fp_ms_dyn(nspecies = 20, nsite = nsite, nseason = nseason, nocc = 2,
+                            seed = 1)
+    expect_message(expect_error(suppressWarnings(fp_occu_ms_dyn(s$data, chains = 0)),
+                                "`chains`"),
+                   paste0("centered = ", nsite * nseason >= 100, ", centered_occ = ",
+                          nsite >= 100))
+  }
+  auto_msg(80, 5)
+  auto_msg(100, 2)
+  auto_msg(40, 2)
+})
+
 test_that("site-season units are site-major, with the seasons in order", {
   d <- ms_dyn_toy()
   md <- crywolf:::.ms_dyn_data(d)

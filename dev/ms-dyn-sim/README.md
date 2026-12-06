@@ -57,9 +57,8 @@ every parameter with a true value and no divergent transitions.
   reading, not yet tested: the rule counts site-seasons, but `psi1` is
   informed only by the 80 sites of the first season, and `col` and `ext`
   only by the transitions, so the occupancy effects carry less information
-  than 400 site-seasons suggest. The rule of `centered = "auto"` for
-  `fp_occu_ms_dyn()` needs revision before the model leaves the
-  experimental stage.
+  than 400 site-seasons suggest. The section below tests this reading;
+  `centered_occ = "auto"` now counts the sites, not the site-seasons.
 
 ## Parametrizations with 20 species (run of 06/12/2026)
 

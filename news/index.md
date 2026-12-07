@@ -51,7 +51,11 @@
   20 species, 80 sites and 5 seasons, centring both gave divergent
   transitions in 80 to 95% of the fits; centring only the observation
   effects gave none, and 75 to 95% of the fits converged
-  (`dev/ms-dyn-sim/README.md`).
+  (`dev/ms-dyn-sim/README.md`). The new
+  [`vignette("multispecies-dynamic")`](https://provetelab.org/crywolf/articles/multispecies-dynamic.md)
+  describes the model, how to fit it, the choice of parametrization and
+  the simulations that checked it (recovery with 5, 10 and 20 species, a
+  rare species, each observation option, simulation-based calibration).
 
 - [`fp_data()`](https://provetelab.org/crywolf/reference/fp_data.md) now
   accepts `species` and `season` together, for

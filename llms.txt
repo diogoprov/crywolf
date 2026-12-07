@@ -379,6 +379,8 @@ surveys of the American pika.
   model](https://provetelab.org/crywolf/articles/multispecies.md):
 - [Use from one night to the
   next](https://provetelab.org/crywolf/articles/dynamic.md):
+- [Several species over several seasons: the dynamic multispecies
+  model](https://provetelab.org/crywolf/articles/multispecies-dynamic.md):
 - [Detection that depends on abundance: the Royle-Nichols
   model](https://provetelab.org/crywolf/articles/royle-nichols.md):
 

@@ -26,14 +26,27 @@ simulate_fp_ms_dyn(
   r11 = 0.8,
   frac_verified = 0.2,
   nver = 2,
+  b_det = 0,
+  sd_b_det = 0,
+  b_fp = 0,
+  sd_b_fp = 0,
+  sd_ver = 0,
+  ngroup = NULL,
+  sd_fp_group = 0,
+  sd_fp_site = 0,
+  sd_ver_site = 0,
+  frac_confirmed = 0,
+  psi1_rare = NULL,
+  col_rare = NULL,
   seed = NULL
 )
 }
 \arguments{
 \item{nspecies}{Number of species.}
 
-\item{nsite, nseason, nocc, frac_verified, nver}{As in \code{\link[=simulate_fp_dyn]{simulate_fp_dyn()}};
-at least two seasons, so that colonization and extinction enter.}
+\item{nsite, nseason, nocc, frac_verified, nver, frac_confirmed}{As in
+\code{\link[=simulate_fp_dyn]{simulate_fp_dyn()}}; at least two seasons, so that colonization and
+extinction enter.}
 
 \item{psi1, col, ext}{Community mean probabilities of initial occupancy (at
 the mean of \code{x}), colonization (at the mean of \code{rain}) and extinction (at
@@ -47,19 +60,49 @@ logits.}
 
 \item{sd_b}{Standard deviation among species of the three slopes.}
 
-\item{p11, p10, sd_p11, sd_gap, r11}{As in \code{\link[=simulate_fp_ms]{simulate_fp_ms()}}.}
+\item{p11, p10, sd_p11, sd_gap}{As in \code{\link[=simulate_fp_ms]{simulate_fp_ms()}}.}
+
+\item{r11}{Detection probability of the verified method (at
+\code{verified_(Intercept)} of the community).}
+
+\item{b_det, b_fp}{Community slopes of true detection and of the
+false-positive rate on \code{x} (logit scale). 0 by default: no slope.}
+
+\item{sd_b_det, sd_b_fp}{Standard deviations among species of these slopes.
+0 by default: shared by the species.}
+
+\item{sd_ver}{Standard deviation among species of the intercept of the
+verified method. 0 by default: shared.}
+
+\item{ngroup}{Optional number of groups of sites (column \code{group} of the
+sites, assigned at random in equal numbers).}
+
+\item{sd_fp_group, sd_fp_site}{Standard deviations of random effects on the
+logit of the false-positive rate for each group and species (needs
+\code{ngroup}) and for each site and species. 0 by default.}
+
+\item{sd_ver_site}{Standard deviation of a random effect on the logit of
+the verified detection probability for each site and species. 0 by
+default.}
+
+\item{psi1_rare, col_rare}{Optional initial occupancy and colonization
+probabilities of the first species at the mean of \code{x} and of \code{rain}, in
+place of its draws from the community, to make it rare (its slopes and
+its extinction are still drawn).}
 
 \item{seed}{Optional integer seed.}
 }
 \value{
 A list of class \code{fp_sim_ms_dyn} with \code{data} (an \code{fp_data} object
 with the species column \code{species}, species named \code{sp1}, \code{sp2}, ..., the
-season column \code{season} and the season covariate \code{rain}) and \code{truth}:
-\code{pars}, the generating values named as the output of \code{\link[=fp_occu_ms_dyn]{fp_occu_ms_dyn()}}
-with \code{psi1 = ~ x}, \code{col = ~ rain} and \code{ext = ~ x} (community values and
-the values of each species, \code{psi1_x[sp1]}, ...); \code{z}, the latent states,
-an array of sites by seasons by species; and \code{p10_bar}, the
-false-positive rate of each species.
+season column \code{season}, the season covariate \code{rain} and, with \code{ngroup},
+the column \code{group} of the sites) and \code{truth}: \code{pars}, the generating
+values named as the output of \code{\link[=fp_occu_ms_dyn]{fp_occu_ms_dyn()}} with \code{psi1 = ~ x},
+\code{col = ~ rain}, \code{ext = ~ x}, and \code{det = ~ x} or \code{fp = ~ x} when they
+have slopes (community values and the values of each species,
+\code{psi1_x[sp1]}, ...); \code{z}, the latent states, an array of sites by
+seasons by species; and \code{p10_bar}, the mean false-positive rate of each
+species over its site-seasons.
 }
 \description{
 Generates one dataset from known parameters for \code{\link[=fp_occu_ms_dyn]{fp_occu_ms_dyn()}}:
@@ -69,26 +112,45 @@ positives drawn from distributions of the community, as in the model.
 \strong{Experimental}, as \code{\link[=fp_occu_ms_dyn]{fp_occu_ms_dyn()}}.
 }
 \details{
-The site covariate \code{x} and the site-season covariate \code{rain} are
-standardized normal draws, shared by the species; \code{rain} is returned in
-\code{season_covs} of the data. Each species \eqn{s} has initial occupancy,
-colonization and extinction coefficients drawn from Normal distributions
-of the community: intercepts with means \code{qlogis(psi1)}, \code{qlogis(col)} and
-\code{qlogis(ext)} and standard deviations \code{sd_psi1}, \code{sd_col} and \code{sd_ext},
-and slopes (of initial occupancy and extinction on \code{x}, of colonization on
-\code{rain}) with means \code{b_psi1}, \code{b_col} and \code{b_ext} and standard deviation
-\code{sd_b}. A transition into season \eqn{t} uses the covariates of season
-\eqn{t}, as in \code{\link[=fp_occu_ms_dyn]{fp_occu_ms_dyn()}}. True detection and false positives
-follow \code{\link[=simulate_fp_ms]{simulate_fp_ms()}}: true-detection intercept \eqn{\alpha_s =
-\alpha + \sigma_\alpha z_s} and gap \eqn{g_s = \mu_g \exp(\sigma_g z_s)},
-with \eqn{z_s} standard normal, so that the false-positive rate of the
-species is \eqn{\mathrm{logit}^{-1}(\alpha_s - g_s)}. A random subset of
-site-seasons is verified, for every species, with detection probability
-\code{r11}. There are no recorders and no detection covariates.
+The design comes from \code{\link[=simulate_fp_dyn]{simulate_fp_dyn()}} and is shared by the species:
+the site covariate \code{x} and the site-season covariate \code{rain} (standardized
+normal draws, \code{rain} in \code{season_covs} of the data), the occasions, which
+site-seasons are verified and, with \code{frac_confirmed > 0}, which automated
+occasions are checked under the observation-confirmation design. Each
+species \eqn{s} has initial occupancy, colonization and extinction
+coefficients drawn from Normal distributions of the community: intercepts
+with means \code{qlogis(psi1)}, \code{qlogis(col)} and \code{qlogis(ext)} and standard
+deviations \code{sd_psi1}, \code{sd_col} and \code{sd_ext}, and slopes (of initial
+occupancy and extinction on \code{x}, of colonization on \code{rain}) with means
+\code{b_psi1}, \code{b_col} and \code{b_ext} and standard deviation \code{sd_b}. A transition
+into season \eqn{t} uses the covariates of season \eqn{t}, as in
+\code{\link[=fp_occu_ms_dyn]{fp_occu_ms_dyn()}}. True detection and false positives follow
+\code{\link[=simulate_fp_ms]{simulate_fp_ms()}}: true-detection intercept \eqn{\alpha_s = \alpha +
+\sigma_\alpha z_s} and gap \eqn{g_s = \mu_g \exp(\sigma_g z_s)}, with
+\eqn{z_s} standard normal, so that the false-positive rate of the species
+at the reference is \eqn{\mathrm{logit}^{-1}(\alpha_s - g_s)}. Given its
+values, the detections of each species are drawn by the code of
+\code{\link[=simulate.fp_occu_dyn]{simulate.fp_occu_dyn()}}.
+
+The observation options of \code{\link[=fp_occu_ms_dyn]{fp_occu_ms_dyn()}} have their own arguments,
+all off by default: slopes of true detection and of the false-positive
+rate on \code{x} (\code{b_det}, \code{b_fp}), which vary by species with \code{sd_b_det} and
+\code{sd_b_fp} (\code{by_species = c("det", "fp")}); an intercept of the verified
+method that varies by species with \code{sd_ver} (\code{by_species = "ver"});
+random effects on the logit of the false-positive rate for each group of
+sites and species (\code{ngroup}, \code{sd_fp_group}: \code{fp_group = "group"}) and for
+each site and species (\code{sd_fp_site}: \code{random_fp = TRUE}); and a random
+effect on the logit of the verified detection probability for each site
+and species (\code{sd_ver_site}: \code{random_ver = TRUE}). As in the model, these
+effects belong to sites and are shared by their seasons. There are no
+recorders.
 }
 \examples{
 s <- simulate_fp_ms_dyn(nspecies = 4, nsite = 50, nseason = 3, seed = 1)
 s
+# with the observation options of fp_occu_ms_dyn()
+s2 <- simulate_fp_ms_dyn(nspecies = 4, nsite = 50, nseason = 3, sd_ver = 0.5,
+                         ngroup = 5, sd_fp_group = 0.5, sd_ver_site = 1, seed = 1)
 }
 \seealso{
 \code{\link[=fp_occu_ms_dyn]{fp_occu_ms_dyn()}}, \code{\link[=simulate_fp_ms]{simulate_fp_ms()}}, \code{\link[=simulate_fp_dyn]{simulate_fp_dyn()}}

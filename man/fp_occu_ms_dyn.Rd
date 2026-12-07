@@ -62,10 +62,15 @@ table.}
 
 \item{centered, centered_occ}{As in \code{\link[=fp_occu_ms]{fp_occu_ms()}}; \code{centered_occ} applies
 to the coefficients of initial occupancy, colonization and extinction.
-\code{"auto"} applies the rule of \code{\link[=fp_occu_ms]{fp_occu_ms()}} with the site-seasons in
-place of the sites (dates filled in by \code{\link[=fp_data]{fp_data()}} included): both
-centred with at least 20 species and 100 site-seasons. The rule was
-calibrated on \code{\link[=fp_occu_ms]{fp_occu_ms()}}, not on this model. With many occasions per
+\code{"auto"} applies the rule of \code{\link[=fp_occu_ms]{fp_occu_ms()}} (centred with at least 20
+species and 100 sites), counting for \code{centered} the site-seasons (dates
+filled in by \code{\link[=fp_data]{fp_data()}} included) and for \code{centered_occ} the sites:
+initial occupancy is informed by the first season alone, and
+colonization and extinction by the transitions between seasons. In
+simulations with 20 species, 80 sites and 5 seasons, centring the
+occupancy coefficients as well gave divergent transitions in 80 to 95\%
+of the fits, and none without (\code{dev/ms-dyn-sim/README.md} in the source
+repository). With many occasions per
 species, the centred form took 28 leapfrog steps per iteration where the
 non-centred form took 812, on 20 simulated species with the design of
 the \code{curiango} data (\code{dev/ms-dyn/README.md} in the source repository).}

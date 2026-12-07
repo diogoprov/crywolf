@@ -12,7 +12,10 @@
   accept it: they run the code of `fp_occu_dyn()` species by species in the
   same posterior draws, with the states drawn over seasons by forward
   filtering, backward sampling. The new `simulate_fp_ms_dyn()`, also
-  experimental, simulates data from known values. It has the observation
+  experimental, simulates data from known values, with the observation
+  options of the model (slopes of detection and false positives by species,
+  verified intercept by species, the random effects of `fp_group`,
+  `random_fp` and `random_ver`) and the observation-confirmation design. It has the observation
   options of `fp_occu_ms()` (`ver`, `by_species`, `random_fp`, `fp_group`,
   `random_ver`) and the observation-confirmation design; the site effects
   (`random_fp`, `random_ver`) belong to each site and species and are
@@ -20,7 +23,13 @@
   its log-likelihood equals that of `fp_occu_ms()`, and with one species
   that of `fp_occu_dyn()`, to 1e-12 in the tests; the log-likelihoods of the
   species computed in R by the forward algorithm add up to that of the
-  model.
+  model. `centered = "auto"` centres the observation effects with at least
+  20 species and 100 site-seasons, and `centered_occ = "auto"` centres the
+  occupancy coefficients with at least 20 species and 100 sites: initial
+  occupancy is informed by the first season alone. In simulations with 20
+  species, 80 sites and 5 seasons, centring both gave divergent transitions
+  in 80 to 95% of the fits; centring only the observation effects gave none,
+  and 75 to 95% of the fits converged (`dev/ms-dyn-sim/README.md`).
 
 * `fp_data()` now accepts `species` and `season` together, for
   `fp_occu_ms_dyn()`. `fp_occu_ms()` refuses data with seasons, which it

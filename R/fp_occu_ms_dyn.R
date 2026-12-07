@@ -32,10 +32,15 @@
 #'   table.
 #' @param centered,centered_occ As in [fp_occu_ms()]; `centered_occ` applies
 #'   to the coefficients of initial occupancy, colonization and extinction.
-#'   `"auto"` applies the rule of [fp_occu_ms()] with the site-seasons in
-#'   place of the sites (dates filled in by [fp_data()] included): both
-#'   centred with at least 20 species and 100 site-seasons. The rule was
-#'   calibrated on [fp_occu_ms()], not on this model. With many occasions per
+#'   `"auto"` applies the rule of [fp_occu_ms()] (centred with at least 20
+#'   species and 100 sites), counting for `centered` the site-seasons (dates
+#'   filled in by [fp_data()] included) and for `centered_occ` the sites:
+#'   initial occupancy is informed by the first season alone, and
+#'   colonization and extinction by the transitions between seasons. In
+#'   simulations with 20 species, 80 sites and 5 seasons, centring the
+#'   occupancy coefficients as well gave divergent transitions in 80 to 95%
+#'   of the fits, and none without (`dev/ms-dyn-sim/README.md` in the source
+#'   repository). With many occasions per
 #'   species, the centred form took 28 leapfrog steps per iteration where the
 #'   non-centred form took 812, on 20 simulated species with the design of
 #'   the `curiango` data (`dev/ms-dyn/README.md` in the source repository).
@@ -126,12 +131,15 @@ fp_occu_ms_dyn <- function(data, psi1 = ~ 1, col = ~ 1, ext = ~ 1, det = ~ 1, fp
   }
   if (identical(centered, "auto") || identical(centered_occ, "auto")) {
     nsp <- length(data$species_names)
-    n_ss <- nrow(data$sites) * length(data$seasons)
-    rich <- .ms_centered_auto(nsp, n_ss)
-    if (identical(centered, "auto")) centered <- rich
-    if (identical(centered_occ, "auto")) centered_occ <- rich
-    message("Parametrization (", nsp, " species at ", n_ss, " site-seasons): centered = ",
-            centered, ", centered_occ = ", centered_occ, "; see ?fp_occu_ms_dyn.")
+    n_site <- nrow(data$sites)
+    n_ss <- n_site * length(data$seasons)
+    # the observation effects are informed by every site-season, the
+    # occupancy effects by the sites of the first season and the transitions
+    if (identical(centered, "auto")) centered <- .ms_centered_auto(nsp, n_ss)
+    if (identical(centered_occ, "auto")) centered_occ <- .ms_centered_auto(nsp, n_site)
+    message("Parametrization (", nsp, " species at ", n_site, " sites and ", n_ss,
+            " site-seasons): centered = ", centered, ", centered_occ = ", centered_occ,
+            "; see ?fp_occu_ms_dyn.")
   }
   .check_sampler(chains, iter_warmup, iter_sampling, adapt_delta, seed)
   cores <- .sampler_cores(threads_per_chain, parallel_chains)

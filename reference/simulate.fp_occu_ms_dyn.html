@@ -137,34 +137,34 @@ values from the same posterior draw (or from the posterior means).</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># \donttest{</span></span></span>
 <span class="r-in"><span><span class="va">s</span> <span class="op">&lt;-</span> <span class="fu"><a href="simulate_fp_ms_dyn.html">simulate_fp_ms_dyn</a></span><span class="op">(</span>nspecies <span class="op">=</span> <span class="fl">4</span>, nsite <span class="op">=</span> <span class="fl">40</span>, nseason <span class="op">=</span> <span class="fl">3</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">m</span> <span class="op">&lt;-</span> <span class="fu"><a href="fp_occu_ms_dyn.html">fp_occu_ms_dyn</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">data</span>, chains <span class="op">=</span> <span class="fl">2</span>, threads_per_chain <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Parametrization (4 species at 120 site-seasons): centered = FALSE, centered_occ = FALSE; see ?fp_occu_ms_dyn.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Parametrization (4 species at 40 sites and 120 site-seasons): centered = FALSE, centered_occ = FALSE; see ?fp_occu_ms_dyn.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Running MCMC with 2 parallel chains, with 1 thread(s) per chain...</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Chain 1 finished in 28.2 seconds.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Chain 2 finished in 31.5 seconds.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Chain 1 finished in 25.9 seconds.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Chain 2 finished in 27.0 seconds.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Both chains finished successfully.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Mean chain execution time: 29.9 seconds.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Total execution time: 31.6 seconds.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Mean chain execution time: 26.4 seconds.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Total execution time: 27.2 seconds.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span><span class="va">new</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/simulate.html" class="external-link">simulate</a></span><span class="op">(</span><span class="va">m</span>, nsim <span class="op">=</span> <span class="fl">2</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">new</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">truth</span><span class="op">$</span><span class="va">pars</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     psi1_(Intercept)[sp1]      col_(Intercept)[sp1]      ext_(Intercept)[sp1] </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                0.04770306               -1.12949006               -0.98727905 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                0.98138094               -0.86998980               -1.53783316 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>      det_(Intercept)[sp1] verified_(Intercept)[sp1]       fp_(Intercept)[sp1] </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                0.27462705                1.53822153               -2.38863693 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>               -0.16525271                1.21677775               -7.82247578 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     psi1_(Intercept)[sp2]      col_(Intercept)[sp2]      ext_(Intercept)[sp2] </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>               -1.10714203               -1.49199186               -0.61900235 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>               -1.55361533               -0.83538849               -1.81929597 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>      det_(Intercept)[sp2] verified_(Intercept)[sp2]       fp_(Intercept)[sp2] </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>               -0.05348883                1.53822153               -2.16732010 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>               -0.28360936                1.21677775               -2.97359330 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     psi1_(Intercept)[sp3]      col_(Intercept)[sp3]      ext_(Intercept)[sp3] </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                0.21265991               -0.54497892               -0.85275308 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>               -0.04134301               -0.76614039               -2.08452952 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>      det_(Intercept)[sp3] verified_(Intercept)[sp3]       fp_(Intercept)[sp3] </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                0.73021385                1.53822153               -1.87748355 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>               -0.71516842                1.21677775               -5.44690470 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     psi1_(Intercept)[sp4]      col_(Intercept)[sp4]      ext_(Intercept)[sp4] </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                0.98913327               -1.31439728               -0.93376871 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                0.81736698               -0.86919704               -1.66084031 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>      det_(Intercept)[sp4] verified_(Intercept)[sp4]       fp_(Intercept)[sp4] </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>               -0.47253029                1.53822153               -5.20373466 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                0.13802264                1.21677775               -9.00687066 </span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>
     </div>

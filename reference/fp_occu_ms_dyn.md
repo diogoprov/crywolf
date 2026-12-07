@@ -91,15 +91,19 @@ as_draws_df(x, ...)
   `centered_occ` applies to the coefficients of initial occupancy,
   colonization and extinction. `"auto"` applies the rule of
   [`fp_occu_ms()`](https://provetelab.org/crywolf/reference/fp_occu_ms.md)
-  with the site-seasons in place of the sites (dates filled in by
+  (centred with at least 20 species and 100 sites), counting for
+  `centered` the site-seasons (dates filled in by
   [`fp_data()`](https://provetelab.org/crywolf/reference/fp_data.md)
-  included): both centred with at least 20 species and 100 site-seasons.
-  The rule was calibrated on
-  [`fp_occu_ms()`](https://provetelab.org/crywolf/reference/fp_occu_ms.md),
-  not on this model. With many occasions per species, the centred form
-  took 28 leapfrog steps per iteration where the non-centred form took
-  812, on 20 simulated species with the design of the `curiango` data
-  (`dev/ms-dyn/README.md` in the source repository).
+  included) and for `centered_occ` the sites: initial occupancy is
+  informed by the first season alone, and colonization and extinction by
+  the transitions between seasons. In simulations with 20 species, 80
+  sites and 5 seasons, centring the occupancy coefficients as well gave
+  divergent transitions in 80 to 95% of the fits, and none without
+  (`dev/ms-dyn-sim/README.md` in the source repository). With many
+  occasions per species, the centred form took 28 leapfrog steps per
+  iteration where the non-centred form took 812, on 20 simulated species
+  with the design of the `curiango` data (`dev/ms-dyn/README.md` in the
+  source repository).
 
 - chains, parallel_chains, threads_per_chain, iter_warmup,
   iter_sampling, adapt_delta, seed, refresh, ...:
@@ -206,15 +210,15 @@ not runs of detections (`markov`) or site effects on true detection
 s <- simulate_fp_ms_dyn(nspecies = 4, nsite = 40, nseason = 3, seed = 1)
 m <- fp_occu_ms_dyn(s$data, psi1 = ~ x, col = ~ rain, ext = ~ x,
                     chains = 2, threads_per_chain = 1)
-#> Parametrization (4 species at 120 site-seasons): centered = FALSE, centered_occ = FALSE; see ?fp_occu_ms_dyn.
+#> Parametrization (4 species at 40 sites and 120 site-seasons): centered = FALSE, centered_occ = FALSE; see ?fp_occu_ms_dyn.
 #> Running MCMC with 2 parallel chains, with 1 thread(s) per chain...
 #> 
-#> Chain 1 finished in 28.4 seconds.
-#> Chain 2 finished in 31.3 seconds.
+#> Chain 1 finished in 26.3 seconds.
+#> Chain 2 finished in 27.4 seconds.
 #> 
 #> Both chains finished successfully.
-#> Mean chain execution time: 29.8 seconds.
-#> Total execution time: 31.4 seconds.
+#> Mean chain execution time: 26.8 seconds.
+#> Total execution time: 27.5 seconds.
 #> 
 m
 #> Dynamic multispecies Bayesian false-positive occupancy model (multiple-methods design, experimental)
@@ -224,48 +228,48 @@ m
 #>   extinction:        ~x by species
 #>   true detection:    ~1 (intercept by species)  
 #>   false positive:    ~1 (gap by species)   
-#>   data:              4 species at 40 sites over 3 seasons, 1920 automated and 160 verified occasions
+#>   data:              4 species at 40 sites over 3 seasons, 1920 automated and 200 verified occasions
 #> 
-#>              variable     mean     sd   lower   upper rhat ess_bulk ess_tail
-#>       det_(Intercept)  0.12199 0.3959 -0.6362  0.9998 1.00     1019     1045
-#>  verified_(Intercept)  1.54110 0.3142  0.9593  2.1984 1.00     3125     1514
-#>            p_verified  0.81909 0.0453  0.7230  0.9001 1.00     3125     1514
-#>               p11_ref  0.52911 0.0930  0.3461  0.7310 1.00     1019     1045
-#>        fp_(Intercept) -2.60160 0.7014 -4.1323 -1.2456 1.01     1223     1211
-#>                fp_gap  2.72359 0.5719  1.6959  4.0909 1.00     1080     1131
-#>               p10_ref  0.08220 0.0536  0.0158  0.2235 1.01     1223     1211
-#>    sd_det_(Intercept)  0.71200 0.3284  0.3044  1.5623 1.00     1100     1347
-#>         sd_log_fp_gap  0.42560 0.3312  0.0221  1.2905 1.01      631      639
-#>      psi1_(Intercept)  0.06419 0.5562 -1.0561  1.1850 1.00     1241     1071
-#>                psi1_x  0.24645 0.2990 -0.3370  0.8521 1.00     1715     1363
-#>   sd_psi1_(Intercept)  1.05151 0.4427  0.3733  2.1053 1.00     1198     1282
-#>             sd_psi1_x  0.30833 0.2823  0.0126  1.0571 1.01     1170     1223
-#>       col_(Intercept) -1.05007 0.4719 -2.0511 -0.1177 1.00     1667     1330
-#>              col_rain -0.00818 0.4150 -0.8204  0.7737 1.00     1632     1232
-#>    sd_col_(Intercept)  0.69661 0.4650  0.0526  1.8514 1.00     1071      995
-#>           sd_col_rain  0.44637 0.3839  0.0160  1.4171 1.00     1130     1007
-#>       ext_(Intercept) -0.86735 0.4060 -1.6430  0.0405 1.00     1180      759
-#>                 ext_x  0.39351 0.3628 -0.3034  1.1539 1.00     1664     1079
-#>    sd_ext_(Intercept)  0.42520 0.3808  0.0142  1.4642 1.00      966     1127
-#>              sd_ext_x  0.37456 0.3393  0.0162  1.3125 1.00      941      983
+#>              variable    mean     sd    lower  upper  rhat ess_bulk ess_tail
+#>       det_(Intercept) -0.2590 0.2934 -0.82838  0.371 1.003      821     1124
+#>  verified_(Intercept)  1.1970 0.2566  0.72459  1.718 1.000     2655     1335
+#>            p_verified  0.7649 0.0453  0.67362  0.848 1.000     2655     1335
+#>               p11_ref  0.4368 0.0703  0.30399  0.592 1.003      821     1124
+#>        fp_(Intercept) -3.7389 0.9431 -5.82645 -2.016 1.002     1594     1281
+#>                fp_gap  3.4799 0.8972  1.83088  5.431 1.000     1678     1082
+#>               p10_ref  0.0332 0.0313  0.00294  0.118 1.002     1594     1281
+#>    sd_det_(Intercept)  0.5574 0.2863  0.20052  1.280 1.003      889     1316
+#>         sd_log_fp_gap  0.6398 0.4407  0.10201  1.801 1.000     1394     1260
+#>      psi1_(Intercept)  0.0485 0.6419 -1.27175  1.257 1.001      974     1130
+#>                psi1_x  0.4340 0.3543 -0.27576  1.182 1.002     1485      998
+#>   sd_psi1_(Intercept)  1.3124 0.4365  0.64945  2.308 1.001     1279     1367
+#>             sd_psi1_x  0.3811 0.3359  0.01650  1.309 1.000      987     1253
+#>       col_(Intercept) -0.9943 0.3522 -1.71201 -0.270 0.999     1581     1226
+#>              col_rain -0.4784 0.3530 -1.17029  0.176 1.000     1944     1407
+#>    sd_col_(Intercept)  0.3580 0.3271  0.00946  1.206 1.001      979      840
+#>           sd_col_rain  0.3614 0.3271  0.01139  1.262 1.001     1120      803
+#>       ext_(Intercept) -2.0554 0.4987 -3.07679 -1.104 1.001     1489     1204
+#>                 ext_x  0.7274 0.5227 -0.43952  1.698 1.000     1394     1088
+#>    sd_ext_(Intercept)  0.6250 0.5024  0.02979  1.858 1.003      794     1040
+#>              sd_ext_x  0.5564 0.4525  0.01356  1.697 1.001     1002      953
 #> 
 #>   Values of each species in summary().
 #> 
-#>   Sampler: 0 divergent transitions, max R-hat 1.008, min bulk/tail ESS 631/639
+#>   Sampler: 0 divergent transitions, max R-hat 1.003, min bulk/tail ESS 794/803
 head(fp_richness(m))
 #>   site          x season       rain richness richness_lower richness_upper
-#> 1    1 -0.8103155      1 -0.1645236   3.0145              3              3
-#> 2    1 -0.8103155      2 -0.5686687   2.6860              2              3
-#> 3    1 -0.8103155      3 -0.5059575   3.1700              2              4
-#> 4    2  0.1033276      1 -0.2533617   3.2405              3              4
-#> 5    2  0.1033276      2 -0.1351786   3.2905              3              4
-#> 6    2  0.1033276      3  1.3430388   2.8790              2              4
+#> 1    1 -0.8103155      1 -0.1645236   2.0140              2              2
+#> 2    1 -0.8103155      2 -0.5686687   2.0225              2              3
+#> 3    1 -0.8103155      3 -0.5059575   2.0880              2              3
+#> 4    2  0.1033276      1 -0.2533617   3.0305              2              4
+#> 5    2  0.1033276      2 -0.1351786   2.8825              1              4
+#> 6    2  0.1033276      3  1.3430388   3.8340              3              4
 #>   richness_psi detected verified
-#> 1     1.910628        3        0
-#> 2     2.009767        2        0
-#> 3     2.041282        4        0
-#> 4     2.096274        4        0
-#> 5     1.958062        4        0
-#> 6     1.907633        4        0
+#> 1     1.869539        2        0
+#> 2     2.427605        2        0
+#> 3     2.740139        2        0
+#> 4     2.156159        4        0
+#> 5     2.404631        1        0
+#> 6     2.388682        4        0
 # }
 ```

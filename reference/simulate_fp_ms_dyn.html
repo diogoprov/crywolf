@@ -102,6 +102,18 @@ positives drawn from distributions of the community, as in the model.
 <span>  r11 <span class="op">=</span> <span class="fl">0.8</span>,</span>
 <span>  frac_verified <span class="op">=</span> <span class="fl">0.2</span>,</span>
 <span>  nver <span class="op">=</span> <span class="fl">2</span>,</span>
+<span>  b_det <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>  sd_b_det <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>  b_fp <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>  sd_b_fp <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>  sd_ver <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>  ngroup <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  sd_fp_group <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>  sd_fp_site <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>  sd_ver_site <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>  frac_confirmed <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>  psi1_rare <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  col_rare <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  seed <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -114,9 +126,10 @@ positives drawn from distributions of the community, as in the model.
 <dd><p>Number of species.</p></dd>
 
 
-<dt id="arg-nsite-nseason-nocc-frac-verified-nver">nsite, nseason, nocc, frac_verified, nver<a class="anchor" aria-label="anchor" href="#arg-nsite-nseason-nocc-frac-verified-nver"></a></dt>
-<dd><p>As in <code><a href="simulate_fp_dyn.html">simulate_fp_dyn()</a></code>;
-at least two seasons, so that colonization and extinction enter.</p></dd>
+<dt id="arg-nsite-nseason-nocc-frac-verified-nver-frac-confirmed">nsite, nseason, nocc, frac_verified, nver, frac_confirmed<a class="anchor" aria-label="anchor" href="#arg-nsite-nseason-nocc-frac-verified-nver-frac-confirmed"></a></dt>
+<dd><p>As in
+<code><a href="simulate_fp_dyn.html">simulate_fp_dyn()</a></code>; at least two seasons, so that colonization and
+extinction enter.</p></dd>
 
 
 <dt id="arg-psi-col-ext">psi1, col, ext<a class="anchor" aria-label="anchor" href="#arg-psi-col-ext"></a></dt>
@@ -139,8 +152,52 @@ logits.</p></dd>
 <dd><p>Standard deviation among species of the three slopes.</p></dd>
 
 
-<dt id="arg-p-p-sd-p-sd-gap-r-">p11, p10, sd_p11, sd_gap, r11<a class="anchor" aria-label="anchor" href="#arg-p-p-sd-p-sd-gap-r-"></a></dt>
+<dt id="arg-p-p-sd-p-sd-gap">p11, p10, sd_p11, sd_gap<a class="anchor" aria-label="anchor" href="#arg-p-p-sd-p-sd-gap"></a></dt>
 <dd><p>As in <code><a href="simulate_fp_ms.html">simulate_fp_ms()</a></code>.</p></dd>
+
+
+<dt id="arg-r-">r11<a class="anchor" aria-label="anchor" href="#arg-r-"></a></dt>
+<dd><p>Detection probability of the verified method (at
+<code>verified_(Intercept)</code> of the community).</p></dd>
+
+
+<dt id="arg-b-det-b-fp">b_det, b_fp<a class="anchor" aria-label="anchor" href="#arg-b-det-b-fp"></a></dt>
+<dd><p>Community slopes of true detection and of the
+false-positive rate on <code>x</code> (logit scale). 0 by default: no slope.</p></dd>
+
+
+<dt id="arg-sd-b-det-sd-b-fp">sd_b_det, sd_b_fp<a class="anchor" aria-label="anchor" href="#arg-sd-b-det-sd-b-fp"></a></dt>
+<dd><p>Standard deviations among species of these slopes.
+0 by default: shared by the species.</p></dd>
+
+
+<dt id="arg-sd-ver">sd_ver<a class="anchor" aria-label="anchor" href="#arg-sd-ver"></a></dt>
+<dd><p>Standard deviation among species of the intercept of the
+verified method. 0 by default: shared.</p></dd>
+
+
+<dt id="arg-ngroup">ngroup<a class="anchor" aria-label="anchor" href="#arg-ngroup"></a></dt>
+<dd><p>Optional number of groups of sites (column <code>group</code> of the
+sites, assigned at random in equal numbers).</p></dd>
+
+
+<dt id="arg-sd-fp-group-sd-fp-site">sd_fp_group, sd_fp_site<a class="anchor" aria-label="anchor" href="#arg-sd-fp-group-sd-fp-site"></a></dt>
+<dd><p>Standard deviations of random effects on the
+logit of the false-positive rate for each group and species (needs
+<code>ngroup</code>) and for each site and species. 0 by default.</p></dd>
+
+
+<dt id="arg-sd-ver-site">sd_ver_site<a class="anchor" aria-label="anchor" href="#arg-sd-ver-site"></a></dt>
+<dd><p>Standard deviation of a random effect on the logit of
+the verified detection probability for each site and species. 0 by
+default.</p></dd>
+
+
+<dt id="arg-psi-rare-col-rare">psi1_rare, col_rare<a class="anchor" aria-label="anchor" href="#arg-psi-rare-col-rare"></a></dt>
+<dd><p>Optional initial occupancy and colonization
+probabilities of the first species at the mean of <code>x</code> and of <code>rain</code>, in
+place of its draws from the community, to make it rare (its slopes and
+its extinction are still drawn).</p></dd>
 
 
 <dt id="arg-seed">seed<a class="anchor" aria-label="anchor" href="#arg-seed"></a></dt>
@@ -151,31 +208,48 @@ logits.</p></dd>
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A list of class <code>fp_sim_ms_dyn</code> with <code>data</code> (an <code>fp_data</code> object
 with the species column <code>species</code>, species named <code>sp1</code>, <code>sp2</code>, ..., the
-season column <code>season</code> and the season covariate <code>rain</code>) and <code>truth</code>:
-<code>pars</code>, the generating values named as the output of <code><a href="fp_occu_ms_dyn.html">fp_occu_ms_dyn()</a></code>
-with <code>psi1 = ~ x</code>, <code>col = ~ rain</code> and <code>ext = ~ x</code> (community values and
-the values of each species, <code>psi1_x[sp1]</code>, ...); <code>z</code>, the latent states,
-an array of sites by seasons by species; and <code>p10_bar</code>, the
-false-positive rate of each species.</p>
+season column <code>season</code>, the season covariate <code>rain</code> and, with <code>ngroup</code>,
+the column <code>group</code> of the sites) and <code>truth</code>: <code>pars</code>, the generating
+values named as the output of <code><a href="fp_occu_ms_dyn.html">fp_occu_ms_dyn()</a></code> with <code>psi1 = ~ x</code>,
+<code>col = ~ rain</code>, <code>ext = ~ x</code>, and <code>det = ~ x</code> or <code>fp = ~ x</code> when they
+have slopes (community values and the values of each species,
+<code>psi1_x[sp1]</code>, ...); <code>z</code>, the latent states, an array of sites by
+seasons by species; and <code>p10_bar</code>, the mean false-positive rate of each
+species over its site-seasons.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>The site covariate <code>x</code> and the site-season covariate <code>rain</code> are
-standardized normal draws, shared by the species; <code>rain</code> is returned in
-<code>season_covs</code> of the data. Each species \(s\) has initial occupancy,
-colonization and extinction coefficients drawn from Normal distributions
-of the community: intercepts with means <code>qlogis(psi1)</code>, <code>qlogis(col)</code> and
-<code>qlogis(ext)</code> and standard deviations <code>sd_psi1</code>, <code>sd_col</code> and <code>sd_ext</code>,
-and slopes (of initial occupancy and extinction on <code>x</code>, of colonization on
-<code>rain</code>) with means <code>b_psi1</code>, <code>b_col</code> and <code>b_ext</code> and standard deviation
-<code>sd_b</code>. A transition into season \(t\) uses the covariates of season
-\(t\), as in <code><a href="fp_occu_ms_dyn.html">fp_occu_ms_dyn()</a></code>. True detection and false positives
-follow <code><a href="simulate_fp_ms.html">simulate_fp_ms()</a></code>: true-detection intercept \(\alpha_s =
-\alpha + \sigma_\alpha z_s\) and gap \(g_s = \mu_g \exp(\sigma_g z_s)\),
-with \(z_s\) standard normal, so that the false-positive rate of the
-species is \(\mathrm{logit}^{-1}(\alpha_s - g_s)\). A random subset of
-site-seasons is verified, for every species, with detection probability
-<code>r11</code>. There are no recorders and no detection covariates.</p>
+    <p>The design comes from <code><a href="simulate_fp_dyn.html">simulate_fp_dyn()</a></code> and is shared by the species:
+the site covariate <code>x</code> and the site-season covariate <code>rain</code> (standardized
+normal draws, <code>rain</code> in <code>season_covs</code> of the data), the occasions, which
+site-seasons are verified and, with <code>frac_confirmed &gt; 0</code>, which automated
+occasions are checked under the observation-confirmation design. Each
+species \(s\) has initial occupancy, colonization and extinction
+coefficients drawn from Normal distributions of the community: intercepts
+with means <code>qlogis(psi1)</code>, <code>qlogis(col)</code> and <code>qlogis(ext)</code> and standard
+deviations <code>sd_psi1</code>, <code>sd_col</code> and <code>sd_ext</code>, and slopes (of initial
+occupancy and extinction on <code>x</code>, of colonization on <code>rain</code>) with means
+<code>b_psi1</code>, <code>b_col</code> and <code>b_ext</code> and standard deviation <code>sd_b</code>. A transition
+into season \(t\) uses the covariates of season \(t\), as in
+<code><a href="fp_occu_ms_dyn.html">fp_occu_ms_dyn()</a></code>. True detection and false positives follow
+<code><a href="simulate_fp_ms.html">simulate_fp_ms()</a></code>: true-detection intercept \(\alpha_s = \alpha +
+\sigma_\alpha z_s\) and gap \(g_s = \mu_g \exp(\sigma_g z_s)\), with
+\(z_s\) standard normal, so that the false-positive rate of the species
+at the reference is \(\mathrm{logit}^{-1}(\alpha_s - g_s)\). Given its
+values, the detections of each species are drawn by the code of
+<code><a href="simulate.fp_occu_dyn.html">simulate.fp_occu_dyn()</a></code>.</p>
+<p>The observation options of <code><a href="fp_occu_ms_dyn.html">fp_occu_ms_dyn()</a></code> have their own arguments,
+all off by default: slopes of true detection and of the false-positive
+rate on <code>x</code> (<code>b_det</code>, <code>b_fp</code>), which vary by species with <code>sd_b_det</code> and
+<code>sd_b_fp</code> (<code>by_species = c("det", "fp")</code>); an intercept of the verified
+method that varies by species with <code>sd_ver</code> (<code>by_species = "ver"</code>);
+random effects on the logit of the false-positive rate for each group of
+sites and species (<code>ngroup</code>, <code>sd_fp_group</code>: <code>fp_group = "group"</code>) and for
+each site and species (<code>sd_fp_site</code>: <code>random_fp = TRUE</code>); and a random
+effect on the logit of the verified detection probability for each site
+and species (<code>sd_ver_site</code>: <code>random_ver = TRUE</code>). As in the model, these
+effects belong to sites and are shared by their seasons. There are no
+recorders.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -188,25 +262,28 @@ site-seasons is verified, for every species, with detection probability
 <span class="r-in"><span><span class="va">s</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;fp_sim_ms_dyn&gt; 4 species at 50 sites over 3 seasons</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  species season_1 season_2 season_3    p10</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      sp1     0.50     0.56     0.56 0.0241</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      sp2     0.72     0.74     0.72 0.0924</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      sp3     0.74     0.54     0.54 0.0866</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      sp4     0.42     0.46     0.56 0.1150</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      sp1     0.16     0.20     0.32 0.2986</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      sp2     0.40     0.44     0.46 0.0538</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      sp3     0.14     0.30     0.46 0.0514</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      sp4     0.60     0.54     0.50 0.0426</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;fp_data&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   sites:                  50</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   automated occasions:    2400 (naive occupancy 0.89)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   automated occasions:    2400 (naive occupancy 0.85)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   species:                4</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   verified sites:         27 (256 occasions; verified detections at 25 sites)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   site x species known occupied: 61</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   verified sites:         26 (272 occasions; verified detections at 22 sites)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   site x species known occupied: 45</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   seasons:                3 (sites with data per season: 50 to 50, median 50)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   site covariates:        x </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   season covariates:      rain </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   by species:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  species occasions detections sites_detected naive_occ verified verified_det</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      sp1       600        116             37      0.74       64           28</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      sp2       600        325             48      0.96       64           28</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      sp3       600        174             48      0.96       64           29</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      sp4       600        142             45      0.90       64           23</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      sp1       600        214             50      1.00       68           17</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      sp2       600        118             38      0.76       68           29</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      sp3       600        132             41      0.82       68           20</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      sp4       600        160             41      0.82       68           36</span>
+<span class="r-in"><span><span class="co"># with the observation options of fp_occu_ms_dyn()</span></span></span>
+<span class="r-in"><span><span class="va">s2</span> <span class="op">&lt;-</span> <span class="fu">simulate_fp_ms_dyn</span><span class="op">(</span>nspecies <span class="op">=</span> <span class="fl">4</span>, nsite <span class="op">=</span> <span class="fl">50</span>, nseason <span class="op">=</span> <span class="fl">3</span>, sd_ver <span class="op">=</span> <span class="fl">0.5</span>,</span></span>
+<span class="r-in"><span>                         ngroup <span class="op">=</span> <span class="fl">5</span>, sd_fp_group <span class="op">=</span> <span class="fl">0.5</span>, sd_ver_site <span class="op">=</span> <span class="fl">1</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

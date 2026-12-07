@@ -69,33 +69,33 @@ posterior means).
 # \donttest{
 s <- simulate_fp_ms_dyn(nspecies = 4, nsite = 40, nseason = 3, seed = 1)
 m <- fp_occu_ms_dyn(s$data, chains = 2, threads_per_chain = 1)
-#> Parametrization (4 species at 120 site-seasons): centered = FALSE, centered_occ = FALSE; see ?fp_occu_ms_dyn.
+#> Parametrization (4 species at 40 sites and 120 site-seasons): centered = FALSE, centered_occ = FALSE; see ?fp_occu_ms_dyn.
 #> Running MCMC with 2 parallel chains, with 1 thread(s) per chain...
 #> 
-#> Chain 1 finished in 28.2 seconds.
-#> Chain 2 finished in 31.5 seconds.
+#> Chain 1 finished in 25.9 seconds.
+#> Chain 2 finished in 27.0 seconds.
 #> 
 #> Both chains finished successfully.
-#> Mean chain execution time: 29.9 seconds.
-#> Total execution time: 31.6 seconds.
+#> Mean chain execution time: 26.4 seconds.
+#> Total execution time: 27.2 seconds.
 #> 
 new <- simulate(m, nsim = 2, seed = 1)
 new[[1]]$truth$pars
 #>     psi1_(Intercept)[sp1]      col_(Intercept)[sp1]      ext_(Intercept)[sp1] 
-#>                0.04770306               -1.12949006               -0.98727905 
+#>                0.98138094               -0.86998980               -1.53783316 
 #>      det_(Intercept)[sp1] verified_(Intercept)[sp1]       fp_(Intercept)[sp1] 
-#>                0.27462705                1.53822153               -2.38863693 
+#>               -0.16525271                1.21677775               -7.82247578 
 #>     psi1_(Intercept)[sp2]      col_(Intercept)[sp2]      ext_(Intercept)[sp2] 
-#>               -1.10714203               -1.49199186               -0.61900235 
+#>               -1.55361533               -0.83538849               -1.81929597 
 #>      det_(Intercept)[sp2] verified_(Intercept)[sp2]       fp_(Intercept)[sp2] 
-#>               -0.05348883                1.53822153               -2.16732010 
+#>               -0.28360936                1.21677775               -2.97359330 
 #>     psi1_(Intercept)[sp3]      col_(Intercept)[sp3]      ext_(Intercept)[sp3] 
-#>                0.21265991               -0.54497892               -0.85275308 
+#>               -0.04134301               -0.76614039               -2.08452952 
 #>      det_(Intercept)[sp3] verified_(Intercept)[sp3]       fp_(Intercept)[sp3] 
-#>                0.73021385                1.53822153               -1.87748355 
+#>               -0.71516842                1.21677775               -5.44690470 
 #>     psi1_(Intercept)[sp4]      col_(Intercept)[sp4]      ext_(Intercept)[sp4] 
-#>                0.98913327               -1.31439728               -0.93376871 
+#>                0.81736698               -0.86919704               -1.66084031 
 #>      det_(Intercept)[sp4] verified_(Intercept)[sp4]       fp_(Intercept)[sp4] 
-#>               -0.47253029                1.53822153               -5.20373466 
+#>                0.13802264                1.21677775               -9.00687066 
 # }
 ```

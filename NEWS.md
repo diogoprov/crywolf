@@ -30,6 +30,10 @@
   species, 80 sites and 5 seasons, centring both gave divergent transitions
   in 80 to 95% of the fits; centring only the observation effects gave none,
   and 75 to 95% of the fits converged (`dev/ms-dyn-sim/README.md`).
+  The new `vignette("multispecies-dynamic")` describes the model, how to
+  fit it, the choice of parametrization and the simulations that checked it
+  (recovery with 5, 10 and 20 species, a rare species, each observation
+  option, simulation-based calibration).
 
 * `fp_data()` now accepts `species` and `season` together, for
   `fp_occu_ms_dyn()`. `fp_occu_ms()` refuses data with seasons, which it

@@ -1,7 +1,8 @@
 # =============================================================================
 # dev/ms-dyn-sim/summarise.R
 # Reads the job files of run_sims.R (dev/ms-dyn-sim/jobs/) and writes
-# dev/ms-dyn-sim/results.rds and the tables of dev/ms-dyn-sim/results.md.
+# dev/ms-dyn-sim/results.rds, the tables of dev/ms-dyn-sim/results.md and
+# vignettes/multispecies-dynamic-results.rds (read by the vignette).
 # Species-level values ("[sp3]") are pooled over species as "[sp]"; in the
 # rare cells the first species (the rare one) is also kept apart ("[sp1]").
 # Fits count as converged with R-hat < 1.01 for every parameter with a true
@@ -77,6 +78,15 @@ if (!is.null(recovery)) {
               grepl("\\[sp1\\]$", ok$variable), ]
   sp1$param <- sp1$variable
   res$sp1 <- metrics(sp1, c("nspecies", "scenario"))
+  # the current default of centered = "auto", revised after the first run:
+  # that run for 5 and 10 species (non-centred), and for 20 species the
+  # refits with only the observation effects centred (cells 10 and 12)
+  is_default <- (ok$nspecies < 20 & ok$parametrization == "auto") |
+    (ok$nspecies == 20 & ok$parametrization == "obs_centred")
+  res$recovery_default <- metrics(ok[is_default, ], c("nspecies", "scenario"))
+  sp1 <- ok[is_default & ok$scenario == "rare" & grepl("\\[sp1\\]$", ok$variable), ]
+  sp1$param <- sp1$variable
+  res$sp1_default <- metrics(sp1, c("nspecies", "scenario"))
   # the three parametrizations on the same datasets: replicates 1-20 of
   # cells 2 and 4 and the cells 10-13 that refit them
   pz <- fits[fits$nspecies == 20 & fits$rep <= 20 & fits$scenario %in% c("base", "rare"), ]
@@ -114,6 +124,10 @@ if (!is.null(sbc)) {
                     median_hours = stats::median(unique(ok[c("rep", "seconds")])$seconds) / 3600)
 }
 saveRDS(res, file.path("dev", "ms-dyn-sim", "results.rds"))
+# the tables read by vignettes/multispecies-dynamic.Rmd
+saveRDS(res[c("fits", "parametrizations", "recovery_default", "sp1_default", "sbc",
+              "sbc_fits")],
+        file.path("vignettes", "multispecies-dynamic-results.rds"))
 
 md <- function(x, digits = 3) {
   x[] <- lapply(x, function(v) if (is.numeric(v)) signif(v, digits) else v)

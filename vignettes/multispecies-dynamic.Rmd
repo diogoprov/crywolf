@@ -1,0 +1,361 @@
+---
+title: "Several species over several seasons: the dynamic multispecies model"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Several species over several seasons: the dynamic multispecies model}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+# The simulation results come from dev/ms-dyn-sim/run_sims.R (run on AWS)
+# and dev/ms-dyn-sim/summarise.R, so that the article builds without Stan.
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(crywolf)
+res <- readRDS("multispecies-dynamic-results.rds")
+pct <- function(x) paste0(round(100 * x), "%")
+f2 <- function(x) sprintf("%.2f", x)
+rng <- function(x, digits = 2) paste(format(round(range(x), digits), nsmall = digits),
+                                     collapse = " to ")
+rd <- res$recovery_default
+species_level <- grepl("[sp]", rd$param, fixed = TRUE)
+pz <- res$parametrizations
+pz_val <- function(scenario, parametrization, what) {
+  pz[[what]][pz$scenario == scenario & pz$parametrization == parametrization]
+}
+```
+
+`fp_occu_ms_dyn()` joins two models of the package. From `fp_occu_dyn()` it
+takes occupancy that changes over seasons, through colonization and
+extinction. From `fp_occu_ms()` it takes several species at once, each with
+its own parameters drawn from distributions of the community. The
+observation model, with its false positives and verified occasions, is that
+of both.
+
+The function is experimental: its arguments, names and results may change
+in a minor version (see `?crywolf-api`). It has the observation options of
+`fp_occu_ms()` and both designs (multiple methods and observation
+confirmation). It does not have runs of detections (`markov`) or site
+effects on true detection (`random_det`).
+
+This article describes the model and how to fit it, and then the
+simulations that checked it. The fitting code is shown but not run when the
+article is built.
+
+## The model
+
+### Occupancy over seasons
+
+Each site $i$ is occupied by species $s$ ($z_{ist} = 1$) or not
+($z_{ist} = 0$) in season $t$. In the first season,
+$\Pr(z_{is1} = 1) = \psi_{1,is}$. In every later season, the state follows a
+Markov chain:
+
+$$
+\Pr(z_{ist} = 1 \mid z_{is,t-1} = 0) = \gamma_{ist}, \qquad
+\Pr(z_{ist} = 0 \mid z_{is,t-1} = 1) = \epsilon_{ist},
+$$
+
+as in `fp_occu_dyn()` (MacKenzie et al., 2003). The initial occupancy, the colonization and the
+extinction have logit-linear predictors, given by the formulas `psi1`,
+`col` and `ext`. `psi1` may use site covariates and covariates of the first
+season; `col` and `ext` may use site and season covariates. Colonization
+and extinction are probabilities per transition between consecutive
+seasons.
+
+### Species and community
+
+Each coefficient of the three formulas varies by species. For a
+coefficient $\beta$ of species $s$,
+
+$$
+\beta_s \sim \mathrm{Normal}(\mu_\beta, \sigma_\beta),
+$$
+
+as the occupancy coefficients of `fp_occu_ms()`. The community mean
+$\mu_\beta$ is reported as `psi1_<term>`, `col_<term>` or `ext_<term>`, its
+standard deviation among species $\sigma_\beta$ as `sd_psi1_<term>`,
+`sd_col_<term>` or `sd_ext_<term>`, and the coefficient of each species as
+`psi1_<term>[species]`, and likewise for `col` and `ext`. All are on the
+logit scale. A species with few detections borrows strength from the
+others through $\mu_\beta$ and $\sigma_\beta$, as in the community
+occupancy models of Dorazio and Royle (2005).
+
+### Observation
+
+Within a site-season, the observation model is that of `fp_occu_ms()`. Each
+species has its own true detection probability $p_{11}$ and false-positive
+rate $p_{10}$, drawn from distributions of the community, and verified
+occasions settle what was recorded (Miller et al., 2011). The options of
+`fp_occu_ms()` are available: `by_species` (slopes and the verified
+intercept by species), `fp_group` and `random_fp` (random effects on the
+false-positive rate), `random_ver` (a random effect on the verified
+detection probability) and the observation-confirmation design. The site
+effects belong to each site and species and are shared by the seasons, as
+the site effects of `fp_occu_dyn()`; `fp_group` names a column of the sites
+table.
+
+The states are summed out by the forward algorithm, site by site, so the
+model has no latent discrete parameters for Stan to sample. `log_lik[i]` in
+the backend fit is the log-likelihood of one site and species over all its
+seasons.
+
+## Fitting
+
+`fp_data()` takes the `species` and `season` columns together. As in
+`fp_occu_ms()`, every recorded occasion appears for every species of the
+list, with `y = 0` where the species was not detected. As in
+`fp_occu_dyn()`, seasons held as dates are filled in, so that every
+transition spans one step; season covariates (`season_covs`) are needed for
+the transitions into seasons without data.
+
+The example below uses data simulated by `simulate_fp_ms_dyn()`: 10 species
+at 80 sites over 5 seasons, with a site covariate `x` and a season
+covariate `rain`.
+
+```{r fit, eval = FALSE}
+s <- simulate_fp_ms_dyn(nspecies = 10, nsite = 80, nseason = 5, nocc = 8,
+                        b_psi1 = 0.5, b_col = 0.5, b_ext = -0.5,
+                        frac_verified = 0.3, nver = 3, seed = 1)
+m <- fp_occu_ms_dyn(s$data, psi1 = ~ x, col = ~ rain, ext = ~ x,
+                    threads_per_chain = 1)
+m
+summary(m)
+```
+
+The outputs of `fp_occu_dyn()` work species by species, with the values of
+each species taken from the same posterior draws. `fp_sites()` returns one
+row per site, season and species. `fp_richness()` returns one row per
+site-season. `fp_ppc()` and `simulate()` also accept the fit. The states of
+each species are drawn over seasons by forward filtering, backward
+sampling, so that richness keeps the joint posterior of the species.
+
+```{r outputs, eval = FALSE}
+head(fp_sites(m))
+head(fp_richness(m))
+fp_ppc(m, method = "automated")
+fp_ppc(m, method = "verified")
+```
+
+## Parametrization
+
+As in `fp_occu_ms()`, the species effects can be written in a centred or a
+non-centred form. The centred form samples better when the data inform
+each species well, and the non-centred form when they do not. `centered`
+applies to the observation effects and `centered_occ` to the coefficients
+of `psi1`, `col` and `ext`.
+
+With `"auto"`, the default, both follow the rule of `fp_occu_ms()`: centred
+with at least 20 species and 100 sites. The two arguments count different
+units. The observation effects are informed by every site-season, so
+`centered` counts site-seasons. Initial occupancy is informed by the first
+season alone, and colonization and extinction by the transitions between
+seasons, so `centered_occ` counts sites.
+
+The simulations below led to this rule. A first version counted
+site-seasons for both arguments. With 20 species, 80 sites and 5 seasons
+(400 site-seasons), it centred the occupancy coefficients too, and most
+fits had divergent transitions. We refitted the first 20 datasets of the
+two 20-species cells with only the observation effects centred
+(`centered = TRUE, centered_occ = FALSE`) and with neither centred.
+
+```{r parametrizations, echo = FALSE}
+tab <- pz[c("scenario", "parametrization", "n", "converged", "with_divergences",
+            "median_divergences", "max_rhat", "median_min_ess", "median_hours",
+            "coverage")]
+tab$parametrization <- c(auto = "both centred (first rule)",
+                         noncentred = "neither centred",
+                         obs_centred = "observation centred (current rule)")[tab$parametrization]
+tab$converged <- pct(tab$converged)
+tab$with_divergences <- pct(tab$with_divergences)
+tab$max_rhat <- round(tab$max_rhat, 2)
+tab$median_min_ess <- round(tab$median_min_ess)
+tab$median_hours <- round(tab$median_hours, 2)
+tab$coverage <- round(tab$coverage, 2)
+knitr::kable(tab, col.names = c("Scenario", "Parametrization", "Fits", "Converged",
+                                "With divergences", "Median divergences",
+                                "Max R-hat", "Median of the smallest ESS",
+                                "Median hours", "Coverage"))
+```
+
+A fit counts as converged with R-hat below 1.01 for every parameter with a
+true value and no divergent transitions. Coverage is the share of 95%
+intervals that hold the true value, over the community parameters. Centring
+the occupancy coefficients caused the divergences: without it, no fit
+diverged. Centring the observation effects raised the share of converged
+fits from `r pct(pz_val("base", "noncentred", "converged"))` to
+`r pct(pz_val("base", "obs_centred", "converged"))` in the base scenario,
+and from `r pct(pz_val("rare", "noncentred", "converged"))` to
+`r pct(pz_val("rare", "obs_centred", "converged"))` with a rare species.
+Coverage was about the same in the three forms. Both arguments also take
+`TRUE` or `FALSE`, for data that the rule does not suit.
+
+## Simulations
+
+### Design
+
+Every simulated dataset had 80 sites, 5 seasons, 8 automated occasions per
+site-season and 30% of the site-seasons verified with 3 occasions. The
+formulas were `psi1 = ~ x`, `col = ~ rain` and `ext = ~ x`. The community
+had initial occupancy 0.4 (standard deviation 1 among species on the logit
+scale), colonization and extinction 0.2 (standard deviation 0.5), slopes
+of 0.5, 0.5 and -0.5 (standard deviation 0.3), $p_{11} = 0.5$ (standard
+deviation 0.5), $p_{10} = 0.05$ and verified detection $r_{11} = 0.8$.
+
+The cells were:
+
+- 5 and 20 species, with 50 replicates each, in a base scenario and with a
+  rare species (the first, with initial occupancy 0.05 and colonization
+  0.02);
+- 10 species, with 30 replicates each, one cell per observation option,
+  simulated and fitted with it: `fp_group` ("fs"), `fp_group` with
+  `random_fp` ("mixed"), the verified intercept by species with
+  `random_ver` ("ver"), slopes of detection and of the false-positive rate
+  by species ("slopes"), and the observation-confirmation design without
+  verified occasions ("confirm");
+- simulation-based calibration (Talts et al., 2018): 200 datasets of 8
+  species at 60 sites over 4 seasons, with the community means drawn from
+  the priors.
+
+Every fit ran 4 chains of 1000 warm-up and 1000 sampling iterations, with
+`adapt_delta = 0.95` and the default parametrization. The 20-species cells
+are reported with the current rule, from the 20 refits above. The code is
+in `dev/ms-dyn-sim/` in the source repository.
+
+### Convergence and time
+
+```{r fits, echo = FALSE}
+f <- res$fits
+current <- (f$nspecies < 20 & f$parametrization == "auto") |
+  (f$nspecies == 20 & f$parametrization == "obs_centred")
+f <- f[current, c("nspecies", "scenario", "n", "converged", "with_divergences",
+                  "max_rhat", "min_ess", "median_hours")]
+f$with_divergences_n <- f$with_divergences
+f$converged <- pct(f$converged)
+f$with_divergences <- pct(f$with_divergences)
+f$max_rhat <- round(f$max_rhat, 3)
+f$min_ess <- round(f$min_ess)
+f$median_hours <- round(f$median_hours, 2)
+knitr::kable(f[setdiff(names(f), "with_divergences_n")], row.names = FALSE,
+             col.names = c("Species", "Scenario", "Fits", "Converged", "With divergences",
+                           "Max R-hat", "Min bulk ESS", "Median hours"))
+```
+
+No fit failed. With 5 species, `r rng(100 * f$with_divergences_n[f$nspecies == 5], 0)`%
+of the fits had divergent transitions. With 10 species, none diverged, and
+the fits that did not count as converged had R-hat between 1.01 and
+`r round(max(f$max_rhat[f$nspecies == 10]), 2)`. Each fit ran on one core,
+with the chains in sequence. The median time per fit ran from
+`r rng(f$median_hours)` hours; the 10-species cells with observation options
+took longest.
+
+### Recovery
+
+```{r recovery, echo = FALSE}
+cells <- unique(rd[c("nspecies", "scenario")])
+rec <- do.call(rbind, lapply(seq_len(nrow(cells)), function(k) {
+  x <- rd[rd$nspecies == cells$nspecies[k] & rd$scenario == cells$scenario[k], ]
+  comm <- x[!grepl("[sp]", x$param, fixed = TRUE), ]
+  spp <- x[grepl("[sp]", x$param, fixed = TRUE), ]
+  data.frame(cells[k, ], community = rng(comm$coverage),
+             largest_bias = round(max(abs(comm$bias)), 2),
+             species = rng(spp$coverage), row.names = NULL)
+}))
+knitr::kable(rec, col.names = c("Species", "Scenario",
+                                "Coverage, community parameters",
+                                "Largest absolute bias, community",
+                                "Coverage, species values"))
+```
+
+The table gives, for each cell, the range of the 95% coverage over the
+community parameters (means and standard deviations among species) and
+over the values of each species, pooled over species. The community means
+and the values of the species were recovered with small bias in every
+cell, including the parameters of each observation option (`sd_fp_group`,
+`sd_fp_site`, `sd_verified_site` and the slopes of `det` and `fp`) and the
+confirmation design. The low coverages belong to the standard deviations
+among species in the rare scenario: that of colonization with 5 and 20
+species, and that of initial occupancy with 20 (coverage
+`r f2(rd$coverage[rd$nspecies == 20 & rd$scenario == "rare" & rd$param == "sd_psi1_(Intercept)"])`).
+The next section explains them.
+
+### A rare species
+
+```{r rare, echo = FALSE}
+sp1 <- res$sp1_default
+r1 <- data.frame(species = sp1$nspecies, param = sp1$param,
+                 bias = round(sp1$bias, 2), coverage = round(sp1$coverage, 2))
+knitr::kable(r1, col.names = c("Species in the community", "Parameter", "Bias",
+                               "Coverage"))
+sd_col <- rd[rd$scenario == "rare" & rd$param == "sd_col_(Intercept)", ]
+```
+
+The parameters of the rare species were recovered with coverage from
+`r rng(sp1$coverage)`. Its colonization intercept was pulled towards the
+community, with a bias of
+`r f2(sp1$bias[sp1$nspecies == 5 & sp1$param == "col_(Intercept)[sp1]"])`
+on the logit scale with 5 species and
+`r f2(sp1$bias[sp1$nspecies == 20 & sp1$param == "col_(Intercept)[sp1]"])`
+with 20. The simulation drew the rare species outside the community
+distribution, so the estimated standard deviation of colonization among
+species lay above its generating value (coverage
+`r f2(sd_col$coverage[sd_col$nspecies == 5])` with 5 species and
+`r f2(sd_col$coverage[sd_col$nspecies == 20])` with 20). That gap
+concerns the truth used here, not the fit: with the rare species, the
+community does vary more than the generating standard deviation says.
+
+### Simulation-based calibration
+
+```{r sbc, echo = FALSE}
+knitr::kable(data.frame(parameter = res$sbc$variable,
+                        p = round(res$sbc$chisq_p, 2),
+                        mean_rank = round(res$sbc$mean_rank, 1)),
+             col.names = c("Parameter", "Chi-squared p", "Mean rank (of 0 to 99)"))
+```
+
+In simulation-based calibration, the rank of each true value among the
+posterior draws is uniform when the model and the sampler are correct. Of
+the `r res$sbc_fits[["n"]]` fits, `r res$sbc_fits[["failed"]]` failed,
+`r res$sbc_fits[["with_divergences"]]` had divergent transitions and
+`r res$sbc_fits[["rhat_over"]]` had R-hat of 1.01 or more. The ranks of the
+`r nrow(res$sbc)` parameters were compatible with uniformity (chi-squared
+p from `r rng(res$sbc$chisq_p)`).
+
+## When to use it
+
+Use `fp_occu_ms_dyn()` when the same recordings serve several species over
+several seasons, and the question is about colonization and extinction.
+A species with few detections, fitted alone, carries little information on
+its colonization and extinction; in the community model it borrows
+strength from the other species, at the cost of being shrunk towards them.
+Fitting
+`fp_occu_ms()` to each season separately ignores that the occupancy of a
+site in one season depends on the season before.
+
+The model costs more than `fp_occu_ms()` with the same number of
+site-seasons, and its estimates for rare species are shrunk towards the
+community. While it is experimental, check convergence and the posterior
+predictive checks of each fit, and compare the species of interest with
+`fp_occu_dyn()` fitted to them alone.
+
+## References
+
+Dorazio, R. M., & Royle, J. A. (2005). Estimating size and composition of
+biological communities by modeling the occurrence of species. *Journal of
+the American Statistical Association*, 100, 389–398.
+https://doi.org/10.1198/016214505000000015
+
+MacKenzie, D. I., Nichols, J. D., Hines, J. E., Knutson, M. G., & Franklin,
+A. B. (2003). Estimating site occupancy, colonization, and local extinction
+when a species is detected imperfectly. *Ecology*, 84(8), 2200–2207.
+https://doi.org/10.1890/02-3090
+
+Miller, D. A., Nichols, J. D., McClintock, B. T., Grant, E. H. C.,
+Bailey, L. L., & Weir, L. A. (2011). Improving occupancy estimation when
+two types of observational error occur: non-detection and species
+misidentification. *Ecology*, 92, 1422–1428.
+https://doi.org/10.1890/10-1396.1
+
+Talts, S., Betancourt, M., Simpson, D., Vehtari, A., & Gelman, A. (2018).
+Validating Bayesian inference algorithms with simulation-based calibration.
+arXiv:1804.06788.

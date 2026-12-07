@@ -116,6 +116,7 @@ articles:
       - site_effects
       - multispecies
       - dynamic
+      - multispecies-dynamic
       - royle-nichols
   - title: Design and checks
     navbar: Design and checks

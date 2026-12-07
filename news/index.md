@@ -1,6 +1,6 @@
 # Changelog
 
-## crywolf (development version)
+## crywolf 2.6.0
 
 - New
   [`fp_occu_ms_dyn()`](https://provetelab.org/crywolf/reference/fp_occu_ms_dyn.md),

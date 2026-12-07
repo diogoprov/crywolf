@@ -1,4 +1,4 @@
-# crywolf (development version)
+# crywolf 2.6.0
 
 * New `fp_occu_ms_dyn()`, experimental: the dynamic (multi-season)
   occupancy model of `fp_occu_dyn()` for several species at once, with the

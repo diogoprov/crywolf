@@ -295,8 +295,8 @@ m <- fp_occu_rn(s$data, random_det = TRUE, chains = 2,
 #> Chain 1 finished in 5.3 seconds.
 #> 
 #> Both chains finished successfully.
-#> Mean chain execution time: 4.9 seconds.
-#> Total execution time: 5.3 seconds.
+#> Mean chain execution time: 5.0 seconds.
+#> Total execution time: 5.4 seconds.
 #> 
 #> Warning: Largest R-hat is 1.040 (> 1.01); run longer chains.
 #> Smallest bulk ESS is 76 (< 400).

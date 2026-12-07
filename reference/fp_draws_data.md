@@ -184,7 +184,7 @@ if (instantiate::stan_cmdstan_exists()) {
 #> 
 #> Both chains finished successfully.
 #> Mean chain execution time: 0.4 seconds.
-#> Total execution time: 0.5 seconds.
+#> Total execution time: 0.7 seconds.
 #> 
 #> Warning: No verified data: the false-positive rate is identified only by the priors. Treat the estimates with caution.
 #> Running MCMC with 2 parallel chains, with 1 thread(s) per chain...

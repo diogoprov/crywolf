@@ -73,11 +73,11 @@ m <- fp_occu_ms_dyn(s$data, chains = 2, threads_per_chain = 1)
 #> Running MCMC with 2 parallel chains, with 1 thread(s) per chain...
 #> 
 #> Chain 1 finished in 19.6 seconds.
-#> Chain 2 finished in 20.4 seconds.
+#> Chain 2 finished in 20.5 seconds.
 #> 
 #> Both chains finished successfully.
-#> Mean chain execution time: 20.0 seconds.
-#> Total execution time: 20.5 seconds.
+#> Mean chain execution time: 20.1 seconds.
+#> Total execution time: 20.7 seconds.
 #> 
 new <- simulate(m, nsim = 2, seed = 1)
 new[[1]]$truth$pars

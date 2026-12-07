@@ -44,22 +44,22 @@ m0 <- fp_occu(sim$data, occ = ~ x, fp = ~ 1, random_recorder = FALSE,
               chains = 2, threads_per_chain = 1)
 #> Running MCMC with 2 parallel chains, with 1 thread(s) per chain...
 #> 
-#> Chain 1 finished in 16.3 seconds.
-#> Chain 2 finished in 21.8 seconds.
+#> Chain 1 finished in 16.5 seconds.
+#> Chain 2 finished in 21.2 seconds.
 #> 
 #> Both chains finished successfully.
-#> Mean chain execution time: 19.0 seconds.
-#> Total execution time: 21.9 seconds.
+#> Mean chain execution time: 18.9 seconds.
+#> Total execution time: 21.3 seconds.
 #> 
 m1 <- fp_occu(sim$data, occ = ~ x, fp = ~ x, random_recorder = FALSE,
               chains = 2, threads_per_chain = 1)
 #> Running MCMC with 2 parallel chains, with 1 thread(s) per chain...
 #> 
-#> Chain 1 finished in 18.9 seconds.
+#> Chain 1 finished in 18.7 seconds.
 #> Chain 2 finished in 20.2 seconds.
 #> 
 #> Both chains finished successfully.
-#> Mean chain execution time: 19.6 seconds.
+#> Mean chain execution time: 19.5 seconds.
 #> Total execution time: 20.3 seconds.
 #> 
 fp_loo_weights(constant = m0, fp_on_x = m1)

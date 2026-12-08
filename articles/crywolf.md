@@ -1208,6 +1208,8 @@ each recovers best, what it anchors and what it cannot see.
 
 ## Next steps
 
+From data to results:
+
 - [`vignette("birdnet_workflow", package = "crywolf")`](https://provetelab.org/crywolf/articles/birdnet_workflow.md):
   from BirdNET selection tables and reviewed clips to the data of
   [`fp_data()`](https://provetelab.org/crywolf/reference/fp_data.md).
@@ -1215,28 +1217,51 @@ each recovers best, what it anchors and what it cannot see.
   how the estimates change with the classifier threshold.
 - [`vignette("reporting", package = "crywolf")`](https://provetelab.org/crywolf/articles/reporting.md):
   what to report, with a template for the methods and results.
+
+The observation model:
+
+- [`vignette("site_effects", package = "crywolf")`](https://provetelab.org/crywolf/articles/site_effects.md):
+  detection and false-positive rates that vary among sites and
+  occasions.
 - [`vignette("markov", package = "crywolf")`](https://provetelab.org/crywolf/articles/markov.md):
   detections that come in runs.
-- [`vignette("fp_variation", package = "crywolf")`](https://provetelab.org/crywolf/articles/fp_variation.md):
-  false-positive rates that vary among sites and occasions.
+
+Beyond one species and one season:
+
+- [`vignette("dynamic", package = "crywolf")`](https://provetelab.org/crywolf/articles/dynamic.md):
+  use from one night to the next, with colonization and extinction.
+- [`vignette("multispecies", package = "crywolf")`](https://provetelab.org/crywolf/articles/multispecies.md):
+  several species at once, with coefficients that vary by species around
+  a community mean.
+- [`vignette("multispecies-dynamic", package = "crywolf")`](https://provetelab.org/crywolf/articles/multispecies-dynamic.md):
+  several species over several seasons (experimental).
+- [`vignette("royle-nichols", package = "crywolf")`](https://provetelab.org/crywolf/articles/royle-nichols.md):
+  detection that depends on abundance.
+
+Case study:
+
+- [`vignette("curiango", package = "crywolf")`](https://provetelab.org/crywolf/articles/curiango.md):
+  acoustic monitoring of the Common Pauraque with two classifiers.
+
+Design and checks:
+
 - [`vignette("planning", package = "crywolf")`](https://provetelab.org/crywolf/articles/planning.md):
   decisions to make before recording starts.
-- [`vignette("performance", package = "crywolf")`](https://provetelab.org/crywolf/articles/performance.md):
-  computing time, threads, and what was tried to reduce it.
-- [`vignette("simulation", package = "crywolf")`](https://provetelab.org/crywolf/articles/simulation.md):
-  the false-positive regimes and observation options of
-  [`simulate_fp()`](https://provetelab.org/crywolf/reference/simulate_fp.md).
 - [`vignette("calibration", package = "crywolf")`](https://provetelab.org/crywolf/articles/calibration.md):
-  check whether a model’s credible intervals are calibrated for your
-  design, and how much to verify.
-- [`vignette("curiango", package = "crywolf")`](https://provetelab.org/crywolf/articles/curiango.md):
-  a case study with acoustic monitoring of the Common Pauraque and two
-  classifiers.
+  the false-positive regimes of
+  [`simulate_fp()`](https://provetelab.org/crywolf/reference/simulate_fp.md),
+  whether a model’s credible intervals are calibrated for your design,
+  and how much to verify.
+
+Background:
+
 - [`vignette("unmarked", package = "crywolf")`](https://provetelab.org/crywolf/articles/unmarked.md):
   translating data and formulas from
   [`unmarked::occuFP()`](https://ecoverseR.github.io/unmarked/reference/occuFP.html).
 - [`vignette("stan_model", package = "crywolf")`](https://provetelab.org/crywolf/articles/stan_model.md):
   the Stan program, and how to fit a modified copy.
+- [`vignette("performance", package = "crywolf")`](https://provetelab.org/crywolf/articles/performance.md):
+  computing time, threads, and what was tried to reduce it.
 
 ## References
 

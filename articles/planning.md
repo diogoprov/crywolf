@@ -158,7 +158,7 @@ is still ample for scoring intervals (see
   such as background noise or another species that the classifier
   confuses with the target, is worth recording even if occupancy does
   not depend on it. It can enter the false-positive formula later
-  ([`vignette("fp_variation")`](https://provetelab.org/crywolf/articles/fp_variation.md)).
+  ([`vignette("site_effects")`](https://provetelab.org/crywolf/articles/site_effects.md)).
 - **How to check.** Whole-recording annotation (the multiple-methods
   design) and checking flagged clips (the confirmation design) need
   different files;

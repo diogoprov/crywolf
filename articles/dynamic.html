@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Use from one night to the next • crywolf</title>
+<title>Use from one night to the next: the dynamic model • crywolf</title>
 <!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png">
 <link rel="icon" type="”image/svg+xml”" href="../favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
@@ -16,7 +16,7 @@
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
-<meta property="og:title" content="Use from one night to the next">
+<meta property="og:title" content="Use from one night to the next: the dynamic model">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -46,21 +46,23 @@
     <li><a class="dropdown-item" href="../articles/birdnet_workflow.html">From BirdNET output to an occupancy model</a></li>
     <li><a class="dropdown-item" href="../articles/threshold.html">Choosing a classifier threshold</a></li>
     <li><a class="dropdown-item" href="../articles/reporting.html">Reporting a crywolf analysis</a></li>
-    <li><a class="dropdown-item" href="../articles/curiango.html">Case study: the Common Pauraque in the Pantanal</a></li>
     <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Modelling</h6></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Observation model</h6></li>
+    <li><a class="dropdown-item" href="../articles/site_effects.html">Detection and false positives that vary among sites and occasions</a></li>
     <li><a class="dropdown-item" href="../articles/markov.html">Detections that come in runs</a></li>
-    <li><a class="dropdown-item" href="../articles/fp_variation.html">False-positive rates that vary among sites and occasions</a></li>
-    <li><a class="dropdown-item" href="../articles/site_effects.html">Site effects on detection and false positives</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Beyond one species and one season</h6></li>
+    <li><a class="dropdown-item" href="../articles/dynamic.html">Use from one night to the next: the dynamic model</a></li>
     <li><a class="dropdown-item" href="../articles/multispecies.html">Several species at once: the multispecies model</a></li>
-    <li><a class="dropdown-item" href="../articles/dynamic.html">Use from one night to the next</a></li>
-    <li><a class="dropdown-item" href="../articles/multispecies-dynamic.html">Several species over several seasons: the dynamic multispecies model</a></li>
+    <li><a class="dropdown-item" href="../articles/multispecies-dynamic.html">Several species over several seasons: the dynamic multispecies model (experimental)</a></li>
     <li><a class="dropdown-item" href="../articles/royle-nichols.html">Detection that depends on abundance: the Royle-Nichols model</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Case studies</h6></li>
+    <li><a class="dropdown-item" href="../articles/curiango.html">Case study: the Common Pauraque in the Pantanal</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Design and checks</h6></li>
     <li><a class="dropdown-item" href="../articles/planning.html">Planning a study</a></li>
-    <li><a class="dropdown-item" href="../articles/simulation.html">Simulating false-positive regimes</a></li>
-    <li><a class="dropdown-item" href="../articles/calibration.html">Checking calibration and how much to verify</a></li>
+    <li><a class="dropdown-item" href="../articles/calibration.html">Simulating data, checking calibration, and how much to verify</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Background</h6></li>
     <li><a class="dropdown-item" href="../articles/unmarked.html">Coming from unmarked::occuFP()</a></li>
@@ -88,10 +90,10 @@
 
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
-      <img src="../logo.svg" class="logo" alt=""><h1>Use from one night to the next</h1>
+      <img src="../logo.svg" class="logo" alt=""><h1>Use from one night to the next: the dynamic model</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/diogoprov/crywolf/blob/v2.6.0/vignettes/dynamic.Rmd" class="external-link"><code>vignettes/dynamic.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/diogoprov/crywolf/blob/main/vignettes/dynamic.Rmd" class="external-link"><code>vignettes/dynamic.Rmd</code></a></small>
       <div class="d-none name"><code>dynamic.Rmd</code></div>
     </div>
 

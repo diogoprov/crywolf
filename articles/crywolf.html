@@ -46,21 +46,23 @@
     <li><a class="dropdown-item" href="../articles/birdnet_workflow.html">From BirdNET output to an occupancy model</a></li>
     <li><a class="dropdown-item" href="../articles/threshold.html">Choosing a classifier threshold</a></li>
     <li><a class="dropdown-item" href="../articles/reporting.html">Reporting a crywolf analysis</a></li>
-    <li><a class="dropdown-item" href="../articles/curiango.html">Case study: the Common Pauraque in the Pantanal</a></li>
     <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Modelling</h6></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Observation model</h6></li>
+    <li><a class="dropdown-item" href="../articles/site_effects.html">Detection and false positives that vary among sites and occasions</a></li>
     <li><a class="dropdown-item" href="../articles/markov.html">Detections that come in runs</a></li>
-    <li><a class="dropdown-item" href="../articles/fp_variation.html">False-positive rates that vary among sites and occasions</a></li>
-    <li><a class="dropdown-item" href="../articles/site_effects.html">Site effects on detection and false positives</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Beyond one species and one season</h6></li>
+    <li><a class="dropdown-item" href="../articles/dynamic.html">Use from one night to the next: the dynamic model</a></li>
     <li><a class="dropdown-item" href="../articles/multispecies.html">Several species at once: the multispecies model</a></li>
-    <li><a class="dropdown-item" href="../articles/dynamic.html">Use from one night to the next</a></li>
-    <li><a class="dropdown-item" href="../articles/multispecies-dynamic.html">Several species over several seasons: the dynamic multispecies model</a></li>
+    <li><a class="dropdown-item" href="../articles/multispecies-dynamic.html">Several species over several seasons: the dynamic multispecies model (experimental)</a></li>
     <li><a class="dropdown-item" href="../articles/royle-nichols.html">Detection that depends on abundance: the Royle-Nichols model</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Case studies</h6></li>
+    <li><a class="dropdown-item" href="../articles/curiango.html">Case study: the Common Pauraque in the Pantanal</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Design and checks</h6></li>
     <li><a class="dropdown-item" href="../articles/planning.html">Planning a study</a></li>
-    <li><a class="dropdown-item" href="../articles/simulation.html">Simulating false-positive regimes</a></li>
-    <li><a class="dropdown-item" href="../articles/calibration.html">Checking calibration and how much to verify</a></li>
+    <li><a class="dropdown-item" href="../articles/calibration.html">Simulating data, checking calibration, and how much to verify</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Background</h6></li>
     <li><a class="dropdown-item" href="../articles/unmarked.html">Coming from unmarked::occuFP()</a></li>
@@ -91,7 +93,7 @@
       <img src="../logo.svg" class="logo" alt=""><h1>Introduction to crywolf</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/diogoprov/crywolf/blob/v2.6.0/vignettes/crywolf.Rmd" class="external-link"><code>vignettes/crywolf.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/diogoprov/crywolf/blob/main/vignettes/crywolf.Rmd" class="external-link"><code>vignettes/crywolf.Rmd</code></a></small>
       <div class="d-none name"><code>crywolf.Rmd</code></div>
     </div>
 
@@ -1252,6 +1254,7 @@ anchors and what it cannot see.</p>
 <div class="section level2">
 <h2 id="next-steps">Next steps<a class="anchor" aria-label="anchor" href="#next-steps"></a>
 </h2>
+<p>From data to results:</p>
 <ul>
 <li>
 <code><a href="../articles/birdnet_workflow.html">vignette("birdnet_workflow", package = "crywolf")</a></code>: from
@@ -1263,36 +1266,61 @@ estimates change with the classifier threshold.</li>
 <li>
 <code><a href="../articles/reporting.html">vignette("reporting", package = "crywolf")</a></code>: what to
 report, with a template for the methods and results.</li>
+</ul>
+<p>The observation model:</p>
+<ul>
+<li>
+<code><a href="../articles/site_effects.html">vignette("site_effects", package = "crywolf")</a></code>:
+detection and false-positive rates that vary among sites and
+occasions.</li>
 <li>
 <code><a href="../articles/markov.html">vignette("markov", package = "crywolf")</a></code>: detections
 that come in runs.</li>
+</ul>
+<p>Beyond one species and one season:</p>
+<ul>
 <li>
-<code><a href="../articles/fp_variation.html">vignette("fp_variation", package = "crywolf")</a></code>:
-false-positive rates that vary among sites and occasions.</li>
+<code><a href="../articles/dynamic.html">vignette("dynamic", package = "crywolf")</a></code>: use from one
+night to the next, with colonization and extinction.</li>
+<li>
+<code><a href="../articles/multispecies.html">vignette("multispecies", package = "crywolf")</a></code>: several
+species at once, with coefficients that vary by species around a
+community mean.</li>
+<li>
+<code><a href="../articles/multispecies-dynamic.html">vignette("multispecies-dynamic", package = "crywolf")</a></code>:
+several species over several seasons (experimental).</li>
+<li>
+<code><a href="../articles/royle-nichols.html">vignette("royle-nichols", package = "crywolf")</a></code>:
+detection that depends on abundance.</li>
+</ul>
+<p>Case study:</p>
+<ul>
+<li>
+<code><a href="../articles/curiango.html">vignette("curiango", package = "crywolf")</a></code>: acoustic
+monitoring of the Common Pauraque with two classifiers.</li>
+</ul>
+<p>Design and checks:</p>
+<ul>
 <li>
 <code><a href="../articles/planning.html">vignette("planning", package = "crywolf")</a></code>: decisions to
 make before recording starts.</li>
 <li>
-<code><a href="../articles/performance.html">vignette("performance", package = "crywolf")</a></code>: computing
-time, threads, and what was tried to reduce it.</li>
-<li>
-<code><a href="../articles/simulation.html">vignette("simulation", package = "crywolf")</a></code>: the
-false-positive regimes and observation options of
-<code><a href="../reference/simulate_fp.html">simulate_fp()</a></code>.</li>
-<li>
-<code><a href="../articles/calibration.html">vignette("calibration", package = "crywolf")</a></code>: check
-whether a model’s credible intervals are calibrated for your design, and
-how much to verify.</li>
-<li>
-<code><a href="../articles/curiango.html">vignette("curiango", package = "crywolf")</a></code>: a case study
-with acoustic monitoring of the Common Pauraque and two
-classifiers.</li>
+<code><a href="../articles/calibration.html">vignette("calibration", package = "crywolf")</a></code>: the
+false-positive regimes of <code><a href="../reference/simulate_fp.html">simulate_fp()</a></code>, whether a model’s
+credible intervals are calibrated for your design, and how much to
+verify.</li>
+</ul>
+<p>Background:</p>
+<ul>
 <li>
 <code><a href="../articles/unmarked.html">vignette("unmarked", package = "crywolf")</a></code>: translating
 data and formulas from <code><a href="https://ecoverseR.github.io/unmarked/reference/occuFP.html" class="external-link">unmarked::occuFP()</a></code>.</li>
 <li>
 <code><a href="../articles/stan_model.html">vignette("stan_model", package = "crywolf")</a></code>: the Stan
 program, and how to fit a modified copy.</li>
+<li>
+<code><a href="../articles/performance.html">vignette("performance", package = "crywolf")</a></code>: computing
+time, threads, and what was tried to reduce it.</li>
 </ul>
 </div>
 <div class="section level2">

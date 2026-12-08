@@ -1,4 +1,4 @@
-# Use from one night to the next
+# Use from one night to the next: the dynamic model
 
 *The precomputed results on this page (`dynamic-results.rds`) were made
 with another version of the Stan program than the one in this version of

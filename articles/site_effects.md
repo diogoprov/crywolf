@@ -1,4 +1,4 @@
-# Site effects on detection and false positives
+# Detection and false positives that vary among sites and occasions
 
 *The precomputed results on this page (`site-effects-scenarios.rds`)
 were made with another version of the Stan program than the one in this
@@ -16,6 +16,11 @@ the Stan program than the one in this version of crywolf and may be out
 of date. They are refreshed by `dev/precompute-all.R` in the source
 repository.*
 
+*The precomputed results on this page (`fp-variation-results.rds`) were
+made with another version of the Stan program than the one in this
+version of crywolf and may be out of date. They are refreshed by
+`dev/precompute-all.R` in the source repository.*
+
 The automated method rarely detects a species equally well at every
 occupied site. Recorders placed farther from where animals call, sites
 with fewer calling individuals, or louder backgrounds lower the chance
@@ -24,11 +29,16 @@ this that was measured. False positives vary among sites in the same
 way, with the sources of sound that the classifier confuses with the
 target. crywolf offers a site random intercept for each process:
 `random_det = TRUE` on true detection and `random_fp = TRUE` on the
-false-positive rate. They can be used alone or together.
+false-positive rate. They can be used alone or together. The
+false-positive rate can also change from one occasion to the next with
+conditions measured on each recording, such as wind or rain noise, which
+a covariate of the automated table captures.
 
-This article describes the two effects, shows in simulations what each
-one recovers and what it costs, and fits them to the `curiango` data.
-The fitting code is shown but not run when the article is built.
+This article describes the two site effects, fits `random_fp` to one
+simulated dataset whose truth is known, shows in simulations what each
+effect recovers and what it costs, and fits them to the `curiango` data.
+It ends with false-positive rates that vary among occasions. The fitting
+code is shown but not run when the article is built.
 
 ## The model
 
@@ -70,6 +80,115 @@ m_both <- fp_occu(data, occ = ~ x, fp = ~ 1, random_det = TRUE, random_fp = TRUE
 With both effects on,
 [`fp_occu()`](https://provetelab.org/crywolf/reference/fp_occu.md) warns
 that the chains mix slowly; the simulations below show why.
+
+## One dataset with false positives that vary among sites
+
+Before the simulations, one simulated dataset shows what `random_fp`
+does when the false-positive rate differs among sites for reasons nobody
+measured, such as a stream at one site or a frog chorus at another, and
+true detection does not vary.
+
+``` r
+
+sim <- simulate_fp(nsite = 200, nocc = 10, sigma_p10 = 1, frac_verified = 0.3,
+                   seed = 1)
+m_const <- fp_occu(sim$data, occ = ~ x, fp = ~ 1, random_recorder = FALSE)
+m_rand <- fp_occu(sim$data, occ = ~ x, fp = ~ 1, random_recorder = FALSE,
+                  random_fp = TRUE)
+```
+
+The rate of each site is drawn on the logit scale around a base rate of
+0.05 with a standard deviation of 1, which gives a mean rate over sites
+of 0.071. The true occupancy slope is -0.8.
+
+``` r
+
+fpv_tab(list(constant = fpv$among$constant, random_fp = fpv$among$random),
+        c("occ_x", "fp_(Intercept)", "p10_bar", "sd_fp_site"))
+#>       model       variable   mean  lower  upper  rhat
+#> 1  constant          occ_x -0.461 -0.775 -0.160 1.000
+#> 2  constant fp_(Intercept) -2.880 -3.245 -2.545 1.000
+#> 3  constant        p10_bar  0.054  0.037  0.073 1.000
+#> 4 random_fp          occ_x -0.530 -0.874 -0.224 1.000
+#> 5 random_fp fp_(Intercept) -3.066 -3.686 -2.524 1.003
+#> 6 random_fp        p10_bar  0.098  0.053  0.151 1.010
+#> 7 random_fp     sd_fp_site  1.559  0.755  2.336 1.005
+```
+
+The constant-rate model estimates the occupancy slope at -0.46 \[-0.77,
+-0.16\], which misses the true value of -0.8. With the site effect the
+estimate is -0.53 \[-0.87, -0.22\], still below the truth but with an
+interval that contains it, and the standard deviation of the site
+effects, 1.56 \[0.75, 2.34\], covers the true value of 1. Unexplained
+variation among sites is not harmless: in this dataset it pulled the
+occupancy slope towards zero, as sites with a high false-positive rate
+look occupied whatever their covariate. One dataset shows that it can
+happen;
+[`fp_calibrate()`](https://provetelab.org/crywolf/reference/fp_calibrate.md)
+with `sigma_p10` in the design measures how often.
+
+[`fp_sites()`](https://provetelab.org/crywolf/reference/fp_sites.md)
+gives the rate of each site, which with the site effect is a compromise
+between the site’s own data and the mean. Each site effect is informed
+only by the automated detections of its own site, so with few occasions
+per site the estimates are pulled towards the mean:
+
+``` r
+
+s <- fpv$among$random$sites
+s$truth <- fpv$among$truth$p10_site
+ggplot2::ggplot(s, ggplot2::aes(truth, p10)) +
+  ggplot2::geom_abline(linetype = "dashed", colour = "grey50") +
+  ggplot2::geom_point(alpha = 0.6, colour = "#241042") +
+  ggplot2::scale_x_log10() + ggplot2::scale_y_log10() +
+  ggplot2::labs(x = "True false-positive rate", y = "Estimated rate (posterior mean)") +
+  ggplot2::theme_minimal()
+```
+
+![False-positive rate of each site estimated with the site effect
+against the true rate used in the simulation, on log scales. The dashed
+line marks equality.](site_effects_files/figure-html/among-sites-1.png)
+
+False-positive rate of each site estimated with the site effect against
+the true rate used in the simulation, on log scales. The dashed line
+marks equality.
+
+The estimates fall into two groups. The 59 sites without any automated
+detection all get a low rate, between 0.033 and 0.039, whatever their
+true rate; the sites with detections get higher rates, which track the
+truth only loosely (correlation over all sites 0.45). Ten occasions per
+site say little about one site’s rate, and at a site that may be
+occupied a detection can be true or false. The site effect matters for
+the occupancy slope through the sites as a whole, not as a way to rank
+sites by their false-positive rate.
+
+The fit with the site effect took 27 seconds against 9 for the constant
+rate, and its smallest bulk effective sample size was 371 (largest R-hat
+1.01). In 20 simulated datasets of the same kind with 300 sites and 20
+occasions, 3 fits had an R-hat above 1.01 with the default settings
+(`dev/profile/rejected-2026-10-21.md`). With the site effects integrated
+out (see [Leave-one-site-out
+comparison](#leave-one-site-out-comparison)), 0 sites have a Pareto k
+above 0.7, and the difference in favour of the site effect is about 1.7
+times its standard error, not a decisive one:
+
+``` r
+
+loo::loo_compare(list(constant = fpv$among$constant$loo,
+                      random_fp = fpv$among$random$loo))
+#>      model elpd_diff se_diff p_worse diag_diff diag_elpd
+#>  random_fp       0.0     0.0      NA                    
+#>   constant      -4.8     2.8    0.96
+```
+
+The site effect is independent of the covariates by construction. It
+does not fix a false-positive rate that tracks the occupancy gradient:
+for that, model the rate on the covariates
+([`vignette("crywolf")`](https://provetelab.org/crywolf/articles/crywolf.md)).
+A false-positive rate that changes among the occasions of a site with a
+measured condition, such as background noise, is a matter for a
+covariate of the automated table, not a site effect (see [False
+positives that vary among occasions](#among-occasions)).
 
 ## Simulations
 
@@ -403,12 +522,78 @@ with two (argument `nodes`). The conditional log-likelihood, with each
 site’s own effect plugged in (`integrate = FALSE`), answers a different
 question and gives many sites with unreliable Pareto k.
 
+## False positives that vary among occasions
+
+A false-positive formula can use covariates of the automated table. The
+rate then varies among the occasions of a site:
+
+\mathrm{logit}(p\_{10,ik}) = \gamma_0 + \gamma\_{\mathrm{noise}}\\
+\mathrm{noise}\_{ik},
+
+where \mathrm{noise}\_{ik} is a measurement on occasion k of site i,
+standardized. The prior on \gamma\_{\mathrm{noise}} is the slope prior
+of
+[`fp_priors()`](https://provetelab.org/crywolf/reference/fp_priors.md).
+Site and occasion covariates can be mixed in one formula.
+
+The data were simulated with a background-noise covariate, drawn at
+random for every occasion, that raises the logit of the false-positive
+rate by 1 per standard deviation, from a base rate of 0.05. In practice
+the covariate is a column of the automated table:
+
+``` r
+
+m_const <- fp_occu(d, occ = ~ x, fp = ~ 1, random_recorder = FALSE)
+m_noise <- fp_occu(d, occ = ~ x, fp = ~ noise, random_recorder = FALSE)
+```
+
+``` r
+
+fpv_tab(list(constant = fpv$within$constant, noise = fpv$within$noise),
+        c("occ_x", "fp_(Intercept)", "fp_noise", "p10_bar"))
+#>      model       variable   mean  lower  upper  rhat
+#> 1 constant          occ_x -0.788 -1.163 -0.441 1.001
+#> 2 constant fp_(Intercept) -2.265 -2.537 -2.018 1.001
+#> 3 constant        p10_bar  0.095  0.073  0.117 1.001
+#> 4    noise          occ_x -0.751 -1.088 -0.438 1.001
+#> 5    noise fp_(Intercept) -2.687 -3.041 -2.362 1.003
+#> 6    noise       fp_noise  0.898  0.635  1.186 1.001
+#> 7    noise        p10_bar  0.089  0.071  0.109 1.000
+```
+
+The noise effect is estimated at 0.90 \[0.64, 1.19\] (true value 1), and
+the mean rate over occasions at 0.089 \[0.071, 0.109\] (true value
+0.076). Because the noise was drawn independently of the occupancy
+covariate, the constant-rate model still estimates the occupancy slope
+well, at -0.79 \[-1.16, -0.44\]. What it cannot do is say which
+detections are suspect: under the noise model, a detection in a noisy
+recording counts as weaker evidence of presence. LOO prefers the noise
+model clearly:
+
+``` r
+
+loo::loo_compare(list(constant = fpv$within$constant$loo,
+                      noise = fpv$within$noise$loo))
+#>     model elpd_diff se_diff p_worse diag_diff diag_elpd
+#>     noise       0.0     0.0      NA                    
+#>  constant     -25.1     7.5    1.00
+```
+
+If noise were correlated with the occupancy covariate, as when noisy
+sites are also those with less habitat, leaving it out would bias the
+slope as in
+[`vignette("calibration")`](https://provetelab.org/crywolf/articles/calibration.md).
+
 ## Which to use
 
 - Covariates first. A measured cause of variation in detection (noise,
   distance, recorder model) belongs in `det`, and a measured cause of
-  false positives in `fp`. A covariate costs one coefficient; a site
-  effect costs one parameter per site.
+  false positives in `fp`, at the site or the occasion level. A
+  covariate costs one coefficient; a site effect costs one parameter per
+  site. Modelling the measured cause is what restored calibrated
+  intervals in the simulations of
+  [`vignette("calibration")`](https://provetelab.org/crywolf/articles/calibration.md)
+  when the cause was correlated with occupancy.
 - `random_det = TRUE` for variation in true detection among sites that
   the covariates do not explain. In the simulations it left bias and
   coverage unchanged when there was no such variation, at about three
@@ -423,6 +608,11 @@ question and gives many sites with unreliable Pareto k.
   gradient correlated with occupancy. That is a matter for the `fp`
   formula
   ([`vignette("crywolf")`](https://provetelab.org/crywolf/articles/crywolf.md)).
+- With no site effect and no covariate, the false-positive rate is
+  assumed equal everywhere. A posterior predictive check
+  ([`fp_ppc()`](https://provetelab.org/crywolf/reference/fp_ppc.md))
+  that flags sites with more detections than the model expects is a sign
+  that this is wrong.
 
 ## References
 

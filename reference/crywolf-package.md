@@ -90,10 +90,15 @@ sessions.
 ## Getting started
 
 [`vignette("crywolf")`](https://provetelab.org/crywolf/articles/crywolf.md)
-introduces the model and the workflow. Further articles cover simulation
-([`vignette("simulation")`](https://provetelab.org/crywolf/articles/simulation.md)),
-calibration and how much to verify
+introduces the model and the workflow. Further articles cover
+simulation, calibration and how much to verify
 ([`vignette("calibration")`](https://provetelab.org/crywolf/articles/calibration.md)),
+site and occasion effects
+([`vignette("site_effects")`](https://provetelab.org/crywolf/articles/site_effects.md)),
+the dynamic, multispecies and Royle-Nichols models
+([`vignette("dynamic")`](https://provetelab.org/crywolf/articles/dynamic.md),
+[`vignette("multispecies")`](https://provetelab.org/crywolf/articles/multispecies.md),
+[`vignette("royle-nichols")`](https://provetelab.org/crywolf/articles/royle-nichols.md)),
 a case study with real data
 ([`vignette("curiango")`](https://provetelab.org/crywolf/articles/curiango.md)),
 the translation from 'unmarked'

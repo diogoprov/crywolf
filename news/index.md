@@ -1,5 +1,22 @@
 # Changelog
 
+## crywolf (development version)
+
+- The articles of the website were reorganized into seven menus (Get
+  started, From data to results, Observation model, Beyond one species
+  and one season, Case studies, Design and checks, Background), each
+  with a short description. `vignette("fp_variation")` was merged into
+  [`vignette("site_effects")`](https://provetelab.org/crywolf/articles/site_effects.md),
+  now “Detection and false positives that vary among sites and
+  occasions”, and `vignette("simulation")` into
+  [`vignette("calibration")`](https://provetelab.org/crywolf/articles/calibration.md),
+  which now opens with the false-positive regimes of
+  [`simulate_fp()`](https://provetelab.org/crywolf/reference/simulate_fp.md).
+  Old URLs redirect to the new sections, and the original sources are
+  kept in `dev/articles-archive/`. The “Next steps” of
+  [`vignette("crywolf")`](https://provetelab.org/crywolf/articles/crywolf.md)
+  now list every article, grouped as on the website.
+
 ## crywolf 2.6.0
 
 - New
@@ -840,12 +857,10 @@ site random effect on true detection.
   site effect), before the leave-one-out computation. A left-out site’s
   effect is not known from its own data, so this is the right predictive
   density; conditional on the fitted effects, many sites had Pareto k
-  above 0.7 (in the example of
-  [`vignette("fp_variation")`](https://provetelab.org/crywolf/articles/fp_variation.md),
-  0 integrated against 26 to 29 conditional). `integrate = FALSE` gives
-  the previous values. The exact refits of `reloo = TRUE` integrate the
-  left-out site’s effect the same way, and no longer draw random
-  numbers.
+  above 0.7 (in the example of `vignette("fp_variation")`, 0 integrated
+  against 26 to 29 conditional). `integrate = FALSE` gives the previous
+  values. The exact refits of `reloo = TRUE` integrate the left-out
+  site’s effect the same way, and no longer draw random numbers.
 - Tests and vignettes skip their model fits when the CmdStan found is
   older than 2.40, instead of failing in
   [`fp_occu()`](https://provetelab.org/crywolf/reference/fp_occu.md).

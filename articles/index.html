@@ -25,21 +25,23 @@
     <li><a class="dropdown-item" href="../articles/birdnet_workflow.html">From BirdNET output to an occupancy model</a></li>
     <li><a class="dropdown-item" href="../articles/threshold.html">Choosing a classifier threshold</a></li>
     <li><a class="dropdown-item" href="../articles/reporting.html">Reporting a crywolf analysis</a></li>
-    <li><a class="dropdown-item" href="../articles/curiango.html">Case study: the Common Pauraque in the Pantanal</a></li>
     <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Modelling</h6></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Observation model</h6></li>
+    <li><a class="dropdown-item" href="../articles/site_effects.html">Detection and false positives that vary among sites and occasions</a></li>
     <li><a class="dropdown-item" href="../articles/markov.html">Detections that come in runs</a></li>
-    <li><a class="dropdown-item" href="../articles/fp_variation.html">False-positive rates that vary among sites and occasions</a></li>
-    <li><a class="dropdown-item" href="../articles/site_effects.html">Site effects on detection and false positives</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Beyond one species and one season</h6></li>
+    <li><a class="dropdown-item" href="../articles/dynamic.html">Use from one night to the next: the dynamic model</a></li>
     <li><a class="dropdown-item" href="../articles/multispecies.html">Several species at once: the multispecies model</a></li>
-    <li><a class="dropdown-item" href="../articles/dynamic.html">Use from one night to the next</a></li>
-    <li><a class="dropdown-item" href="../articles/multispecies-dynamic.html">Several species over several seasons: the dynamic multispecies model</a></li>
+    <li><a class="dropdown-item" href="../articles/multispecies-dynamic.html">Several species over several seasons: the dynamic multispecies model (experimental)</a></li>
     <li><a class="dropdown-item" href="../articles/royle-nichols.html">Detection that depends on abundance: the Royle-Nichols model</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Case studies</h6></li>
+    <li><a class="dropdown-item" href="../articles/curiango.html">Case study: the Common Pauraque in the Pantanal</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Design and checks</h6></li>
     <li><a class="dropdown-item" href="../articles/planning.html">Planning a study</a></li>
-    <li><a class="dropdown-item" href="../articles/simulation.html">Simulating false-positive regimes</a></li>
-    <li><a class="dropdown-item" href="../articles/calibration.html">Checking calibration and how much to verify</a></li>
+    <li><a class="dropdown-item" href="../articles/calibration.html">Simulating data, checking calibration, and how much to verify</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Background</h6></li>
     <li><a class="dropdown-item" href="../articles/unmarked.html">Coming from unmarked::occuFP()</a></li>
@@ -72,7 +74,7 @@
       </dd></dl></div>
     <div class="section ">
       <h3>From data to results</h3>
-      <div class="section-desc"></div>
+      <div class="section-desc"><p>From classifier output to a fitted and reported analysis.</p></div>
 
       <dl><dt><a href="birdnet_workflow.html">From BirdNET output to an occupancy model</a></dt>
         <dd>
@@ -80,42 +82,48 @@
         <dd>
         </dd><dt><a href="reporting.html">Reporting a crywolf analysis</a></dt>
         <dd>
-        </dd><dt><a href="curiango.html">Case study: the Common Pauraque in the Pantanal</a></dt>
+      </dd></dl></div>
+    <div class="section ">
+      <h3>Observation model</h3>
+      <div class="section-desc"><p>Detection and false positives that vary among sites, occasions and consecutive minutes, for one species in one season.</p></div>
+
+      <dl><dt><a href="site_effects.html">Detection and false positives that vary among sites and occasions</a></dt>
+        <dd>
+        </dd><dt><a href="markov.html">Detections that come in runs</a></dt>
         <dd>
       </dd></dl></div>
     <div class="section ">
-      <h3>Modelling</h3>
-      <div class="section-desc"></div>
+      <h3>Beyond one species and one season</h3>
+      <div class="section-desc"><p>Dynamic, multispecies and abundance-based models with the same observation model.</p></div>
 
-      <dl><dt><a href="markov.html">Detections that come in runs</a></dt>
-        <dd>
-        </dd><dt><a href="fp_variation.html">False-positive rates that vary among sites and occasions</a></dt>
-        <dd>
-        </dd><dt><a href="site_effects.html">Site effects on detection and false positives</a></dt>
+      <dl><dt><a href="dynamic.html">Use from one night to the next: the dynamic model</a></dt>
         <dd>
         </dd><dt><a href="multispecies.html">Several species at once: the multispecies model</a></dt>
         <dd>
-        </dd><dt><a href="dynamic.html">Use from one night to the next</a></dt>
-        <dd>
-        </dd><dt><a href="multispecies-dynamic.html">Several species over several seasons: the dynamic multispecies model</a></dt>
+        </dd><dt><a href="multispecies-dynamic.html">Several species over several seasons: the dynamic multispecies model (experimental)</a></dt>
         <dd>
         </dd><dt><a href="royle-nichols.html">Detection that depends on abundance: the Royle-Nichols model</a></dt>
         <dd>
       </dd></dl></div>
     <div class="section ">
+      <h3>Case studies</h3>
+      <div class="section-desc"><p>Complete analyses of real data.</p></div>
+
+      <dl><dt><a href="curiango.html">Case study: the Common Pauraque in the Pantanal</a></dt>
+        <dd>
+      </dd></dl></div>
+    <div class="section ">
       <h3>Design and checks</h3>
-      <div class="section-desc"></div>
+      <div class="section-desc"><p>Planning a study, simulating data and checking calibration.</p></div>
 
       <dl><dt><a href="planning.html">Planning a study</a></dt>
         <dd>
-        </dd><dt><a href="simulation.html">Simulating false-positive regimes</a></dt>
-        <dd>
-        </dd><dt><a href="calibration.html">Checking calibration and how much to verify</a></dt>
+        </dd><dt><a href="calibration.html">Simulating data, checking calibration, and how much to verify</a></dt>
         <dd>
       </dd></dl></div>
     <div class="section ">
       <h3>Background</h3>
-      <div class="section-desc"></div>
+      <div class="section-desc"><p>The Stan program, computing time, and the translation from unmarked.</p></div>
 
       <dl><dt><a href="unmarked.html">Coming from unmarked::occuFP()</a></dt>
         <dd>

@@ -1,4 +1,4 @@
-# Several species over several seasons: the dynamic multispecies model
+# Several species over several seasons: the dynamic multispecies model (experimental)
 
 [`fp_occu_ms_dyn()`](https://provetelab.org/crywolf/reference/fp_occu_ms_dyn.md)
 joins two models of the package. From

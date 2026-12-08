@@ -33,21 +33,23 @@ lower case, without units, and with spaces replaced by underscores
     <li><a class="dropdown-item" href="../articles/birdnet_workflow.html">From BirdNET output to an occupancy model</a></li>
     <li><a class="dropdown-item" href="../articles/threshold.html">Choosing a classifier threshold</a></li>
     <li><a class="dropdown-item" href="../articles/reporting.html">Reporting a crywolf analysis</a></li>
-    <li><a class="dropdown-item" href="../articles/curiango.html">Case study: the Common Pauraque in the Pantanal</a></li>
     <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Modelling</h6></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Observation model</h6></li>
+    <li><a class="dropdown-item" href="../articles/site_effects.html">Detection and false positives that vary among sites and occasions</a></li>
     <li><a class="dropdown-item" href="../articles/markov.html">Detections that come in runs</a></li>
-    <li><a class="dropdown-item" href="../articles/fp_variation.html">False-positive rates that vary among sites and occasions</a></li>
-    <li><a class="dropdown-item" href="../articles/site_effects.html">Site effects on detection and false positives</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Beyond one species and one season</h6></li>
+    <li><a class="dropdown-item" href="../articles/dynamic.html">Use from one night to the next: the dynamic model</a></li>
     <li><a class="dropdown-item" href="../articles/multispecies.html">Several species at once: the multispecies model</a></li>
-    <li><a class="dropdown-item" href="../articles/dynamic.html">Use from one night to the next</a></li>
-    <li><a class="dropdown-item" href="../articles/multispecies-dynamic.html">Several species over several seasons: the dynamic multispecies model</a></li>
+    <li><a class="dropdown-item" href="../articles/multispecies-dynamic.html">Several species over several seasons: the dynamic multispecies model (experimental)</a></li>
     <li><a class="dropdown-item" href="../articles/royle-nichols.html">Detection that depends on abundance: the Royle-Nichols model</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Case studies</h6></li>
+    <li><a class="dropdown-item" href="../articles/curiango.html">Case study: the Common Pauraque in the Pantanal</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Design and checks</h6></li>
     <li><a class="dropdown-item" href="../articles/planning.html">Planning a study</a></li>
-    <li><a class="dropdown-item" href="../articles/simulation.html">Simulating false-positive regimes</a></li>
-    <li><a class="dropdown-item" href="../articles/calibration.html">Checking calibration and how much to verify</a></li>
+    <li><a class="dropdown-item" href="../articles/calibration.html">Simulating data, checking calibration, and how much to verify</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Background</h6></li>
     <li><a class="dropdown-item" href="../articles/unmarked.html">Coming from unmarked::occuFP()</a></li>
@@ -67,7 +69,7 @@ lower case, without units, and with spaces replaced by underscores
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.svg" class="logo" alt=""><h1>Read BirdNET selection tables</h1>
-      <small class="dont-index">Source: <a href="https://github.com/diogoprov/crywolf/blob/v2.6.0/R/import.R" class="external-link"><code>R/import.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/diogoprov/crywolf/blob/main/R/import.R" class="external-link"><code>R/import.R</code></a></small>
       <div class="d-none name"><code>fp_read_birdnet.Rd</code></div>
     </div>
 
@@ -135,7 +137,7 @@ name has none).</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                       begin_path file_offset species_code     common_name</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1 /rec/SITE1_20240101_200000.wav           0       compau Common Pauraque</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   confidence                                table                      file</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1       0.81 /tmp/RtmpN7uvUi/file1c9d34c1e443.txt SITE1_20240101_200000.wav</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1       0.81 /tmp/RtmpRu3yG0/file1cda25fc53b9.txt SITE1_20240101_200000.wav</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   start                time</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1     0 2024-01-01 20:00:00</span>
 </code></pre></div>

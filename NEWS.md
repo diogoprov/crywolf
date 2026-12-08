@@ -1,3 +1,16 @@
+# crywolf (development version)
+
+* The articles of the website were reorganized into seven menus (Get
+  started, From data to results, Observation model, Beyond one species and
+  one season, Case studies, Design and checks, Background), each with a
+  short description. `vignette("fp_variation")` was merged into
+  `vignette("site_effects")`, now "Detection and false positives that vary
+  among sites and occasions", and `vignette("simulation")` into
+  `vignette("calibration")`, which now opens with the false-positive regimes
+  of `simulate_fp()`. Old URLs redirect to the new sections, and the
+  original sources are kept in `dev/articles-archive/`. The "Next steps" of
+  `vignette("crywolf")` now list every article, grouped as on the website.
+
 # crywolf 2.6.0
 
 * New `fp_occu_ms_dyn()`, experimental: the dynamic (multi-season)

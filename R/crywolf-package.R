@@ -58,8 +58,11 @@
 #'
 #' @section Getting started:
 #' `vignette("crywolf")` introduces the model and the workflow. Further
-#' articles cover simulation (`vignette("simulation")`), calibration and how
-#' much to verify (`vignette("calibration")`), a case study with real data
+#' articles cover simulation, calibration and how much to verify
+#' (`vignette("calibration")`), site and occasion effects
+#' (`vignette("site_effects")`), the dynamic, multispecies and Royle-Nichols
+#' models (`vignette("dynamic")`, `vignette("multispecies")`,
+#' `vignette("royle-nichols")`), a case study with real data
 #' (`vignette("curiango")`), the translation from 'unmarked'
 #' (`vignette("unmarked")`), and the Stan program (`vignette("stan_model")`).
 #' They are also on the package website, <https://provetelab.org/crywolf/>.

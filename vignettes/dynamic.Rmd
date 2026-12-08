@@ -1,8 +1,8 @@
 ---
-title: "Use from one night to the next"
+title: "Use from one night to the next: the dynamic model"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Use from one night to the next}
+  %\VignetteIndexEntry{Use from one night to the next: the dynamic model}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---

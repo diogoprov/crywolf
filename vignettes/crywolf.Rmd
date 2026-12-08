@@ -852,29 +852,53 @@ recovers best, what it anchors and what it cannot see.
 
 ## Next steps
 
+From data to results:
+
 - `vignette("birdnet_workflow", package = "crywolf")`: from BirdNET
   selection tables and reviewed clips to the data of `fp_data()`.
 - `vignette("threshold", package = "crywolf")`: how the estimates change
   with the classifier threshold.
 - `vignette("reporting", package = "crywolf")`: what to report, with a
   template for the methods and results.
+
+The observation model:
+
+- `vignette("site_effects", package = "crywolf")`: detection and
+  false-positive rates that vary among sites and occasions.
 - `vignette("markov", package = "crywolf")`: detections that come in runs.
-- `vignette("fp_variation", package = "crywolf")`: false-positive rates that
-  vary among sites and occasions.
+
+Beyond one species and one season:
+
+- `vignette("dynamic", package = "crywolf")`: use from one night to the
+  next, with colonization and extinction.
+- `vignette("multispecies", package = "crywolf")`: several species at once,
+  with coefficients that vary by species around a community mean.
+- `vignette("multispecies-dynamic", package = "crywolf")`: several species
+  over several seasons (experimental).
+- `vignette("royle-nichols", package = "crywolf")`: detection that depends
+  on abundance.
+
+Case study:
+
+- `vignette("curiango", package = "crywolf")`: acoustic monitoring of the
+  Common Pauraque with two classifiers.
+
+Design and checks:
+
 - `vignette("planning", package = "crywolf")`: decisions to make before
   recording starts.
-- `vignette("performance", package = "crywolf")`: computing time, threads,
-  and what was tried to reduce it.
-- `vignette("simulation", package = "crywolf")`: the false-positive regimes
-  and observation options of `simulate_fp()`.
-- `vignette("calibration", package = "crywolf")`: check whether a model's
-  credible intervals are calibrated for your design, and how much to verify.
-- `vignette("curiango", package = "crywolf")`: a case study with acoustic
-  monitoring of the Common Pauraque and two classifiers.
+- `vignette("calibration", package = "crywolf")`: the false-positive regimes
+  of `simulate_fp()`, whether a model's credible intervals are calibrated
+  for your design, and how much to verify.
+
+Background:
+
 - `vignette("unmarked", package = "crywolf")`: translating data and
   formulas from `unmarked::occuFP()`.
 - `vignette("stan_model", package = "crywolf")`: the Stan program, and how
   to fit a modified copy.
+- `vignette("performance", package = "crywolf")`: computing time, threads,
+  and what was tried to reduce it.
 
 ## References
 

@@ -1,8 +1,8 @@
 ---
-title: "Several species over several seasons: the dynamic multispecies model"
+title: "Several species over several seasons: the dynamic multispecies model (experimental)"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Several species over several seasons: the dynamic multispecies model}
+  %\VignetteIndexEntry{Several species over several seasons: the dynamic multispecies model (experimental)}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---

@@ -103,30 +103,47 @@ articles:
       - articles/how-crywolf-works
   - title: From data to results
     navbar: From data to results
+    desc: From classifier output to a fitted and reported analysis.
     contents:
       - birdnet_workflow
       - threshold
       - reporting
-      - curiango
-  - title: Modelling
-    navbar: Modelling
+  - title: Observation model
+    navbar: Observation model
+    desc: Detection and false positives that vary among sites, occasions and
+      consecutive minutes, for one species in one season.
     contents:
-      - markov
-      - fp_variation
       - site_effects
-      - multispecies
+      - markov
+  - title: Beyond one species and one season
+    navbar: Beyond one species and one season
+    desc: Dynamic, multispecies and abundance-based models with the same
+      observation model.
+    contents:
       - dynamic
+      - multispecies
       - multispecies-dynamic
       - royle-nichols
+  - title: Case studies
+    navbar: Case studies
+    desc: Complete analyses of real data.
+    contents:
+      - curiango
   - title: Design and checks
     navbar: Design and checks
+    desc: Planning a study, simulating data and checking calibration.
     contents:
       - planning
-      - simulation
       - calibration
   - title: Background
     navbar: Background
+    desc: The Stan program, computing time, and the translation from unmarked.
     contents:
       - unmarked
       - stan_model
       - performance
+
+# Pages merged on 2026-12-08; the old URLs land on the new sections.
+redirects:
+  - ["articles/fp_variation.html", "articles/site_effects.html#among-sites"]
+  - ["articles/simulation.html", "articles/calibration.html#simulating"]

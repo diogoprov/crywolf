@@ -1,4 +1,6 @@
-# Pre-computes the results of vignettes/fp_variation.Rmd. Two simulated
+# Pre-computes the results of the sections "One dataset with false positives
+# that vary among sites" and "False positives that vary among occasions" of
+# vignettes/site_effects.Rmd (formerly vignettes/fp_variation.Rmd). Two simulated
 # datasets: (1) false-positive rates that vary at random among sites,
 # fitted with a constant rate and with random_fp = TRUE; (2) a rate that
 # depends on background noise measured on each occasion, fitted with a

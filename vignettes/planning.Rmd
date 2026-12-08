@@ -134,7 +134,7 @@ effective sample size that is still ample for scoring intervals (see
 * **What to measure.** A covariate that might drive false positives, such
   as background noise or another species that the classifier confuses with
   the target, is worth recording even if occupancy does not depend on it.
-  It can enter the false-positive formula later (`vignette("fp_variation")`).
+  It can enter the false-positive formula later (`vignette("site_effects")`).
 * **How to check.** Whole-recording annotation (the multiple-methods design)
   and checking flagged clips (the confirmation design) need different files;
   `vignette("birdnet_workflow")` shows both. Draw the checked recordings or

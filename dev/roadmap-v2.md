@@ -161,6 +161,11 @@ Ordem pedida pelo Diogo, depois de fechar o `random_det`:
    sheepdog (`articles/pt/`, como em
    https://provetelab.org/sheepdog/articles/pt/sheepdog.html).
 
+**Estado em 11/12/2026:** os itens 1 e 2 estão feitos. O manuscrito foi
+submetido à MEE em 11/12/2026 e o preprint foi enviado ao bioRxiv no mesmo
+dia. O compêndio de simulações saiu como fpcalib 0.5.0
+(doi:10.5281/zenodo.25107066). O item 3 (vinhetas em pt-BR) não começou.
+
 ## 2.0.0: lançamento e CRAN
 
 - Backend via `instantiate`: **conferido em 22/10/2026**
@@ -812,6 +817,11 @@ isso.
 padrão do efeito é recuperável com poucas ocasiões verificadas por sítio, e
 decidir em quais funções entra (`fp_occu()`, `fp_occu_ms()`).
 
+**Feito:** protótipo e simulação no #80 (01/12/2026,
+`dev/verified-site-re/README.md`); a opção entrou como
+`fp_occu_ms(random_ver = TRUE)` no 2.6.0. Com 2 ocasiões verificadas por
+sítio, o desvio padrão ficou mal identificado.
+
 ### Modelo multiespécies dinâmico (MSO multiestação)
 
 Juntar o `fp_occu_dyn()` e o `fp_occu_ms()`: ψ1, colonização e extinção por
@@ -831,6 +841,14 @@ espécie, hierárquicos e sem LKJ; observação igual à do `fp_occu_ms()`; sem
 desenho pequeno no Mac e o da curiango na AWS depois de o custo ser aprovado.
 Continua se o desenho pequeno custar até 2× o `fp_occu_ms()` equivalente.
 
+**Feito (04 a 07/12/2026):** os seis PRs da proposta entraram no main
+(#87 a #92). `fp_occu_ms_dyn()` e `simulate_fp_ms_dyn()` saíram
+experimentais no 2.6.0, com `vignette("multispecies-dynamic")`. A validação
+na AWS (`dev/ms-dyn-sim/README.md`) mudou a regra de `centered_occ =
+"auto"`: ela conta os sítios, não os sítios-temporadas, porque centrar os
+efeitos de ocupação com 20 espécies e 80 sítios deu transições divergentes
+em 80 a 95% dos ajustes.
+
 ## 2.3.0 (preparada em 19/11/2026)
 
 Multiespécies estável (#46), `fp_occu_mc()` multiespécies (#48), correções do
@@ -839,3 +857,38 @@ confirmação (#51). O Diogo pediu o release em 19/11/2026, mas a tag espera a
 resposta da Tessa sobre a autoria (20/11/2026): se ela ficar, reverter a saída
 dela no `DESCRIPTION`, no `CITATION.cff`, no NEWS e no `cran-comments.md`
 antes da tag. Ajustar `date-released` ao dia do release.
+
+## Estado em 11/12/2026
+
+### Releases depois do 2.3.0
+
+| Versão | Data | PR | Conteúdo | DOI de versão |
+|---|---|---|---|---|
+| 2.4.0 | 25/11/2026 | #74 | `fp_calibrate()` e `fp_verification_curve()` dinâmicos; `fp_occu_rn()` | 10.5281/zenodo.24548760 |
+| 2.5.0 | 26/11/2026 | #77 | `fp_state_draws()` (#76); esquema 1.5 do sheepdog (#75) | 10.5281/zenodo.24571682 |
+| 2.6.0 | 07/12/2026 | #93 | `fp_occu_ms_dyn()` e `simulate_fp_ms_dyn()` experimentais; `random_ver`; gradientes mais rápidos com efeitos de sítio | 10.5281/zenodo.24950851 |
+
+Nenhuma dessas versões foi ao CRAN; a submissão em aberto é a do 2.3.0
+(23/11/2026). O JSDM (Fase B) foi arquivado em 25/11/2026 (#72); no lugar
+dele, `fp_state_draws()` passa os estados a modelos conjuntos de outros
+pacotes. O site foi reorganizado em sete menus no #94 (08/12/2026).
+O Royle–Nichols com falsos positivos está completo (etapas 1 a 5, seção
+própria acima) e saiu no 2.4.0.
+
+### Manuscrito
+
+Submetido à MEE em 11/12/2026, com o preprint no bioRxiv no mesmo dia. O
+compêndio de simulações é o fpcalib 0.5.0 (doi:10.5281/zenodo.25107066).
+Quando o artigo for aceito, a citação entra no `CITATION.cff`, no
+`inst/CITATION` e no README.
+
+### Próximos itens, sem data
+
+- **Fase 2, `fp_occu_score()` (Rhinehart + Ogawa):** o protótipo segue no
+  sheepdog (`dev/fase2/PLANO-v1-markov.md`). Dos três critérios para trazê-lo
+  ao crywolf, o 1 passou no limite e o 2 passou; falta o 3, a rodada
+  aleatória do FrogNet.
+- **FrogNet na vinheta do multiespécies:** depois do depósito no Zenodo.
+- **Vinhetas em pt-BR:** não começou.
+- **rOpenSci:** esperar a API ficar estável por mais tempo antes de submeter.
+

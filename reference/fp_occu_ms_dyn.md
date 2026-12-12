@@ -213,12 +213,12 @@ m <- fp_occu_ms_dyn(s$data, psi1 = ~ x, col = ~ rain, ext = ~ x,
 #> Parametrization (4 species at 40 sites and 120 site-seasons): centered = FALSE, centered_occ = FALSE; see ?fp_occu_ms_dyn.
 #> Running MCMC with 2 parallel chains, with 1 thread(s) per chain...
 #> 
-#> Chain 1 finished in 17.0 seconds.
-#> Chain 2 finished in 17.8 seconds.
+#> Chain 1 finished in 23.1 seconds.
+#> Chain 2 finished in 24.1 seconds.
 #> 
 #> Both chains finished successfully.
-#> Mean chain execution time: 17.4 seconds.
-#> Total execution time: 17.8 seconds.
+#> Mean chain execution time: 23.6 seconds.
+#> Total execution time: 24.2 seconds.
 #> 
 m
 #> Dynamic multispecies Bayesian false-positive occupancy model (multiple-methods design, experimental)

@@ -205,30 +205,30 @@ mc <- fp_occu_mc(versions, occ = ~ x, fp = ~ 1, random_recorder = FALSE,
                  chains = 2, threads_per_chain = 1, seed = 1)
 #> Running MCMC with 2 parallel chains, with 1 thread(s) per chain...
 #> 
-#> Chain 2 finished in 6.3 seconds.
-#> Chain 1 finished in 7.0 seconds.
+#> Chain 2 finished in 8.4 seconds.
+#> Chain 1 finished in 9.3 seconds.
 #> 
 #> Both chains finished successfully.
-#> Mean chain execution time: 6.6 seconds.
-#> Total execution time: 7.0 seconds.
+#> Mean chain execution time: 8.9 seconds.
+#> Total execution time: 9.4 seconds.
 #> 
 #> Running MCMC with 2 parallel chains, with 1 thread(s) per chain...
 #> 
-#> Chain 2 finished in 6.1 seconds.
-#> Chain 1 finished in 6.4 seconds.
+#> Chain 2 finished in 8.2 seconds.
+#> Chain 1 finished in 8.8 seconds.
 #> 
 #> Both chains finished successfully.
-#> Mean chain execution time: 6.2 seconds.
-#> Total execution time: 6.5 seconds.
+#> Mean chain execution time: 8.5 seconds.
+#> Total execution time: 8.8 seconds.
 #> 
 #> Running MCMC with 2 parallel chains, with 1 thread(s) per chain...
 #> 
-#> Chain 1 finished in 6.4 seconds.
-#> Chain 2 finished in 7.2 seconds.
+#> Chain 1 finished in 8.5 seconds.
+#> Chain 2 finished in 9.7 seconds.
 #> 
 #> Both chains finished successfully.
-#> Mean chain execution time: 6.8 seconds.
-#> Total execution time: 7.3 seconds.
+#> Mean chain execution time: 9.1 seconds.
+#> Total execution time: 9.8 seconds.
 #> 
 summary(mc)
 #> Posterior pooled over 3 fits (95% equal-tailed intervals)
@@ -276,12 +276,12 @@ if (requireNamespace("jsonlite", quietly = TRUE) &&
 #> Warning: No verified data: the false-positive rates are identified only by the priors. Treat the estimates with caution.
 #> Running MCMC with 2 parallel chains, with 1 thread(s) per chain...
 #> 
-#> Chain 2 finished in 0.9 seconds.
-#> Chain 1 finished in 1.2 seconds.
+#> Chain 2 finished in 1.2 seconds.
+#> Chain 1 finished in 1.5 seconds.
 #> 
 #> Both chains finished successfully.
-#> Mean chain execution time: 1.0 seconds.
-#> Total execution time: 1.3 seconds.
+#> Mean chain execution time: 1.3 seconds.
+#> Total execution time: 1.6 seconds.
 #> 
 #> Warning: 6 of 2000 (0.0%) transitions ended with a divergence.
 #> See https://mc-stan.org/misc/warnings for details.
@@ -290,22 +290,22 @@ if (requireNamespace("jsonlite", quietly = TRUE) &&
 #> Warning: No verified data: the false-positive rates are identified only by the priors. Treat the estimates with caution.
 #> Running MCMC with 2 parallel chains, with 1 thread(s) per chain...
 #> 
-#> Chain 1 finished in 1.6 seconds.
-#> Chain 2 finished in 1.6 seconds.
+#> Chain 1 finished in 2.0 seconds.
+#> Chain 2 finished in 2.1 seconds.
 #> 
 #> Both chains finished successfully.
-#> Mean chain execution time: 1.6 seconds.
-#> Total execution time: 1.8 seconds.
+#> Mean chain execution time: 2.1 seconds.
+#> Total execution time: 2.2 seconds.
 #> 
 #> Warning: No verified data: the false-positive rates are identified only by the priors. Treat the estimates with caution.
 #> Running MCMC with 2 parallel chains, with 1 thread(s) per chain...
 #> 
-#> Chain 2 finished in 1.7 seconds.
-#> Chain 1 finished in 1.8 seconds.
+#> Chain 2 finished in 2.2 seconds.
+#> Chain 1 finished in 2.3 seconds.
 #> 
 #> Both chains finished successfully.
-#> Mean chain execution time: 1.8 seconds.
-#> Total execution time: 1.9 seconds.
+#> Mean chain execution time: 2.2 seconds.
+#> Total execution time: 2.4 seconds.
 #> 
 #> Posterior pooled over 3 fits (95% equal-tailed intervals)
 #> 

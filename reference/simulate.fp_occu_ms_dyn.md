@@ -72,12 +72,12 @@ m <- fp_occu_ms_dyn(s$data, chains = 2, threads_per_chain = 1)
 #> Parametrization (4 species at 40 sites and 120 site-seasons): centered = FALSE, centered_occ = FALSE; see ?fp_occu_ms_dyn.
 #> Running MCMC with 2 parallel chains, with 1 thread(s) per chain...
 #> 
-#> Chain 1 finished in 16.2 seconds.
-#> Chain 2 finished in 17.0 seconds.
+#> Chain 1 finished in 22.7 seconds.
+#> Chain 2 finished in 23.7 seconds.
 #> 
 #> Both chains finished successfully.
-#> Mean chain execution time: 16.6 seconds.
-#> Total execution time: 17.1 seconds.
+#> Mean chain execution time: 23.2 seconds.
+#> Total execution time: 23.8 seconds.
 #> 
 new <- simulate(m, nsim = 2, seed = 1)
 new[[1]]$truth$pars

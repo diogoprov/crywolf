@@ -114,7 +114,7 @@ plot(sweep)
 Piatti, L., de Sousa, D. L. H., Oliveira, B. S., de Melo,
 A. V., Sugai, L. S. M., & Provete, D. B. (2026). Methodological choices
 influence ecological inference in passive acoustic monitoring of a
-Neotropical nightjar. \emph{Journal of Avian Biology}, in press.
+Neotropical nightjar. \emph{Journal of Avian Biology}, 2026(6), e03737. \doi{10.1002/jav.03737}
 }
 \seealso{
 \code{\link[=fp_aggregate]{fp_aggregate()}}

@@ -155,12 +155,12 @@ m <- fp_occu(sim$data, occ = ~ x, fp = ~ 1, random_recorder = FALSE,
              chains = 2, threads_per_chain = 1)
 #> Running MCMC with 2 parallel chains, with 1 thread(s) per chain...
 #> 
-#> Chain 1 finished in 18.6 seconds.
-#> Chain 2 finished in 19.0 seconds.
+#> Chain 1 finished in 21.9 seconds.
+#> Chain 2 finished in 22.2 seconds.
 #> 
 #> Both chains finished successfully.
-#> Mean chain execution time: 18.8 seconds.
-#> Total execution time: 19.2 seconds.
+#> Mean chain execution time: 22.0 seconds.
+#> Total execution time: 22.4 seconds.
 #> 
 m                                   # posterior summary and diagnostics
 #> Bayesian false-positive occupancy model (multiple-methods design)

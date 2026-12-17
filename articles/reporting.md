@@ -104,7 +104,7 @@ c(crywolf = as.character(utils::packageVersion("crywolf")),
   cmdstanr = as.character(utils::packageVersion("cmdstanr")),
   CmdStan = cmdstanr::cmdstan_version())
 #>  crywolf cmdstanr  CmdStan 
-#>  "2.6.0"  "0.9.0" "2.40.0"
+#>  "2.6.0"  "1.0.0" "2.40.0"
 unlist(m$sampler)
 #>            chains   parallel_chains threads_per_chain       iter_warmup 
 #>              4.00              2.00              1.00           1000.00 

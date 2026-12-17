@@ -119,7 +119,8 @@ only; it is not passed as confirmation data to
 Piatti, L., de Sousa, D. L. H., Oliveira, B. S., de Melo, A. V., Sugai,
 L. S. M., & Provete, D. B. (2026). Methodological choices influence
 ecological inference in passive acoustic monitoring of a Neotropical
-nightjar. *Journal of Avian Biology*, in press.
+nightjar. *Journal of Avian Biology*, 2026(6), e03737.
+[doi:10.1002/jav.03737](https://doi.org/10.1002/jav.03737)
 
 ## See also
 
@@ -145,21 +146,21 @@ sweep <- fp_threshold_sweep(occasions, detections, thresholds = c(0.2, 0.6),
                             threads_per_chain = 1)
 #> Running MCMC with 2 parallel chains, with 1 thread(s) per chain...
 #> 
-#> Chain 2 finished in 18.2 seconds.
-#> Chain 1 finished in 18.7 seconds.
+#> Chain 2 finished in 22.2 seconds.
+#> Chain 1 finished in 22.6 seconds.
 #> 
 #> Both chains finished successfully.
-#> Mean chain execution time: 18.5 seconds.
-#> Total execution time: 18.8 seconds.
+#> Mean chain execution time: 22.4 seconds.
+#> Total execution time: 22.7 seconds.
 #> 
 #> Running MCMC with 2 parallel chains, with 1 thread(s) per chain...
 #> 
-#> Chain 1 finished in 14.8 seconds.
-#> Chain 2 finished in 15.7 seconds.
+#> Chain 1 finished in 17.4 seconds.
+#> Chain 2 finished in 18.8 seconds.
 #> 
 #> Both chains finished successfully.
-#> Mean chain execution time: 15.3 seconds.
-#> Total execution time: 15.9 seconds.
+#> Mean chain execution time: 18.1 seconds.
+#> Total execution time: 18.9 seconds.
 #> 
 plot(sweep)
 

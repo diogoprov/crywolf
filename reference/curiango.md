@@ -105,7 +105,8 @@ public deposit is `data-raw/curiango.R` in the package repository.
 Piatti, L., de Sousa, D. L. H., Oliveira, B. S., de Melo, A. V., Sugai,
 L. S. M., & Provete, D. B. (2026). Methodological choices influence
 ecological inference in passive acoustic monitoring of a Neotropical
-nightjar. *Journal of Avian Biology*, in press.
+nightjar. *Journal of Avian Biology*, 2026(6), e03737.
+[doi:10.1002/jav.03737](https://doi.org/10.1002/jav.03737)
 
 ## Examples
 

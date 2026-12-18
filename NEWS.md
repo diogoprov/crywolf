@@ -8,6 +8,9 @@
   template that copied `inst/stan/` into the source directory (crywolf
   has no `inst/stan/`); installation writes only inside the package's
   installation directory.
+* References to Piatti et al. (2026), the source of the `curiango` data,
+  now give the published version: *Journal of Avian Biology*, 2026(6),
+  e03737, doi:10.1002/jav.03737.
 
 * The articles of the website were reorganized into seven menus (Get
   started, From data to results, Observation model, Beyond one species and

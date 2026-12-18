@@ -333,6 +333,13 @@ as_draws_df.fp_occu_ms_dyn <- function(x, ...) {
 #' @noRd
 .stan_parameters <- function(name) {
   src <- .stan_file(name)
-  m <- cmdstanr::cmdstan_model(src, compile = FALSE, include_paths = dirname(src))
-  names(m$variables()$parameters)
+  # cmdstanr 1.0.0 dropped cmdstan_model(compile = FALSE) for
+  # variables_stan_file(); keep both so older cmdstanr still works
+  vars <- if (utils::packageVersion("cmdstanr") >= "1.0.0") {
+    cmdstanr::variables_stan_file(src, include_paths = dirname(src))
+  } else {
+    cmdstanr::cmdstan_model(src, compile = FALSE,
+                            include_paths = dirname(src))$variables()
+  }
+  names(vars$parameters)
 }

@@ -40,7 +40,8 @@ Imports:
     stats,
     tibble,
     tools,
-    utils
+    utils,
+    withr (>= 3.0.0)
 Suggests:
     arrow,
     bayesplot,

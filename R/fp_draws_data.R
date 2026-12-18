@@ -265,16 +265,12 @@ fp_draws_data <- function(x, rule = c("sample", "threshold"), p_min = 0.95,
                    saved$species),
             match(saved$draw, ids))] <- saved$y
   } else if (!is.null(seed) && rule == "sample") {
-    # the user's random numbers continue as if this call had drawn none
-    old <- if (exists(".Random.seed", envir = globalenv())) {
-      get(".Random.seed", envir = globalenv())
-    }
-    .set_seed(seed)
-    on.exit(if (is.null(old)) {
-      rm(".Random.seed", envir = globalenv())
-    } else {
-      assign(".Random.seed", old, envir = globalenv())
-    }, add = TRUE)
+    # the user's random numbers continue as if this call had drawn none;
+    # withr restores the RNG state on exit (CRAN forbids writing to
+    # .GlobalEnv), with the same generator as .set_seed()
+    withr::local_seed(seed, .rng_kind = "Mersenne-Twister",
+                      .rng_normal_kind = "Inversion",
+                      .rng_sample_kind = "Rejection")
   }
 
   out <- purrr::imap(ids, function(id, j) {

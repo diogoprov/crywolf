@@ -1,5 +1,14 @@
 # crywolf (development version)
 
+* `fp_draws_data()` with `seed` now restores the random-number state with
+  `withr::local_seed()` instead of writing `.Random.seed` to the global
+  environment, as CRAN policy requires; the draws are unchanged. withr is
+  a new import.
+* `src/install.libs.R` no longer carries the block of the instantiate
+  template that copied `inst/stan/` into the source directory (crywolf
+  has no `inst/stan/`); installation writes only inside the package's
+  installation directory.
+
 * The articles of the website were reorganized into seven menus (Get
   started, From data to results, Observation model, Beyond one species and
   one season, Case studies, Design and checks, Background), each with a

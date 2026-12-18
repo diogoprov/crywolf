@@ -104,7 +104,7 @@ c(crywolf = as.character(utils::packageVersion("crywolf")),
   cmdstanr = as.character(utils::packageVersion("cmdstanr")),
   CmdStan = cmdstanr::cmdstan_version())
 #>  crywolf cmdstanr  CmdStan 
-#>  "2.6.0"  "1.0.0" "2.40.0"
+#>  "2.6.1"  "1.0.0" "2.40.0"
 unlist(m$sampler)
 #>            chains   parallel_chains threads_per_chain       iter_warmup 
 #>              4.00              2.00              1.00           1000.00 
@@ -225,7 +225,7 @@ it when one thread per chain is used.
 The text below is filled in from the fit above; adapt it to the study.
 
 > We fitted a multiple-methods false-positive occupancy model (Miller et
-> al., 2011) in a Bayesian framework with the R package crywolf 2.6.0,
+> al., 2011) in a Bayesian framework with the R package crywolf 2.6.1,
 > which uses Stan through CmdStan 2.40.0. Occupancy probability depended
 > on the standardized covariate *x*; the probability of a true automated
 > detection and the false-positive rate were constant. The

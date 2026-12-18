@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">crywolf</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.6.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.6.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -65,8 +65,11 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="development version" id="crywolf-development-version">crywolf (development version)<a class="anchor" aria-label="anchor" href="#crywolf-development-version"></a></h2>
-<ul><li><p>References to Piatti et al. (2026), the source of the <code>curiango</code> data, now give the published version: <em>Journal of Avian Biology</em>, 2026(6), e03737, <a href="doi:10.1002/jav.03737" class="uri">doi:10.1002/jav.03737</a>.</p></li>
+<h2 class="pkg-version" data-toc-text="2.6.1" id="crywolf-261">crywolf 2.6.1<a class="anchor" aria-label="anchor" href="#crywolf-261"></a></h2>
+<ul><li><p>Works with cmdstanr 1.0.0, which removed <code>cmdstan_model(compile = FALSE)</code> and reports <code>cpp_options()</code> with make-variable names (<code>STAN_THREADS</code>). The parameter names of <code><a href="../reference/fp_occu_ms_dyn.html">fp_occu_ms_dyn()</a></code> are now read with <code><a href="https://mc-stan.org/cmdstanr/reference/model-method-variables.html" class="external-link">cmdstanr::variables_stan_file()</a></code>; older cmdstanr versions still work.</p></li>
+<li><p><code><a href="../reference/fp_draws_data.html">fp_draws_data()</a></code> with <code>seed</code> now restores the random-number state with <code><a href="https://withr.r-lib.org/reference/with_seed.html" class="external-link">withr::local_seed()</a></code> instead of writing <code>.Random.seed</code> to the global environment, as CRAN policy requires; the draws are unchanged. withr is a new import.</p></li>
+<li><p><code>src/install.libs.R</code> no longer carries the block of the instantiate template that copied <code>inst/stan/</code> into the source directory (crywolf has no <code>inst/stan/</code>); installation writes only inside the package’s installation directory.</p></li>
+<li><p>References to Piatti et al. (2026), the source of the <code>curiango</code> data, now give the published version: <em>Journal of Avian Biology</em>, 2026(6), e03737, <a href="doi:10.1002/jav.03737" class="uri">doi:10.1002/jav.03737</a>.</p></li>
 <li><p>The articles of the website were reorganized into seven menus (Get started, From data to results, Observation model, Beyond one species and one season, Case studies, Design and checks, Background), each with a short description. <code>vignette("fp_variation")</code> was merged into <code><a href="../articles/site_effects.html">vignette("site_effects")</a></code>, now “Detection and false positives that vary among sites and occasions”, and <code>vignette("simulation")</code> into <code><a href="../articles/calibration.html">vignette("calibration")</a></code>, which now opens with the false-positive regimes of <code><a href="../reference/simulate_fp.html">simulate_fp()</a></code>. Old URLs redirect to the new sections, and the original sources are kept in <code>dev/articles-archive/</code>. The “Next steps” of <code><a href="../articles/crywolf.html">vignette("crywolf")</a></code> now list every article, grouped as on the website.</p></li>
 </ul></div>
     <div class="section level2">

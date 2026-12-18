@@ -5,8 +5,9 @@ for (file in c("symbols.rds", Sys.glob(paste0("*", SHLIB_EXT)))) {
     file.copy(file, file.path(libs, file))
   }
 }
-# Everything below writes only inside R_PACKAGE_DIR, the installation
-# directory of crywolf; nothing goes to the user's home filespace.
+# crywolf writes only inside R_PACKAGE_DIR, its installation directory.
+# When CmdStan is installed, compiling the model may also update CmdStan's
+# own build cache in the CmdStan installation directory.
 bin <- file.path(R_PACKAGE_DIR, "bin")
 if (!file.exists(bin)) {
   dir.create(bin, recursive = TRUE, showWarnings = FALSE)

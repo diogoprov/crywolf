@@ -1,4 +1,4 @@
-# crywolf (development version)
+# crywolf 2.6.1
 
 * `fp_draws_data()` with `seed` now restores the random-number state with
   `withr::local_seed()` instead of writing `.Random.seed` to the global

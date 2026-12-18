@@ -127,7 +127,7 @@ m <- fp_occu(fp_data(auto, x$sites), random_recorder = FALSE,
 #> 
 #> Both chains finished successfully.
 #> Mean chain execution time: 0.6 seconds.
-#> Total execution time: 0.7 seconds.
+#> Total execution time: 0.8 seconds.
 #> 
 units <- fp_review_priority(m, species_code = unique(x$detections$species_code),
                             validation = x$validation)

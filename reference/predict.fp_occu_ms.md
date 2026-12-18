@@ -88,12 +88,12 @@ m <- fp_occu_ms(s$data, occ = ~ x, det = ~ bio, random_recorder = FALSE,
 #> Parametrization (4 species at 60 sites): centered = FALSE, centered_occ = FALSE; see ?fp_occu_ms.
 #> Running MCMC with 2 parallel chains, with 1 thread(s) per chain...
 #> 
-#> Chain 1 finished in 28.6 seconds.
-#> Chain 2 finished in 29.4 seconds.
+#> Chain 1 finished in 28.8 seconds.
+#> Chain 2 finished in 29.8 seconds.
 #> 
 #> Both chains finished successfully.
-#> Mean chain execution time: 29.0 seconds.
-#> Total execution time: 29.6 seconds.
+#> Mean chain execution time: 29.3 seconds.
+#> Total execution time: 29.9 seconds.
 #> 
 predict(m, newdata = data.frame(x = c(-1, 0, 1)))
 #>     x species  estimate     lower     upper

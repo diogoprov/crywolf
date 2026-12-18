@@ -93,10 +93,12 @@ fp_compile <- function(force = FALSE, quiet = TRUE) {
 #' cmdstanr 0.9.0 takes the options of an executable it loads from the
 #' executable (as STAN_THREADS) but checks threads_per_chain against
 #' `cpp_options()[["stan_threads"]]`, so it drops the threads with a warning;
-#' add the lower-case name to a model compiled with threads
+#' add the lower-case name to a model compiled with threads. cmdstanr 1.0.0
+#' reports and checks STAN_THREADS itself, so it needs no help
 #' @noRd
 .threads_option <- function(mod) {
-  if (.has_threads(mod) && !isTRUE(mod$cpp_options()[["stan_threads"]])) {
+  if (utils::packageVersion("cmdstanr") < "1.0.0" && .has_threads(mod) &&
+      !isTRUE(mod$cpp_options()[["stan_threads"]])) {
     tryCatch(mod$.__enclos_env__$private$cpp_options_$stan_threads <- TRUE,
              error = function(e) NULL)
   }

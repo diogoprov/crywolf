@@ -8,13 +8,13 @@
   "codeRepository": "https://github.com/diogoprov/crywolf",
   "issueTracker": "https://github.com/diogoprov/crywolf/issues",
   "license": "https://spdx.org/licenses/GPL-3.0",
-  "version": "2.6.0",
+  "version": "2.6.1",
   "programmingLanguage": {
     "@type": "ComputerLanguage",
     "name": "R",
     "url": "https://r-project.org"
   },
-  "runtimePlatform": "R version 4.6.1 (2026-06-24)",
+  "runtimePlatform": "R version 4.6.2 (2026-10-29)",
   "author": [
     {
       "@type": "Person",
@@ -175,7 +175,14 @@
     {
       "@type": "SoftwareApplication",
       "identifier": "sheepdog",
-      "name": "sheepdog"
+      "name": "sheepdog",
+      "provider": {
+        "@id": "https://cran.r-project.org",
+        "@type": "Organization",
+        "name": "Comprehensive R Archive Network (CRAN)",
+        "url": "https://cran.r-project.org"
+      },
+      "sameAs": "https://CRAN.R-project.org/package=sheepdog"
     },
     {
       "@type": "SoftwareApplication",
@@ -292,9 +299,22 @@
       "identifier": "utils",
       "name": "utils"
     },
+    "11": {
+      "@type": "SoftwareApplication",
+      "identifier": "withr",
+      "name": "withr",
+      "version": ">= 3.0.0",
+      "provider": {
+        "@id": "https://cran.r-project.org",
+        "@type": "Organization",
+        "name": "Comprehensive R Archive Network (CRAN)",
+        "url": "https://cran.r-project.org"
+      },
+      "sameAs": "https://CRAN.R-project.org/package=withr"
+    },
     "SystemRequirements": "CmdStan (>= 2.40; https://mc-stan.org/users/interfaces/cmdstan)"
   },
-  "fileSize": "12848.563KB",
+  "fileSize": "6938.263KB",
   "releaseNotes": "https://github.com/diogoprov/crywolf/blob/main/NEWS.md",
   "readme": "https://github.com/diogoprov/crywolf/blob/main/README.md",
   "contIntegration": ["https://github.com/diogoprov/crywolf/actions/workflows/R-CMD-check.yaml", "https://app.codecov.io/gh/diogoprov/crywolf"],

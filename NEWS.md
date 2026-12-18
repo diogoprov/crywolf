@@ -1,5 +1,17 @@
-# crywolf (development version)
+# crywolf 2.6.1
 
+* Works with cmdstanr 1.0.0, which removed `cmdstan_model(compile = FALSE)`
+  and reports `cpp_options()` with make-variable names (`STAN_THREADS`).
+  The parameter names of `fp_occu_ms_dyn()` are now read with
+  `cmdstanr::variables_stan_file()`; older cmdstanr versions still work.
+* `fp_draws_data()` with `seed` now restores the random-number state with
+  `withr::local_seed()` instead of writing `.Random.seed` to the global
+  environment, as CRAN policy requires; the draws are unchanged. withr is
+  a new import.
+* `src/install.libs.R` no longer carries the block of the instantiate
+  template that copied `inst/stan/` into the source directory (crywolf
+  has no `inst/stan/`); installation writes only inside the package's
+  installation directory.
 * References to Piatti et al. (2026), the source of the `curiango` data,
   now give the published version: *Journal of Avian Biology*, 2026(6),
   e03737, doi:10.1002/jav.03737.

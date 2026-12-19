@@ -16,6 +16,17 @@ O que toca o crywolf, em ordem de prioridade:
   `fp_aggregate(by = c("site", "occasion_id"))` e `fp_data()`; teste de
   contrato com a exportação real do sheepdog, que roda no CI quando o
   r-universe publicar o sheepdog 3.2.1.9000.
+- **Fluxo de limiares da Larissa (13/11/2026):** antes de mexer no
+  leitor do sheepdog, em limiares ou em clipes por score, **ler no sheepdog
+  `dev/NOTAS-limiares.md`**. Ele resume o que entrou nos dois pacotes:
+  `sampling_mode = "score_bands"` no sheepdog (clipes sorteados por faixa
+  de score, para limiares e calibração), que `fp_read_sheepdog()` descarta
+  com aviso e recusa quando são os únicos clipes e não há gravações
+  anotadas (crywolf#35); `compare_calibration_curves()`,
+  `recall_ceiling()` e `warning_signs()` no sheepdog; e por que o sinal 5
+  da Larissa (falsos negativos por sítio, descontada a atividade) ficou de
+  fora. Um dos caminhos propostos para ele é do crywolf: covariáveis de
+  detecção por sítio no modelo de ocupação, em vez de um teste separado.
 - **Fase 1, propagação Monte Carlo:** `fp_occu_mc()` ajusta o modelo nos
   históricos de `sheepdog::history_draws()` e junta as posteriores.
   **Feito em 24/10/2026 (crywolf 1.9.0.9000):** `fp_occu_mc()` (mistura

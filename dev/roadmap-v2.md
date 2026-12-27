@@ -166,6 +166,9 @@ submetido à MEE em 11/12/2026 e o preprint foi enviado ao bioRxiv no mesmo
 dia. O compêndio de simulações saiu como fpcalib 0.5.0
 (doi:10.5281/zenodo.25107066). O item 3 (vinhetas em pt-BR) não começou.
 
+**Atualização em 27/12/2026:** o manuscrito não está mais na MEE; foi
+submetido à *Remote Sensing in Ecology and Conservation* (RSEC).
+
 ## 2.0.0: lançamento e CRAN
 
 - Backend via `instantiate`: **conferido em 22/10/2026**
@@ -186,7 +189,7 @@ dia. O compêndio de simulações saiu como fpcalib 0.5.0
   sem CmdStan e roda os jobs com CmdStan sem `--as-cran` (o WARNING de
   flags `-Wno-*` do CmdStan). Draws idênticos ao `main`.
 - NEWS do 2.0.0 com a lista de mudanças incompatíveis; CITATION.cff
-  atualizado; a citação do artigo da MEE entra quando ele for aceito
+  atualizado; a citação do artigo entra quando ele for aceito
   (2.0.x).
 - Release no GitHub, DOI de versão no Zenodo, build no R-universe e
   submissão ao CRAN.
@@ -877,8 +880,9 @@ própria acima) e saiu no 2.4.0.
 
 ### Manuscrito
 
-Submetido à MEE em 11/12/2026, com o preprint no bioRxiv no mesmo dia. O
-compêndio de simulações é o fpcalib 0.5.0 (doi:10.5281/zenodo.25107066).
+Em avaliação na *Remote Sensing in Ecology and Conservation* (RSEC),
+situação em 27/12/2026. A primeira submissão foi à MEE, em 11/12/2026, com o
+preprint no bioRxiv no mesmo dia. O compêndio de simulações é o fpcalib 0.5.0 (doi:10.5281/zenodo.25107066).
 Quando o artigo for aceito, a citação entra no `CITATION.cff`, no
 `inst/CITATION` e no README.
 

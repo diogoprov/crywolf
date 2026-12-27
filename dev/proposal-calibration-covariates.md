@@ -3,7 +3,7 @@
 Escrita em 28/10/2026 pela sessão do crywolf, em resposta ao pedido da sessão
 do sheepdog (partes 1 e 2 em diogoprov/sheepdog#55). **Aprovada pelo Diogo
 em 28/10/2026**, com as ressalvas da sessão do sheepdog marcadas abaixo. O
-lado do crywolf entra depois do artigo da MEE. Contexto: Larissa e Liliana sugeriram
+lado do crywolf entra depois do artigo. Contexto: Larissa e Liliana sugeriram
 sortear os clipes revisados ao longo de um gradiente ambiental e de um índice
 acústico, a partir do resultado do fpcalib (p10 variando com a covariável de
 ocupação).
@@ -92,7 +92,7 @@ contrato):
   `random_detections` sempre estratifica por sítio × espécie).
 
 **crywolf** (pequeno; entra quando o Diogo decidir, já que o foco agora é o
-artigo da MEE):
+artigo):
 
 - `fp_draws_data()`: com `calibration$covariates` não vazio, usa só
   `occasion_draws.parquet`, sem exigir `calibration_draws.parquet`; se a

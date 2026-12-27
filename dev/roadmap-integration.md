@@ -121,8 +121,8 @@ O que toca o crywolf, em ordem de prioridade:
   (`occasion_draws.parquet` obrigatório, sem `calibration_draws.parquet`) e
   o crywolf só as lê; análise de sensibilidade 2 × 2 (calibração com e sem
   x, `fp ~ 1` e `fp ~ x`) até um cenário do fpcalib dizer qual é a
-  principal; sem pesos 1/`inclusion_prob`. Lado do crywolf depois do artigo
-  da MEE.
+  principal; sem pesos 1/`inclusion_prob`. Lado do crywolf depois do
+  artigo.
 - **Fase 2, modelo conjunto score–ocupação:** `fp_occu_score()`, função
   nova, com as distribuições dos scores dos verdadeiros e dos falsos
   positivos, o termo de Markov e o desenho de verificação. **Decidido em

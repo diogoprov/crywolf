@@ -9,6 +9,10 @@ inst/doc
 /Meta/
 # compiled Stan executables
 src/stan/fp_occu
+src/stan/fp_occu_dyn
+src/stan/fp_occu_ms
+src/stan/fp_occu_ms_dyn
+src/stan/fp_occu_rn
 src/stan/*.exe
 
 # memória do Claude Code (local, não publicar)

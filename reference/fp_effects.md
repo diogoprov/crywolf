@@ -84,12 +84,12 @@ m <- fp_occu(sim$data, occ = ~ x, fp = ~ x, random_recorder = FALSE,
              chains = 2, threads_per_chain = 1)
 #> Running MCMC with 2 parallel chains, with 1 thread(s) per chain...
 #> 
-#> Chain 2 finished in 20.1 seconds.
-#> Chain 1 finished in 20.5 seconds.
+#> Chain 2 finished in 13.9 seconds.
+#> Chain 1 finished in 14.1 seconds.
 #> 
 #> Both chains finished successfully.
-#> Mean chain execution time: 20.3 seconds.
-#> Total execution time: 20.6 seconds.
+#> Mean chain execution time: 14.0 seconds.
+#> Total execution time: 14.1 seconds.
 #> 
 plot(fp_effects(m, "x"))
 

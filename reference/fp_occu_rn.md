@@ -291,12 +291,12 @@ m <- fp_occu_rn(s$data, random_det = TRUE, chains = 2,
                 iter_warmup = 300, iter_sampling = 300, seed = 1)
 #> Running MCMC with 2 parallel chains, with 2 thread(s) per chain...
 #> 
-#> Chain 2 finished in 3.9 seconds.
-#> Chain 1 finished in 4.6 seconds.
+#> Chain 2 finished in 4.6 seconds.
+#> Chain 1 finished in 5.6 seconds.
 #> 
 #> Both chains finished successfully.
-#> Mean chain execution time: 4.2 seconds.
-#> Total execution time: 4.7 seconds.
+#> Mean chain execution time: 5.1 seconds.
+#> Total execution time: 5.6 seconds.
 #> 
 #> Warning: Largest R-hat is 1.040 (> 1.01); run longer chains.
 #> Smallest bulk ESS is 76 (< 400).

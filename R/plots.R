@@ -120,7 +120,9 @@ plot.fp_occu <- function(x, type = c("intervals", "trace", "rank", "pairs"),
 #' one covariate, with the other covariates of that process held at their
 #' means (numeric) or first level (factors) over the sites.
 #'
-#' @param object An `fp_occu` object.
+#' @param object An `fp_occu`, `fp_occu_rn` or `fp_occu_ms` object, or, with
+#'   `process = "fp"` only, an `fp_occu_dyn` or `fp_occu_ms_dyn` object (see
+#'   Details).
 #' @param covariate Name of a covariate of the process.
 #' @param process `"occ"` (default) or `"fp"`.
 #' @param values Values of the covariate, on the scale used in the model.
@@ -131,6 +133,22 @@ plot.fp_occu <- function(x, type = c("intervals", "trace", "rank", "pairs"),
 #'   before fitting; for a covariate standardized with [base::scale()],
 #'   `function(z) z * sd(raw) + mean(raw)`.
 #' @param prob Width of the credible interval.
+#'
+#' @details
+#' For a Royle-Nichols model ([fp_occu_rn()]), the occupancy probability is
+#' \eqn{\psi = 1 - e^{-\lambda}}, computed for each posterior draw from the
+#' covariates of log abundance. With `random_abund = TRUE` the curve is for
+#' a site whose effect on log abundance is 0, like `psi` in [fp_sites()].
+#'
+#' For a multispecies model ([fp_occu_ms()], and the false-positive rate of
+#' [fp_occu_ms_dyn()]) the curve uses the community means of the
+#' coefficients, that is, a species at the mean of the community on the
+#' logit scale; [predict.fp_occu_ms()] gives the curve of each species.
+#'
+#' In the dynamic models occupancy changes from season to season through
+#' initial occupancy, colonization and extinction, so there is no single
+#' curve for `process = "occ"`; [fp_sites()] gives the occupancy probability
+#' of each site and season.
 #'
 #' @return A data frame of class `fp_effects` with the covariate value
 #'   (`value`, model scale), the value shown on the plot (`x`), and the
@@ -148,6 +166,17 @@ plot.fp_occu <- function(x, type = c("intervals", "trace", "rank", "pairs"),
 fp_effects <- function(object, covariate, process = c("occ", "fp"),
                        values = NULL, transform = NULL, prob = 0.95) {
   process <- match.arg(process)
+  if (!inherits(object, c("fp_occu", "fp_occu_rn", "fp_occu_ms", "fp_occu_dyn",
+                          "fp_occu_ms_dyn"))) {
+    stop("fp_effects() needs a fitted model, such as one from fp_occu(), not an ",
+         "object of class `", class(object)[1], "`.", call. = FALSE)
+  }
+  if (process == "occ" && inherits(object, c("fp_occu_dyn", "fp_occu_ms_dyn"))) {
+    stop("fp_effects() has no occupancy curve for a dynamic model (`",
+         class(object)[1], "`), whose occupancy changes among seasons; ",
+         "use fp_sites() for the occupancy probability of each site and season.",
+         call. = FALSE)
+  }
   f <- object$formulas[[process]]
   if (is.null(f)) stop("This model has no false-positive process to plot.", call. = FALSE)
   vars <- all.vars(f)

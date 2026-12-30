@@ -85,7 +85,8 @@ named \verb{abund_*} and the abundances \code{N} in \code{truth}.
 }
 \description{
 \code{print()}, \code{summary()}, \code{as_draws_df()}, \code{loo()} and \code{simulate()} for fits
-of \code{\link[=fp_occu_rn]{fp_occu_rn()}}. \code{\link[=fp_sites]{fp_sites()}} and \code{\link[=fp_ppc]{fp_ppc()}} also accept them.
+of \code{\link[=fp_occu_rn]{fp_occu_rn()}}. \code{\link[=fp_effects]{fp_effects()}}, \code{\link[=fp_sites]{fp_sites()}} and \code{\link[=fp_ppc]{fp_ppc()}} also
+accept them.
 
 \code{loo()} computes the leave-one-site-out predictive density from the
 marginal log-likelihood of each site (abundance summed over 0..\code{n_max}),

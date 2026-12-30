@@ -64,13 +64,14 @@
 #'
 #' **Outputs.** `print()`, `summary()`, `as_draws_df()`, [loo()] (leave
 #' one site out), [simulate()] (new abundances and detections with the
-#' design of the data) and [fp_sites()] and [fp_ppc()], which use the
-#' posterior of each site's abundance given its data; see
+#' design of the data), [fp_effects()] (occupancy probability or
+#' false-positive rate along a covariate), and [fp_sites()] and [fp_ppc()],
+#' which use the posterior of each site's abundance given its data; see
 #' [fp_occu_rn-methods].
 #'
 #' **Not supported.** False-positive covariates measured on each occasion,
 #' runs of detections (`markov` of [fp_occu()]), and the other outputs of
-#' [fp_occu()] (`predict()`, `coef()`, [fp_effects()], [plot()]).
+#' [fp_occu()] (`predict()`, `coef()`, [plot()]).
 #'
 #' **Identifiability.** In simulations (`vignette("royle-nichols")`, code
 #' in `dev/rn-fp/` of the package repository), the power to detect
@@ -267,7 +268,8 @@ fp_occu_rn <- function(data, occ = ~ 1, det = ~ 1, fp = ~ 1,
 #'
 #' @description
 #' `print()`, `summary()`, `as_draws_df()`, `loo()` and `simulate()` for fits
-#' of [fp_occu_rn()]. [fp_sites()] and [fp_ppc()] also accept them.
+#' of [fp_occu_rn()]. [fp_effects()], [fp_sites()] and [fp_ppc()] also
+#' accept them.
 #'
 #' `loo()` computes the leave-one-site-out predictive density from the
 #' marginal log-likelihood of each site (abundance summed over 0..`n_max`),

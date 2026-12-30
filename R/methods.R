@@ -138,11 +138,13 @@ predict.fp_occu <- function(object, newdata, process = c("occ", "fp"),
   if (anyNA(mf)) stop("Missing values in the covariates of `newdata`.", call. = FALSE)
   X <- stats::model.matrix(tt, mf, contrasts.arg = des$contrasts)
 
-  vars <- paste0(process, "_", colnames(X))
+  # fits of fp_occu_rn() (from fp_effects()) have log abundance in `occ`
+  rn <- process == "occ" && inherits(object, "fp_occu_rn")
+  vars <- paste0(if (rn) "abund" else process, "_", colnames(X))
   B <- as.matrix(posterior::as_draws_matrix(
     posterior::subset_draws(object$draws, variable = vars)))[, vars, drop = FALSE]
   eta <- B %*% t(X)
-  p <- stats::plogis(eta)
+  p <- if (rn) -expm1(-exp(eta)) else stats::plogis(eta)
   if (!summary) return(p)
   a <- (1 - prob) / 2
   data.frame(

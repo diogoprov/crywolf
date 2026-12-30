@@ -124,6 +124,21 @@ test_that("fp_effects() needs a false-positive formula for process = \"fp\"", {
                "This model has no false-positive process to plot.", fixed = TRUE)
 })
 
+test_that("fp_effects() names the models it does not accept", {
+  for (cl in c("fp_occu_dyn", "fp_occu_ms_dyn")) {
+    fake <- structure(list(formulas = list(psi1 = ~ x)), class = cl)
+    expect_error(fp_effects(fake, "x"),
+                 paste0("fp_effects() has no occupancy curve for a dynamic model (`", cl,
+                        "`), whose occupancy changes among seasons; use fp_sites() for ",
+                        "the occupancy probability of each site and season."),
+                 fixed = TRUE)
+  }
+  expect_error(fp_effects(structure(list(), class = "fp_occu_mc"), "x"),
+               paste("fp_effects() needs a fitted model, such as one from fp_occu(),",
+                     "not an object of class `fp_occu_mc`."),
+               fixed = TRUE)
+})
+
 test_that("fp_sites() refuses to overwrite columns of the sites table", {
   sites <- data.frame(site = 1, psi = 0.3, p10 = 0.1)
   expect_error(

@@ -243,3 +243,45 @@ test_that("fp_ppc() of fp_occu_rn() needs verified data for method = \"verified\
   expect_error(fp_ppc(fake, method = "verified"),
                "The data have no verified occasions", fixed = TRUE)
 })
+
+test_that("fp_effects() gives the occupancy probability of a Royle-Nichols fit", {
+  skip_if_no_cmdstan()
+  s <- simulate_fp_rn(nsite = 40, nocc = 6, frac_verified = 0.4, seed = 5)
+  d <- s$data
+  set.seed(5)
+  d$sites$w <- rnorm(40, mean = 3)
+  d$sites$habitat <- factor(rep(c("forest", "marsh"), 20))
+  fit_rn <- function(...) {
+    suppressWarnings(fp_occu_rn(d, ..., chains = 1, iter_warmup = 200,
+                                iter_sampling = 100, threads_per_chain = 1, seed = 5,
+                                refresh = 0, show_messages = FALSE))
+  }
+  # one covariate, with a site effect on abundance: the psi of fp_sites(),
+  # in which that effect is 0
+  m <- fit_rn(occ = ~ x, fp = ~ x, random_abund = TRUE)
+  e <- fp_effects(m, "x", values = d$sites$x)
+  st <- fp_sites(m)
+  expect_equal(e$estimate, st$psi)
+  expect_equal(e$lower, st$psi_lower)
+  expect_equal(e$upper, st$psi_upper)
+  p10 <- fp_effects(m, "x", process = "fp", values = d$sites$x)
+  expect_equal(p10$estimate, st$p10)
+
+  # two covariates and a factor, against the formula written out by hand
+  m2 <- fit_rn(occ = ~ x + w + habitat)
+  b <- as.data.frame(m2$draws)
+  psi <- function(x, w, marsh) {
+    mean(1 - exp(-exp(b[["abund_(Intercept)"]] + b$abund_x * x + b$abund_w * w +
+                        b$abund_habitatmarsh * marsh)))
+  }
+  expect_equal(fp_effects(m2, "x", values = c(-1, 1))$estimate,
+               c(psi(-1, mean(d$sites$w), 0), psi(1, mean(d$sites$w), 0)))
+  h <- fp_effects(m2, "habitat")
+  expect_identical(as.character(h$value), c("forest", "marsh"))
+  expect_equal(h$estimate, c(psi(mean(d$sites$x), mean(d$sites$w), 0),
+                             psi(mean(d$sites$x), mean(d$sites$w), 1)))
+  skip_if_not_installed("ggplot2")
+  expect_s3_class(plot(e), "ggplot")
+  expect_s3_class(plot(p10), "ggplot")
+  expect_s3_class(plot(h), "ggplot")
+})

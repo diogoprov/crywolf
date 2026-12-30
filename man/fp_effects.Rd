@@ -17,7 +17,9 @@ fp_effects(
 \method{plot}{fp_effects}(x, xlab = x$covariate[1], ...)
 }
 \arguments{
-\item{object}{An \code{fp_occu} object.}
+\item{object}{An \code{fp_occu}, \code{fp_occu_rn} or \code{fp_occu_ms} object, or, with
+\code{process = "fp"} only, an \code{fp_occu_dyn} or \code{fp_occu_ms_dyn} object (see
+Details).}
 
 \item{covariate}{Name of a covariate of the process.}
 
@@ -49,6 +51,26 @@ posterior mean and interval of the probability; \code{\link[=plot]{plot()}} draw
 Posterior of the occupancy probability (or the false-positive rate) along
 one covariate, with the other covariates of that process held at their
 means (numeric) or first level (factors) over the sites.
+}
+\details{
+For a Royle-Nichols model (\code{\link[=fp_occu_rn]{fp_occu_rn()}}), the occupancy probability is
+\eqn{\psi = 1 - e^{-\lambda}}, computed for each posterior draw from the
+covariates of log abundance. With \code{random_abund = TRUE} the curve is for
+a site whose effect on log abundance is 0, like \code{psi} in \code{\link[=fp_sites]{fp_sites()}}.
+
+For a multispecies model (\code{\link[=fp_occu_ms]{fp_occu_ms()}}, and the false-positive rate of
+\code{\link[=fp_occu_ms_dyn]{fp_occu_ms_dyn()}}) the curve uses the community-level coefficients
+(\verb{occ_*} or \verb{fp_*}), not those of any one species; for fits of
+\code{\link[=fp_occu_ms]{fp_occu_ms()}}, \code{\link[=predict.fp_occu_ms]{predict.fp_occu_ms()}} gives the curve of each species.
+
+Random effects on the false-positive rate (\code{random_fp}, \code{fp_group}) are
+set to 0 in the curve for \code{process = "fp"}.
+
+In the dynamic models occupancy changes from season to season through
+initial occupancy, colonization and extinction, so there is no single
+curve for \code{process = "occ"}; \code{\link[=fp_sites]{fp_sites()}} gives the occupancy probability
+of each site and season. \code{process = "fp"} needs a formula without season
+covariates (\code{season_covs} of \code{\link[=fp_data]{fp_data()}}).
 }
 \examples{
 \dontshow{if (instantiate::stan_cmdstan_exists()) withAutoprint(\{ # examplesIf}

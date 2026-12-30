@@ -22,3 +22,4 @@
 ^codemeta\.json$
 ^inpi$
 ^CRAN-SUBMISSION$
+^manuscript$

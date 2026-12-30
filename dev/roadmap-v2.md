@@ -761,7 +761,10 @@ fica para depois da etapa 1.
 - **Etapa 3, feita (#68):** `loo()`, `simulate()`, `fp_sites()`, `fp_ppc()`
   e `fp_loo_weights()` para `fp_occu_rn`. Todas usam o posterior de N de cada
   sítio, calculado em R e testado contra o `log_lik` do Stan. `predict()`,
-  `coef()`, `fp_effects()` e `plot()` ficam para depois, se forem pedidos.
+  `coef()` e `plot()` ficam para depois, se forem pedidos. `fp_effects()`
+  entrou em 30/12/2026 (#102), com a curva de ψ. Decisão do Diogo na mesma
+  data: sem curva da abundância esperada (λ), que é ψ em outra escala e
+  convida a ler o eixo como contagem de animais.
 - **Etapa 4, feita (25/11/2026):** SBC (2 × 500) e grade geral (72 células ×
   100) na AWS, por cerca de US$10. O SBC está calibrado; só `beta[2]` no
   desenho A ficou no limite. O poder para σr depende sobretudo de sítios e

@@ -120,7 +120,9 @@ plot.fp_occu <- function(x, type = c("intervals", "trace", "rank", "pairs"),
 #' one covariate, with the other covariates of that process held at their
 #' means (numeric) or first level (factors) over the sites.
 #'
-#' @param object An `fp_occu` object.
+#' @param object An `fp_occu`, `fp_occu_rn` or `fp_occu_ms` object, or, with
+#'   `process = "fp"` only, an `fp_occu_dyn` or `fp_occu_ms_dyn` object (see
+#'   Details).
 #' @param covariate Name of a covariate of the process.
 #' @param process `"occ"` (default) or `"fp"`.
 #' @param values Values of the covariate, on the scale used in the model.
@@ -131,6 +133,26 @@ plot.fp_occu <- function(x, type = c("intervals", "trace", "rank", "pairs"),
 #'   before fitting; for a covariate standardized with [base::scale()],
 #'   `function(z) z * sd(raw) + mean(raw)`.
 #' @param prob Width of the credible interval.
+#'
+#' @details
+#' For a Royle-Nichols model ([fp_occu_rn()]), the occupancy probability is
+#' \eqn{\psi = 1 - e^{-\lambda}}, computed for each posterior draw from the
+#' covariates of log abundance. With `random_abund = TRUE` the curve is for
+#' a site whose effect on log abundance is 0, like `psi` in [fp_sites()].
+#'
+#' For a multispecies model ([fp_occu_ms()], and the false-positive rate of
+#' [fp_occu_ms_dyn()]) the curve uses the community-level coefficients
+#' (`occ_*` or `fp_*`), not those of any one species; for fits of
+#' [fp_occu_ms()], [predict.fp_occu_ms()] gives the curve of each species.
+#'
+#' Random effects on the false-positive rate (`random_fp`, `fp_group`) are
+#' set to 0 in the curve for `process = "fp"`.
+#'
+#' In the dynamic models occupancy changes from season to season through
+#' initial occupancy, colonization and extinction, so there is no single
+#' curve for `process = "occ"`; [fp_sites()] gives the occupancy probability
+#' of each site and season. `process = "fp"` needs a formula without season
+#' covariates (`season_covs` of [fp_data()]).
 #'
 #' @return A data frame of class `fp_effects` with the covariate value
 #'   (`value`, model scale), the value shown on the plot (`x`), and the
@@ -148,6 +170,20 @@ plot.fp_occu <- function(x, type = c("intervals", "trace", "rank", "pairs"),
 fp_effects <- function(object, covariate, process = c("occ", "fp"),
                        values = NULL, transform = NULL, prob = 0.95) {
   process <- match.arg(process)
+  if (!inherits(object, c("fp_occu", "fp_occu_rn", "fp_occu_ms", "fp_occu_dyn",
+                          "fp_occu_ms_dyn"))) {
+    stop("fp_effects() needs a fitted model, such as one from fp_occu(), not an ",
+         "object of class `", class(object)[1], "`",
+         if (inherits(object, "fp_occu_mc")) {
+           "; use one of its fits, kept in `$fits` with `keep_fits = TRUE`"
+         }, ".", call. = FALSE)
+  }
+  if (process == "occ" && inherits(object, c("fp_occu_dyn", "fp_occu_ms_dyn"))) {
+    stop("fp_effects() has no occupancy curve for a dynamic model (`",
+         class(object)[1], "`), whose occupancy changes among seasons; ",
+         "use fp_sites() for the occupancy probability of each site and season.",
+         call. = FALSE)
+  }
   f <- object$formulas[[process]]
   if (is.null(f)) stop("This model has no false-positive process to plot.", call. = FALSE)
   vars <- all.vars(f)
@@ -160,6 +196,11 @@ fp_effects <- function(object, covariate, process = c("occ", "fp"),
     a <- object$data$auto
     sites <- cbind(a, sites[match(a[[object$data$site]], sites[[object$data$site]]),
                             setdiff(names(sites), names(a)), drop = FALSE])
+  }
+  by_season <- setdiff(vars, names(sites))
+  if (length(by_season)) {
+    stop("fp_effects() does not support season covariates in the ", process,
+         " formula: ", paste(by_season, collapse = ", "), ".", call. = FALSE)
   }
   if (is.null(values)) {
     v <- sites[[covariate]]

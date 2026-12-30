@@ -84,6 +84,8 @@ fp_verification_curve(nsite = 300, nocc = 20, conf_effect = 1.5,
 | `fp_threshold_sweep()` | fit the model at several classifier thresholds |
 | `fp_data()`, `fp_data_wide()` | assemble automated, verified, and confirmed detections and site covariates |
 | `fp_occu()` | fit the model; methods `print`, `summary`, `coef`, `predict`, `loo`, `as_draws_df` |
+| `fp_occu_dyn()`, `fp_occu_ms()`, `fp_occu_ms_dyn()` | fit the dynamic (multi-season) model, the multispecies model, and both together (experimental) |
+| `fp_occu_rn()` | fit the Royle-Nichols model, in which detection depends on latent abundance |
 | `fp_priors()`, `fp_gap_prior()`, `fp_prior_predictive()` | prior settings, a prior from validated detections, and what the priors imply for data like yours |
 | `fp_ppc()` | posterior predictive check of the detections per site |
 | `plot()`, `fp_effects()`, `fp_sites()` | coefficients and diagnostics, marginal effects, and the probability that each site is occupied |
@@ -126,6 +128,17 @@ fp_verification_curve(nsite = 300, nocc = 20, conf_effect = 1.5,
   scores contain fewer false positives than a random sample and would
   understate the false-positive rate, so draw the clips at random for this
   use.
+
+## Contributing and project information
+
+- [Contributing guide](https://github.com/diogoprov/crywolf/blob/main/.github/CONTRIBUTING.md)
+  and [code of conduct](https://github.com/diogoprov/crywolf/blob/main/.github/CODE_OF_CONDUCT.md)
+- [Roadmap for 2027](https://github.com/diogoprov/sheepdog/blob/main/ROADMAP.md),
+  shared with sheepdog
+- [Architecture](https://github.com/diogoprov/crywolf/blob/main/ARCHITECTURE.md)
+  and [governance](https://github.com/diogoprov/crywolf/blob/main/.github/GOVERNANCE.md)
+- [Security policy](https://github.com/diogoprov/crywolf/blob/main/.github/SECURITY.md)
+  and [security requirements](https://github.com/diogoprov/crywolf/blob/main/.github/SECURITY-ASSURANCE.md)
 
 ## Citation
 

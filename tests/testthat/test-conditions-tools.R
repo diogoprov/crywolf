@@ -40,11 +40,27 @@ test_that("missing optional packages stop the calibration tools", {
                "`parallel = TRUE` needs the 'furrr' package.", fixed = TRUE)
 })
 
+test_that("fp_draws_data() refuses an arrow that can run code from a file", {
+  skip_if_not_installed("arrow")
+  asked <- NULL
+  local_mocked_bindings(.require_pkg = function(pkg, min = NULL) {
+    if (pkg == "arrow") asked <<- min
+    invisible(TRUE)
+  })
+  dir <- system.file("extdata", "sheepdog-export", package = "crywolf")
+  x <- suppressWarnings(fp_read_sheepdog(dir))
+  try(suppressWarnings(fp_draws_data(x, seed = 1)), silent = TRUE)
+  expect_gte(numeric_version(asked), "17.0.0")
+})
+
 test_that(".require_pkg() names the missing package", {
   expect_error(crywolf:::.require_pkg("crywolfNoSuchPackage"),
                "This function needs the 'crywolfNoSuchPackage' package.",
                fixed = TRUE)
   expect_true(crywolf:::.require_pkg("stats"))
+  expect_true(crywolf:::.require_pkg("stats", "1.0.0"))
+  expect_error(crywolf:::.require_pkg("stats", "999.0.0"),
+               "needs version 999.0.0 or later of the 'stats' package", fixed = TRUE)
 })
 
 test_that("fp_calibrate_fit() and fp_ppc() reject objects that are not fits", {

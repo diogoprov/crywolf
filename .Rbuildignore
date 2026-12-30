@@ -24,3 +24,4 @@
 ^CRAN-SUBMISSION$
 ^manuscript$
 ^\.lintr$
+^ARCHITECTURE\.md$

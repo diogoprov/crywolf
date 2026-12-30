@@ -27,6 +27,15 @@ could confirm the problem and how we plan to fix it. The fix is announced in
 `NEWS.md`, with credit to you unless you prefer to stay anonymous. Please
 wait for the fix to be released before making the problem public.
 
+## How a report is handled
+
+1. The lead maintainer acknowledges the report and tries to reproduce it.
+2. If it is confirmed, the fix is written in private, in a GitHub security
+   advisory, with a test that fails without it.
+3. The fix goes out in a patch release, and the advisory is published. A
+   request for a CVE identifier is made when users need to act.
+4. If it is not confirmed, you get the reason.
+
 ## What to report here
 
 crywolf runs on your computer with your own permissions. It has no server and
@@ -49,3 +58,6 @@ statistical errors are ordinary bugs: please open an
   as such. Do not use formulas from a source you do not trust.
 * The same applies to saved fits (`.rds` files) and to modified copies of the
   Stan programs, which are compiled and run on your computer.
+
+What crywolf promises in terms of security, and why, is in the
+[security requirements](https://github.com/diogoprov/crywolf/blob/main/.github/SECURITY-ASSURANCE.md).

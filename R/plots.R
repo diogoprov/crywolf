@@ -452,11 +452,15 @@ plot.fp_ppc <- function(x, type = c("discrepancy", "histogram", "counts"), ...) 
                   colnames(m))
 }
 
-#' Stop unless a suggested package is installed
+#' Stop unless a suggested package is installed, in version `min` or later
 #' @noRd
-.require_pkg <- function(pkg) {
+.require_pkg <- function(pkg, min = NULL) {
   if (!requireNamespace(pkg, quietly = TRUE)) {
     stop("This function needs the '", pkg, "' package.", call. = FALSE)
+  }
+  if (!is.null(min) && utils::packageVersion(pkg) < min) {
+    stop("This function needs version ", min, " or later of the '", pkg,
+         "' package.", call. = FALSE)
   }
   invisible(TRUE)
 }

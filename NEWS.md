@@ -5,6 +5,8 @@
   abundance (#102). For the dynamic models, which have no single occupancy
   curve, and for objects that are not fits, it now stops with a message that
   names the model and, for the dynamic models, points to `fp_sites()`.
+* `fp_draws_data()` needs version 17.0.0 or later of 'arrow'. Earlier versions
+  can run code hidden in a Parquet file (CVE-2024-52338).
 
 # crywolf 2.6.1
 

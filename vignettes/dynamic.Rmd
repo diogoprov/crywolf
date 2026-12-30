@@ -311,7 +311,7 @@ lowp <- res$val$lowp
 lowp$p11 <- factor(lowp$p11)
 lowp$seasons <- factor(paste(lowp$nseason, "seasons"), paste(c(3, 6, 10), "seasons"))
 val_plot <- function(y, line, label) {
-  ggplot2::ggplot(lowp, ggplot2::aes(frac_verified, .data[[y]], colour = p11, shape = p11)) +
+  ggplot2::ggplot(lowp, ggplot2::aes(.data$frac_verified, .data[[y]], colour = p11, shape = p11)) +
     ggplot2::geom_hline(yintercept = line, linetype = "dashed", colour = "grey60") +
     ggplot2::geom_line() +
     ggplot2::geom_point(size = 2) +

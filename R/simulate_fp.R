@@ -110,7 +110,7 @@ simulate_fp <- function(nsite = 300, nocc = 20, psi = 0.5, b1 = -0.8,
   z <- stats::rbinom(nsite, 1, stats::plogis(b0 + b1 * x))
 
   # recorders
-  rec <- sample(seq_len(nrec), nsite, replace = TRUE)
+  rec <- sample.int(nrec, nsite, replace = TRUE)
   u <- stats::rnorm(nrec, 0, sd_recorder)
 
   # automated occasions (site x occasion matrices)

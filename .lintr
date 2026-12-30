@@ -1,0 +1,46 @@
+linters: linters_with_defaults(
+    # Layout and naming are left to review: lines may pass 80 characters where
+    # they read better, and matrices have upper-case names (X, Z, Y), as in the
+    # model equations.
+    line_length_linter = NULL,
+    indentation_linter = NULL,
+    object_name_linter = NULL,
+    brace_linter = NULL,
+    semicolon_linter = NULL,
+    # comments that hold a formula of the model look like code to this linter
+    commented_code_linter = NULL,
+    infix_spaces_linter = infix_spaces_linter(exclude_operators = "/"),
+    # Common mistakes
+    all_equal_linter(),
+    class_equals_linter(),
+    duplicate_argument_linter(),
+    equals_na_linter(),
+    for_loop_index_linter(),
+    length_test_linter(),
+    list_comparison_linter(),
+    missing_argument_linter(),
+    package_hooks_linter(),
+    redundant_equals_linter(),
+    sample_int_linter(),
+    seq_linter(),
+    sprintf_linter(),
+    terminal_close_linter(),
+    vector_logic_linter(),
+    download_file_linter(),
+    # Security: these functions turn text or files into code, call the shell
+    # or load objects. eval() and readRDS() are allowed: check in review that
+    # what they receive comes from the package or from the user
+    undesirable_function_linter(fun = c(
+      parse = "it turns text into code",
+      str2lang = "it turns text into code",
+      str2expression = "it turns text into code",
+      source = "it runs a file as code",
+      system = "it calls the shell; use processx::run() with an argument vector",
+      system2 = "it calls the shell; use processx::run() with an argument vector",
+      shell = "it calls the shell; use processx::run() with an argument vector",
+      load = "it loads serialized objects into the environment",
+      unserialize = "a serialized object from an untrusted source can run code"
+    ))
+  )
+exclusions: list("data-raw", "dev")
+encoding: "UTF-8"

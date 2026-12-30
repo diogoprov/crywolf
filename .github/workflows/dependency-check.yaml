@@ -1,0 +1,79 @@
+# Looks up crywolf's dependencies, at the versions installed from CRAN and
+# R-universe, in the OSV database of known vulnerabilities (which holds the R
+# advisory database, RSEC). Fails when it finds one. Weekly and on demand.
+on:
+  schedule:
+    - cron: "0 7 * * 1"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - DESCRIPTION
+      - .github/workflows/dependency-check.yaml
+
+name: dependency-check
+
+permissions: read-all
+
+jobs:
+  dependency-check:
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+          # sheepdog and cmdstanr (Suggests) are published there, not on CRAN
+          extra-repositories: https://diogoprov.r-universe.dev https://stan-dev.r-universe.dev
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        timeout-minutes: 25
+        with:
+          extra-packages: any::curl, any::jsonlite
+      - name: Look up the dependencies in OSV
+        run: |
+          # the packages named in DESCRIPTION and all that they need
+          inst <- installed.packages()
+          fields <- c("Depends", "Imports", "Suggests")
+          named <- unlist(strsplit(read.dcf("DESCRIPTION", fields), ","))
+          named <- setdiff(trimws(sub("[(].*", "", named)), "R")
+          all <- union(named, unlist(tools::package_dependencies(
+            named, db = inst, which = c("Depends", "Imports", "LinkingTo"), recursive = TRUE
+          )))
+          inst <- inst[rownames(inst) %in% all & !inst[, "Priority"] %in% "base", ]
+          missing <- setdiff(named, c(rownames(inst), rownames(installed.packages(priority = "base"))))
+          if (length(missing)) stop("Not installed: ", paste(missing, collapse = ", "))
+          inst <- inst[!duplicated(rownames(inst)), ]
+          pkgs <- unname(inst[, "Package"])
+          versions <- unname(inst[, "Version"])
+          queries <- Map(function(p, v) {
+            list(package = list(name = p, ecosystem = "CRAN"), version = v)
+          }, pkgs, versions)
+          look_up <- function(queries) {
+            h <- curl::new_handle(
+              postfields = jsonlite::toJSON(list(queries = unname(queries)), auto_unbox = TRUE)
+            )
+            curl::handle_setheaders(h, "Content-Type" = "application/json")
+            res <- curl::curl_fetch_memory("https://api.osv.dev/v1/querybatch", h)
+            if (res$status_code != 200) {
+              stop("OSV answered with status ", res$status_code, ": ", rawToChar(res$content))
+            }
+            found <- jsonlite::fromJSON(rawToChar(res$content), simplifyVector = FALSE)$results
+            stopifnot(length(found) == length(queries))
+            lapply(found, function(x) vapply(x$vulns, function(v) v$id, ""))
+          }
+          # a version known to be vulnerable, so that a change in OSV that
+          # returns nothing does not pass for a clean result
+          control <- look_up(list(list(
+            package = list(name = "commonmark", ecosystem = "CRAN"), version = "1.7"
+          )))
+          stopifnot("OSV did not return a known vulnerability" = length(control[[1]]) > 0)
+          ids <- look_up(queries)
+          bad <- lengths(ids) > 0
+          cat(length(pkgs), "packages looked up,", sum(bad), "with known vulnerabilities\n")
+          if (any(bad)) {
+            cat(sprintf("%s %s: %s\n", pkgs[bad], versions[bad],
+                        vapply(ids[bad], paste, "", collapse = ", ")), sep = "")
+            stop("Dependencies with known vulnerabilities; see https://osv.dev")
+          }
+        shell: Rscript {0}

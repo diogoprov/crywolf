@@ -24,10 +24,12 @@ Please do not report a security problem in an issue: see the
 ## Proposing a change
 
 1. Open an issue first for anything beyond a typo or a small bug fix, so
-   that we can agree on the approach before you write code.
+   that we can agree on the approach before you write code. The
+   [architecture page](https://github.com/diogoprov/crywolf/blob/main/ARCHITECTURE.md)
+   shows where things are.
 2. Fork the repository and create a branch from `main`.
-3. Follow the existing style: tidyverse style, the native pipe `|>`, and
-   roxygen2 documentation with Markdown. Internal functions get a short
+3. Follow the [tidyverse style guide](https://style.tidyverse.org), with the
+   native pipe `|>` and roxygen2 documentation with Markdown. Internal functions get a short
    roxygen comment with `@noRd`.
 4. Add tests with testthat for every change in behaviour. Tests that fit a
    model need CmdStan and are skipped on CRAN; the slow statistical tests
@@ -49,6 +51,6 @@ change only in a major version.
 
 ## Code of conduct
 
-Please be respectful and constructive in issues and pull requests.
-Contributors are expected to follow the
-[Contributor Covenant](https://www.contributor-covenant.org/version/2/1/code_of_conduct/).
+This project has a
+[code of conduct](https://github.com/diogoprov/crywolf/blob/main/.github/CODE_OF_CONDUCT.md).
+By taking part, you agree to follow it.

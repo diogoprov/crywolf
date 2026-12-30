@@ -135,7 +135,17 @@ test_that("fp_effects() names the models it does not accept", {
   }
   expect_error(fp_effects(structure(list(), class = "fp_occu_mc"), "x"),
                paste("fp_effects() needs a fitted model, such as one from fp_occu(),",
-                     "not an object of class `fp_occu_mc`."),
+                     "not an object of class `fp_occu_mc`; use one of its fits,",
+                     "kept in `$fits` with `keep_fits = TRUE`."),
+               fixed = TRUE)
+  expect_error(fp_effects(structure(list(), class = "lm"), "x"),
+               "not an object of class `lm`.", fixed = TRUE)
+  fake <- structure(list(formulas = list(fp = ~ rain),
+                         data = list(site = "site", sites = data.frame(site = 1:2),
+                                     auto = data.frame(site = 1:2, y = 0:1))),
+                    class = "fp_occu_dyn")
+  expect_error(fp_effects(fake, "rain", process = "fp"),
+               "fp_effects() does not support season covariates in the fp formula: rain.",
                fixed = TRUE)
 })
 

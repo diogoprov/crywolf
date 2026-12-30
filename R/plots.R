@@ -141,14 +141,18 @@ plot.fp_occu <- function(x, type = c("intervals", "trace", "rank", "pairs"),
 #' a site whose effect on log abundance is 0, like `psi` in [fp_sites()].
 #'
 #' For a multispecies model ([fp_occu_ms()], and the false-positive rate of
-#' [fp_occu_ms_dyn()]) the curve uses the community means of the
-#' coefficients, that is, a species at the mean of the community on the
-#' logit scale; [predict.fp_occu_ms()] gives the curve of each species.
+#' [fp_occu_ms_dyn()]) the curve uses the community-level coefficients
+#' (`occ_*` or `fp_*`), not those of any one species; for fits of
+#' [fp_occu_ms()], [predict.fp_occu_ms()] gives the curve of each species.
+#'
+#' Random effects on the false-positive rate (`random_fp`, `fp_group`) are
+#' set to 0 in the curve for `process = "fp"`.
 #'
 #' In the dynamic models occupancy changes from season to season through
 #' initial occupancy, colonization and extinction, so there is no single
 #' curve for `process = "occ"`; [fp_sites()] gives the occupancy probability
-#' of each site and season.
+#' of each site and season. `process = "fp"` needs a formula without season
+#' covariates (`season_covs` of [fp_data()]).
 #'
 #' @return A data frame of class `fp_effects` with the covariate value
 #'   (`value`, model scale), the value shown on the plot (`x`), and the
@@ -169,7 +173,10 @@ fp_effects <- function(object, covariate, process = c("occ", "fp"),
   if (!inherits(object, c("fp_occu", "fp_occu_rn", "fp_occu_ms", "fp_occu_dyn",
                           "fp_occu_ms_dyn"))) {
     stop("fp_effects() needs a fitted model, such as one from fp_occu(), not an ",
-         "object of class `", class(object)[1], "`.", call. = FALSE)
+         "object of class `", class(object)[1], "`",
+         if (inherits(object, "fp_occu_mc")) {
+           "; use one of its fits, kept in `$fits` with `keep_fits = TRUE`"
+         }, ".", call. = FALSE)
   }
   if (process == "occ" && inherits(object, c("fp_occu_dyn", "fp_occu_ms_dyn"))) {
     stop("fp_effects() has no occupancy curve for a dynamic model (`",
@@ -189,6 +196,11 @@ fp_effects <- function(object, covariate, process = c("occ", "fp"),
     a <- object$data$auto
     sites <- cbind(a, sites[match(a[[object$data$site]], sites[[object$data$site]]),
                             setdiff(names(sites), names(a)), drop = FALSE])
+  }
+  by_season <- setdiff(vars, names(sites))
+  if (length(by_season)) {
+    stop("fp_effects() does not support season covariates in the ", process,
+         " formula: ", paste(by_season, collapse = ", "), ".", call. = FALSE)
   }
   if (is.null(values)) {
     v <- sites[[covariate]]

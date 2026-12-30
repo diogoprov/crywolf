@@ -59,14 +59,18 @@ covariates of log abundance. With \code{random_abund = TRUE} the curve is for
 a site whose effect on log abundance is 0, like \code{psi} in \code{\link[=fp_sites]{fp_sites()}}.
 
 For a multispecies model (\code{\link[=fp_occu_ms]{fp_occu_ms()}}, and the false-positive rate of
-\code{\link[=fp_occu_ms_dyn]{fp_occu_ms_dyn()}}) the curve uses the community means of the
-coefficients, that is, a species at the mean of the community on the
-logit scale; \code{\link[=predict.fp_occu_ms]{predict.fp_occu_ms()}} gives the curve of each species.
+\code{\link[=fp_occu_ms_dyn]{fp_occu_ms_dyn()}}) the curve uses the community-level coefficients
+(\verb{occ_*} or \verb{fp_*}), not those of any one species; for fits of
+\code{\link[=fp_occu_ms]{fp_occu_ms()}}, \code{\link[=predict.fp_occu_ms]{predict.fp_occu_ms()}} gives the curve of each species.
+
+Random effects on the false-positive rate (\code{random_fp}, \code{fp_group}) are
+set to 0 in the curve for \code{process = "fp"}.
 
 In the dynamic models occupancy changes from season to season through
 initial occupancy, colonization and extinction, so there is no single
 curve for \code{process = "occ"}; \code{\link[=fp_sites]{fp_sites()}} gives the occupancy probability
-of each site and season.
+of each site and season. \code{process = "fp"} needs a formula without season
+covariates (\code{season_covs} of \code{\link[=fp_data]{fp_data()}}).
 }
 \examples{
 \dontshow{if (instantiate::stan_cmdstan_exists()) withAutoprint(\{ # examplesIf}

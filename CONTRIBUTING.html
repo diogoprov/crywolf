@@ -74,6 +74,7 @@
 <li>the output of <code><a href="https://rdrr.io/r/utils/sessionInfo.html" class="external-link">sessionInfo()</a></code> and of <code><a href="https://mc-stan.org/cmdstanr/reference/set_cmdstan_path.html" class="external-link">cmdstanr::cmdstan_version()</a></code>;</li>
 <li>for a fit that behaves oddly, the sampler diagnostics printed by <code>print(fit)</code> and the call that produced it.</li>
 </ul><p>Questions about how to use the models for a given design are welcome as issues too.</p>
+<p>Please do not report a security problem in an issue: see the <a href="https://github.com/diogoprov/crywolf/blob/main/.github/SECURITY.md" class="external-link">security policy</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="proposing-a-change">Proposing a change<a class="anchor" aria-label="anchor" href="#proposing-a-change"></a></h2>
@@ -82,6 +83,7 @@
 <li>Follow the existing style: tidyverse style, the native pipe <code>|&gt;</code>, and roxygen2 documentation with Markdown. Internal functions get a short roxygen comment with <code>@noRd</code>.</li>
 <li>Add tests with testthat for every change in behaviour. Tests that fit a model need CmdStan and are skipped on CRAN; the slow statistical tests run only with <code>CRYWOLF_EXTENDED_TESTS=true</code> (see <code>tests/README.md</code>).</li>
 <li>Run <code><a href="https://devtools.r-lib.org/reference/document.html" class="external-link">devtools::document()</a></code>, <code><a href="https://devtools.r-lib.org/reference/test.html" class="external-link">devtools::test()</a></code> and <code><a href="https://devtools.r-lib.org/reference/check.html" class="external-link">devtools::check()</a></code> before opening the pull request, and add a bullet to the development section of <code>NEWS.md</code>.</li>
+<li>Run <code>lintr::lint_package()</code> after <code><a href="https://devtools.r-lib.org/reference/load_all.html" class="external-link">devtools::load_all()</a></code>. It should report nothing: a check on every pull request fails otherwise. The rules are in <code>.lintr</code>. Mark a false positive with <code># nolint: &lt;linter_name&gt;.</code> and say why.</li>
 </ol></div>
 <div class="section level2">
 <h2 id="changes-to-the-stan-programs">Changes to the Stan programs<a class="anchor" aria-label="anchor" href="#changes-to-the-stan-programs"></a></h2>

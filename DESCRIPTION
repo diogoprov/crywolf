@@ -15,12 +15,13 @@ Description: Fits occupancy models that correct for false positives from
     multiple-methods (site-confirmation) design of Miller et al. (2011)
     <doi:10.1890/10-1396.1>, in which a subset of detections is verified,
     or the observation-confirmation design of Chambert et al. (2015)
-    <doi:10.1890/14-1507.1>. Three models are available: single-season,
-    dynamic (multi-season, with colonization and extinction), and
-    multispecies, with species-level effects drawn from community
-    distributions. Models are written in 'Stan' and fitted through
-    'cmdstanr'. The false-positive rate can be constant or depend on site
-    covariates, and the true-detection process accepts observation
+    <doi:10.1890/14-1507.1>. There are models for a single season, for
+    several seasons (dynamic, with colonization and extinction), for several
+    species, with species-level effects drawn from community distributions,
+    for several species and seasons, and for detection that depends on latent
+    abundance (Royle-Nichols). Models are written in 'Stan' and fitted
+    through 'cmdstanr'. The false-positive rate can be constant or depend on
+    site covariates, and the true-detection process accepts observation
     covariates and a recorder random effect. The package also simulates
     data under homogeneous, unstructured, and structured false-positive
     regimes and runs simulation-based calibration checks, so users can ask
@@ -43,7 +44,7 @@ Imports:
     utils,
     withr (>= 3.0.0)
 Suggests:
-    arrow,
+    arrow (>= 17.0.0),
     bayesplot,
     cmdstanr (>= 0.8.0),
     furrr,

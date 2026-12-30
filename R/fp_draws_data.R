@@ -127,7 +127,8 @@ fp_draws_data <- function(x, rule = c("sample", "threshold"), p_min = 0.95,
     stop("The export has no calibration draws; write it with ",
          "sheepdog::export_occupancy_data(fit = ).", call. = FALSE)
   }
-  .require_pkg("arrow")
+  # earlier versions of arrow run code hidden in a Parquet file (CVE-2024-52338)
+  .require_pkg("arrow", "17.0.0")
   .check_df(occasions, "occasions", c("site", "occasion_id", site))
   det <- x$detections
   occ_key <- paste(occasions$site, occasions$occasion_id, sep = "\r")

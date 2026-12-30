@@ -18,6 +18,9 @@ report has:
 Questions about how to use the models for a given design are welcome as
 issues too.
 
+Please do not report a security problem in an issue: see the
+[security policy](https://github.com/diogoprov/crywolf/blob/main/.github/SECURITY.md).
+
 ## Proposing a change
 
 1. Open an issue first for anything beyond a typo or a small bug fix, so
@@ -32,6 +35,9 @@ issues too.
 5. Run `devtools::document()`, `devtools::test()` and `devtools::check()`
    before opening the pull request, and add a bullet to the development
    section of `NEWS.md`.
+6. Run `lintr::lint_package()` after `devtools::load_all()`. It should report
+   nothing: a check on every pull request fails otherwise. The rules are in
+   `.lintr`. Mark a false positive with `# nolint: <linter_name>.` and say why.
 
 ## Changes to the Stan programs
 

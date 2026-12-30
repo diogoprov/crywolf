@@ -23,3 +23,4 @@
 ^inpi$
 ^CRAN-SUBMISSION$
 ^manuscript$
+^\.lintr$

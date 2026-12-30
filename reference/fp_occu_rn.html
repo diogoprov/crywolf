@@ -21,7 +21,7 @@ fp_occu() cannot separate from it."><meta property="og:image" content="https://p
 
     <a class="navbar-brand me-2" href="../index.html">crywolf</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.6.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.6.1.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -295,12 +295,13 @@ as the automated detections, so a fully annotated survey enters as one
 row per occasion with both columns filled.</p>
 <p><strong>Outputs.</strong> <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code>, <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code>, <code><a href="https://mc-stan.org/posterior/reference/draws_df.html" class="external-link">as_draws_df()</a></code>, <code><a href="https://mc-stan.org/loo/reference/loo.html" class="external-link">loo()</a></code> (leave
 one site out), <code><a href="https://rdrr.io/r/stats/simulate.html" class="external-link">simulate()</a></code> (new abundances and detections with the
-design of the data) and <code><a href="fp_sites.html">fp_sites()</a></code> and <code><a href="fp_ppc.html">fp_ppc()</a></code>, which use the
-posterior of each site's abundance given its data; see
+design of the data), <code><a href="fp_effects.html">fp_effects()</a></code> (occupancy probability or
+false-positive rate along a covariate), and <code><a href="fp_sites.html">fp_sites()</a></code> and <code><a href="fp_ppc.html">fp_ppc()</a></code>,
+which use the posterior of each site's abundance given its data; see
 <a href="fp_occu_rn-methods.html">fp_occu_rn-methods</a>.</p>
 <p><strong>Not supported.</strong> False-positive covariates measured on each occasion,
 runs of detections (<code>markov</code> of <code><a href="fp_occu.html">fp_occu()</a></code>), and the other outputs of
-<code><a href="fp_occu.html">fp_occu()</a></code> (<code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code>, <code><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef()</a></code>, <code><a href="fp_effects.html">fp_effects()</a></code>, <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code>).</p>
+<code><a href="fp_occu.html">fp_occu()</a></code> (<code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code>, <code><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef()</a></code>, <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code>).</p>
 <p><strong>Identifiability.</strong> In simulations (<code><a href="../articles/royle-nichols.html">vignette("royle-nichols")</a></code>, code
 in <code>dev/rn-fp/</code> of the package repository), the power to detect
 <code>sd_det_site = 1</code> grew with the number of sites and occasions, from about
@@ -336,12 +337,12 @@ designs. <em>Ecology</em>, 96, 332–339. <a href="https://doi.org/10.1890/14-15
 <span class="r-in"><span>                iter_warmup <span class="op">=</span> <span class="fl">300</span>, iter_sampling <span class="op">=</span> <span class="fl">300</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Running MCMC with 2 parallel chains, with 2 thread(s) per chain...</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Chain 2 finished in 4.6 seconds.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Chain 1 finished in 5.6 seconds.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Chain 2 finished in 3.5 seconds.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Chain 1 finished in 4.0 seconds.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Both chains finished successfully.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Mean chain execution time: 5.1 seconds.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Total execution time: 5.6 seconds.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Mean chain execution time: 3.7 seconds.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Total execution time: 4.0 seconds.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Largest R-hat is 1.040 (&gt; 1.01); run longer chains.</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> Smallest bulk ESS is 76 (&lt; 400).</span>

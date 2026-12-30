@@ -1,5 +1,18 @@
 # Changelog
 
+## crywolf (development version)
+
+- [`fp_effects()`](https://provetelab.org/crywolf/reference/fp_effects.md)
+  accepts fits of
+  [`fp_occu_rn()`](https://provetelab.org/crywolf/reference/fp_occu_rn.md):
+  with `process = "occ"` it gives the occupancy probability
+  `1 - exp(-lambda)` along a covariate of log abundance
+  ([\#102](https://github.com/diogoprov/crywolf/issues/102)). For the
+  dynamic models, which have no single occupancy curve, and for objects
+  that are not fits, it now stops with a message that names the model
+  and, for the dynamic models, points to
+  [`fp_sites()`](https://provetelab.org/crywolf/reference/fp_sites.md).
+
 ## crywolf 2.6.1
 
 - Works with cmdstanr 1.0.0, which removed

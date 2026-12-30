@@ -11,7 +11,7 @@ means (numeric) or first level (factors) over the sites."><meta property="og:ima
 
     <a class="navbar-brand me-2" href="../index.html">crywolf</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.6.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.6.1.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -95,7 +95,9 @@ means (numeric) or first level (factors) over the sites.</p>
 
 
 <dl><dt id="arg-object">object<a class="anchor" aria-label="anchor" href="#arg-object"></a></dt>
-<dd><p>An <code>fp_occu</code> object.</p></dd>
+<dd><p>An <code>fp_occu</code>, <code>fp_occu_rn</code> or <code>fp_occu_ms</code> object, or, with
+<code>process = "fp"</code> only, an <code>fp_occu_dyn</code> or <code>fp_occu_ms_dyn</code> object (see
+Details).</p></dd>
 
 
 <dt id="arg-covariate">covariate<a class="anchor" aria-label="anchor" href="#arg-covariate"></a></dt>
@@ -142,6 +144,24 @@ before fitting; for a covariate standardized with <code><a href="https://rdrr.io
 posterior mean and interval of the probability; <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> draws it.</p>
     </div>
     <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>For a Royle-Nichols model (<code><a href="fp_occu_rn.html">fp_occu_rn()</a></code>), the occupancy probability is
+\(\psi = 1 - e^{-\lambda}\), computed for each posterior draw from the
+covariates of log abundance. With <code>random_abund = TRUE</code> the curve is for
+a site whose effect on log abundance is 0, like <code>psi</code> in <code><a href="fp_sites.html">fp_sites()</a></code>.</p>
+<p>For a multispecies model (<code><a href="fp_occu_ms.html">fp_occu_ms()</a></code>, and the false-positive rate of
+<code><a href="fp_occu_ms_dyn.html">fp_occu_ms_dyn()</a></code>) the curve uses the community-level coefficients
+(<code>occ_*</code> or <code>fp_*</code>), not those of any one species; for fits of
+<code><a href="fp_occu_ms.html">fp_occu_ms()</a></code>, <code><a href="predict.fp_occu_ms.html">predict.fp_occu_ms()</a></code> gives the curve of each species.</p>
+<p>Random effects on the false-positive rate (<code>random_fp</code>, <code>fp_group</code>) are
+set to 0 in the curve for <code>process = "fp"</code>.</p>
+<p>In the dynamic models occupancy changes from season to season through
+initial occupancy, colonization and extinction, so there is no single
+curve for <code>process = "occ"</code>; <code><a href="fp_sites.html">fp_sites()</a></code> gives the occupancy probability
+of each site and season. <code>process = "fp"</code> needs a formula without season
+covariates (<code>season_covs</code> of <code><a href="fp_data.html">fp_data()</a></code>).</p>
+    </div>
+    <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p><code><a href="fp_occu-methods.html">predict.fp_occu()</a></code></p></div>
     </div>
@@ -154,12 +174,12 @@ posterior mean and interval of the probability; <code><a href="https://rdrr.io/r
 <span class="r-in"><span>             chains <span class="op">=</span> <span class="fl">2</span>, threads_per_chain <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Running MCMC with 2 parallel chains, with 1 thread(s) per chain...</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Chain 2 finished in 18.3 seconds.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Chain 1 finished in 18.6 seconds.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Chain 2 finished in 13.5 seconds.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Chain 1 finished in 13.6 seconds.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Both chains finished successfully.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Mean chain execution time: 18.4 seconds.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Total execution time: 18.8 seconds.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Mean chain execution time: 13.5 seconds.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Total execution time: 13.7 seconds.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu">fp_effects</span><span class="op">(</span><span class="va">m</span>, <span class="st">"x"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="fp_effects-1.png" alt="" width="700" height="433"></span>

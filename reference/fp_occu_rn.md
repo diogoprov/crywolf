@@ -235,7 +235,9 @@ filled.
 [`as_draws_df()`](https://mc-stan.org/posterior/reference/draws_df.html),
 [`loo()`](https://mc-stan.org/loo/reference/loo.html) (leave one site
 out), [`simulate()`](https://rdrr.io/r/stats/simulate.html) (new
-abundances and detections with the design of the data) and
+abundances and detections with the design of the data),
+[`fp_effects()`](https://provetelab.org/crywolf/reference/fp_effects.md)
+(occupancy probability or false-positive rate along a covariate), and
 [`fp_sites()`](https://provetelab.org/crywolf/reference/fp_sites.md) and
 [`fp_ppc()`](https://provetelab.org/crywolf/reference/fp_ppc.md), which
 use the posterior of each site's abundance given its data; see
@@ -248,7 +250,6 @@ the other outputs of
 [`fp_occu()`](https://provetelab.org/crywolf/reference/fp_occu.md)
 ([`predict()`](https://rdrr.io/r/stats/predict.html),
 [`coef()`](https://rdrr.io/r/stats/coef.html),
-[`fp_effects()`](https://provetelab.org/crywolf/reference/fp_effects.md),
 [`plot()`](https://rdrr.io/r/graphics/plot.default.html)).
 
 **Identifiability.** In simulations
@@ -291,12 +292,12 @@ m <- fp_occu_rn(s$data, random_det = TRUE, chains = 2,
                 iter_warmup = 300, iter_sampling = 300, seed = 1)
 #> Running MCMC with 2 parallel chains, with 2 thread(s) per chain...
 #> 
-#> Chain 2 finished in 4.6 seconds.
-#> Chain 1 finished in 5.6 seconds.
+#> Chain 2 finished in 3.5 seconds.
+#> Chain 1 finished in 4.0 seconds.
 #> 
 #> Both chains finished successfully.
-#> Mean chain execution time: 5.1 seconds.
-#> Total execution time: 5.6 seconds.
+#> Mean chain execution time: 3.7 seconds.
+#> Total execution time: 4.0 seconds.
 #> 
 #> Warning: Largest R-hat is 1.040 (> 1.01); run longer chains.
 #> Smallest bulk ESS is 76 (< 400).

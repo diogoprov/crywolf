@@ -6,6 +6,7 @@
 [`loo()`](https://mc-stan.org/loo/reference/loo.html) and
 [`simulate()`](https://rdrr.io/r/stats/simulate.html) for fits of
 [`fp_occu_rn()`](https://provetelab.org/crywolf/reference/fp_occu_rn.md).
+[`fp_effects()`](https://provetelab.org/crywolf/reference/fp_effects.md),
 [`fp_sites()`](https://provetelab.org/crywolf/reference/fp_sites.md) and
 [`fp_ppc()`](https://provetelab.org/crywolf/reference/fp_ppc.md) also
 accept them.
